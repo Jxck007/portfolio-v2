@@ -1,19 +1,32 @@
 ---
-import '../styles/smoke.css';
+import Layout from '../layouts/Layout.astro';
+import {projects} from '../data/projects';
+import Centerpiece from '../components/Centerpiece';
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>Portfolio v2 technical verification</title>
-  </head>
-  <body class="bg-white p-6 font-sans text-slate-900">
-    <main>
-      <h1 class="text-3xl font-bold">Portfolio v2 bootstrap</h1>
-      <p class="mt-3">This temporary development fixture is not the portfolio design.</p>
-      <a class="mt-3 inline-block font-medium underline" href="/smoke/">Open technical smoke tests</a>
-    </main>
-  </body>
-</html>
+<Layout>
+<div class="entry" hidden aria-label="Brief introduction"><strong>JXCK<span> / </span></strong><button type="button">Skip intro ↗</button></div>
+<main id="main">
+<section class="hero" aria-labelledby="hero-title"><div class="eyebrow">Jegadeesh Nandakumar <span>CSE student / India</span></div><h1 id="hero-title">Thinking in<br/><em>systems.</em><br/>Building forward<span class="dot">.</span></h1><div class="orb"><div class="orbit-static" aria-hidden="true"><i></i><i></i><i></i><b>+</b></div><Centerpiece client:idle/></div><div class="hero-bottom"><p>Aspiring DevOps & cloud infrastructure engineer.<br/>Learning how good software becomes dependable systems.</p><a href="#work">Explore the work ↓</a></div></section>
+<section id="about" class="intro"><p class="eyebrow">01 / A little context</p><h2>Curiosity is the start.<br/><em>Understanding</em> is the work.</h2><div class="offset"><p>I’m Jegadeesh — also JXCK. A Computer Science student at Rajalakshmi Institute of Technology, moving from building applications toward understanding the systems that carry them.</p><p>My focus is DevOps and cloud infrastructure. Security is part of the direction I want to grow into: a future path toward SecOps and DevSecOps, grounded in practice.</p></div></section>
+<section id="work"><p class="eyebrow">02 / Selected work <span>Evidence over claims</span></p><h2>Built to learn.<br/><em>Open to inspect.</em></h2><div class="projects">{projects.map(p=><a class="project" href={`${import.meta.env.BASE_URL}work/${p.slug}/`}><span class="project-kind">{p.kind}</span><div><h3>{p.title}</h3><p>{p.summary}</p><small>{p.tags}</small></div><span class="arrow">↗</span></a>)}</div></section>
+<section class="ecosystem" id="ecosystem"><p class="eyebrow">03 / Technical ecosystem</p><h2>Follow the<br/><em>connections.</em></h2><p class="section-note">Open a layer to see how the pieces relate. These are project touchpoints and learning directions, not a proficiency score.</p><div class="layers">{[['01','Application','React and typed application records connect interface decisions to structured data. Application projects are the starting point.'],['02','Automation','JLPT Seat Watcher connects scheduled GitHub Actions, Python tests and runtime packaging. Inspect the case study for the configuration evidence.'],['03','Data & boundaries','Forge Resume connects owner-scoped Firestore rules with documented Redis quota controls. Access and rate limits address different risks.'],['04','Infrastructure → security','Cloud infrastructure is the current learning direction. SecOps and DevSecOps are future goals, not certifications or employment claims.']].map(([n,t,d])=><details><summary><span>{n}</span>{t}<b>+</b></summary><p>{d}</p></details>)}</div></section>
+<section class="pipeline"><p class="eyebrow">04 / Delivery, made visible</p><h2>From change<br/>to <em>confidence.</em></h2><p class="section-note">A reading of the JLPT Seat Watcher workflows. CI and scheduled monitoring are separate paths.</p><ol class="flow"><li><small>CI / 01</small><h3>Change</h3><p>Repository workflow triggers</p></li><li><small>CI / 02</small><h3>Test</h3><p>Python 3.12–3.14 matrix</p></li><li><small>CI / 03</small><h3>Package</h3><p>Independent test image build; no push</p></li></ol><div class="schedule"><span>Scheduled monitor ↗</span><p>Concurrency control → cached state → dashboard data</p></div><a href="https://github.com/Jxck007/JLPT-Seat-Watcher/tree/main/.github/workflows">Inspect the workflows ↗</a></section>
+<section class="lab"><p class="eyebrow">05 / Experimental lab</p><h2>Room for<br/><em>unfinished ideas.</em></h2><div class="offset"><p>Small questions worth exploring before they become bigger systems.</p><details><summary>Experiment 01 / A lighter visual web +</summary><p>This page pairs a static orbital drawing with an optional, on-demand WebGL study. The content remains available without either JavaScript or a GPU.</p></details><details><summary>Next question / What happens when a job fails? +</summary><p>A proposed learning exercise: investigate retries, duplicate work and state recovery in scheduled automation. This is a question to explore, not a shipped reliability feature.</p></details></div></section>
+<section class="journey"><p class="eyebrow">06 / The direction of travel</p><h2>Still learning.<br/><em>With intention.</em></h2><ol><li><span>Foundation</span><p>Computer Science at Rajalakshmi Institute of Technology.</p></li><li><span>Practice</span><p>Application projects, scheduled automation and serverless boundaries.</p></li><li><span>Next horizon</span><p>DevOps and cloud infrastructure, with a future path toward DevSecOps.</p></li></ol></section>
+<section id="contact" class="contact"><p class="eyebrow">07 / Keep the conversation going</p><h2>Good things<br/>start with <em>hello.</em></h2><a class="contact-link" href="https://github.com/Jxck007">Find me on GitHub ↗</a><p>Explore the code, follow the work, see what comes next.</p></section>
+</main>
+<script>
+import gsap from 'gsap';
+const entry=document.querySelector<HTMLElement>('.entry');
+const media=gsap.matchMedia();
+media.add('(prefers-reduced-motion: no-preference)',()=>{
+ if(!entry) return;
+ entry.hidden=false;
+ const close=()=>{gsap.killTweensOf(entry);entry.hidden=true;};
+ entry.querySelector('button')?.addEventListener('click',close);
+ const tween=gsap.to(entry,{opacity:0,duration:.45,delay:.65,onComplete:close});
+ return ()=>{tween.kill();close();entry.querySelector('button')?.removeEventListener('click',close);};
+});
+window.addEventListener('pagehide',()=>media.revert(),{once:true});
+</script>
+</Layout>

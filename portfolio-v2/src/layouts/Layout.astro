@@ -1,0 +1,6 @@
+---
+import '@fontsource-variable/geist';
+import '../styles/portfolio.css';
+const {title='JXCK — Systems in the making', description='Jegadeesh Nandakumar. CSE student exploring DevOps, cloud infrastructure and thoughtful software delivery.'}=Astro.props;
+---
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><meta name="description" content={description}/><title>{title}</title></head><body><a class="skip" href="#main">Skip to content</a><header><a class="wordmark" href={import.meta.env.BASE_URL}>JXCK<span>®</span></a><nav aria-label="Main navigation"><a href={`${import.meta.env.BASE_URL}#work`}>Work</a><a href={`${import.meta.env.BASE_URL}#about`}>About</a><a href={`${import.meta.env.BASE_URL}#contact`}>Contact ↗</a></nav></header><slot/><footer><span>Jegadeesh Nandakumar</span><span>Built with curiosity. A work in progress.</span><a href="#main">Back to top ↑</a></footer></body></html>
