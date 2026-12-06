@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated output, tools, and research mirrors are outside the portfolio source"
+paths = [
+  '''(^|[\\/])(?:\.cache|\.research|\.tools|\.local|\.venv|\.git|node_modules|dist|artifacts)(?:[\\/]|$)''',
+]

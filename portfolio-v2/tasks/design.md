@@ -1,0 +1,2 @@
+# Design milestone
+Goal: distinctive cinematic editorial portfolio, DevOps/cloud first. Read DESIGN.md, MOTION.md, docs/agent/RESOURCE_MAP.md. Compare at most three specific references and two font systems. Select design tokens, content hierarchy and desktop/mobile composition; create real browser screenshots for critique. No mandatory intro, no fake metrics, no generic card wall. Use Impeccable primary, Hallmark independent. Record changes and test evidence.

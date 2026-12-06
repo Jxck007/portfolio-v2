@@ -1,0 +1,19 @@
+{
+  "files": {
+    "includes": [
+      "src/**/*.tsx",
+      "src/**/*.ts",
+      "tests/**/*.ts",
+      "*.json",
+      "*.mjs",
+      "*.ts",
+      ".lighthouserc.cjs"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space"
+  },
+  "linter": {
+    "enabled": true
+  }
+}

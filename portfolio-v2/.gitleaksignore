@@ -1,0 +1,7 @@
+# Exact fingerprints of verified dummy strings in third-party Cloudflare documentation.
+.agents/skills/cloudflare-deploy/references/argo-smart-routing/README.md:curl-auth-header:13
+.agents/skills/cloudflare-deploy/references/argo-smart-routing/api.md:curl-auth-header:27
+.agents/skills/cloudflare-deploy/references/argo-smart-routing/api.md:curl-auth-header:84
+.agents/skills/cloudflare-deploy/references/bindings/patterns.md:generic-api-key:82
+.agents/skills/cloudflare-deploy/references/bindings/patterns.md:generic-api-key:182
+.agents/skills/cloudflare-deploy/references/pipelines/api.md:curl-auth-header:113

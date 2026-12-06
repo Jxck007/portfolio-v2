@@ -1,0 +1,12 @@
+repository	commit	source_directory	skill_names	license
+pbakaus/impeccable	33b3a1724d2b6af8bb89c3a26058d36129cb0583	.agents/skills/impeccable	impeccable	Apache-2.0
+Leonxlnx/taste-skill	952435f63acece7d2fcb4b4d3c1786c1c43603e0	skills/taste-skill	design-taste-frontend	MIT; bundled samples may have separate terms
+Nutlope/hallmark	04977e15f3dfd6ee4b74c887dac3eb52665d6c92	skills/hallmark	hallmark	MIT
+nextlevelbuilder/ui-ux-pro-max-skill	9ef93c0d87e466c23a5352ca0bc59f10c5fcca9f	.claude/skills/ui-ux-pro-max	ui-ux-pro-max	MIT
+anthropics/skills	6e83444ffacecd38b93d1be8381967de84a427f6	skills/frontend-design	frontend-design	Apache-2.0
+greensock/gsap-skills	aed9cfd3277740755f6bfc1155c7aa645403b760	skills	gsap-core,gsap-timeline,gsap-scrolltrigger,gsap-plugins,gsap-react,gsap-performance	MIT; GSAP runtime license is separate
+emilkowalski/skills	f2a50de0df80919bea4a498af1c7d2b38bce5ebf	skills	emil-design-eng,review-animations,animation-performance	MIT
+openai/skills	49f948faa9258a0c61caceaf225e179651397431	skills/.curated	playwright,security-best-practices,gh-fix-ci,cloudflare-deploy	Individual LICENSE.txt
+addyosmani/agent-skills	e997ac5b9a74eab332d5e9793bb38a38c8cfdd74	skills	code-review-and-quality,debugging-and-error-recovery,documentation-and-adrs,ci-cd-and-automation,performance-optimization	MIT
+vercel-labs/agent-skills	5a37a6329fbad3666c3207392a6a7c0110e92efb	skills	vercel-react-best-practices,web-design-guidelines	MIT
+obra/superpowers	22f0b463e7a5e579904dd6211a520321035526f7	skills/verification-before-completion	verification-before-completion	MIT

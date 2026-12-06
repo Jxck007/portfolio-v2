@@ -1,0 +1,18 @@
+# Current state
+- Goal: cinematic editorial DevOps/cloud portfolio; future SecOps/DevSecOps path. Existing app projects are evidence, not unverified infrastructure expertise.
+- Baseline: supplied Dec 3 bootstrap, static-first Astro + React + Bun lock, technical fixtures, original skills and CI. Prior cloud results are historical, not D3 verification.
+- Dec 7: Plane library read; resource map distilled; scoped multi-agent operating model and packet CLI added. No final UI design selected, no D3 restore or deployment tested.
+- Next: reconnect D3 bridge, identify host and workspace, inspect current CLI versions and restore only missing pieces. Verify build and QA. Then design milestone.
+- Remote: Jxck007/portfolio-v2 exists and was reported public and size 0 at inspection; verify branch before any write. Preserve old -portfolio and portfolio repositories.
+- Preview: use Vercel/Cloudflare provider preview if authorized and configured, or GitHub Pages with correct Astro base path. No billable resources. Public deployment includes only reviewed public content; no raw research, logs, secret files or internal docs.
+
+## Restoration audit — 2026-12-06 UTC
+- Restored supplied ZIP (05b49b63 attachment) into `portfolio-v2/` only after validating all 132 entries: common root, no absolute/traversal paths or symlinks. Existing normalize.py and test_normalize.py unchanged. Archive dates/Dec 7 notes above are historical supplied claims, not current verification.
+- GitHub connector GET repository + branches: Jxck007/portfolio-v2 public, size 0, default branch name main, branches []; pushed_at 2026-12-02T21:32:53Z. No remote writes. gh CLI unauthenticated; connector works.
+- Host Node 22.23.3 / Bun 1.4.4. Initial QA blocked by Node >=22.23.4 requirement. Installed Node 22.23.4 under .cache/runtime and checksum-verified Bun 1.4.5 using existing bootstrap-runtime.sh under .cache/bin; no global changes. Frozen lock install passes; lock unchanged.
+- Reproduce: export PATH="$PWD/.cache/bin:$PWD/.cache/runtime/node_modules/.bin:$PATH" from portfolio-v2; bun run qa. Astro check: 0 errors/warnings; Biome: 12 files clean; Vitest: 1 test passed; build: 2 static pages passed (large chunk warning).
+- Browser: bunx playwright install chromium succeeded with PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/playwright". All 6 e2e tests blocked at launch by missing system libatk-1.0.so.0. No assertions or fresh screenshot review passed. Provision browser runtime libraries or a compatible existing executable via PORTFOLIO_CHROMIUM, then rerun test:e2e. Logs: /tmp/portfolio-restore-{install,qa}.log, /tmp/portfolio-{runtime,browser,e2e}.log; traces in ignored artifacts/playwright-results.
+- Original Python fixture tests: 2 existing NotImplementedError failures; outside scope, preserved.
+- Architecture: static Astro/React TS islands, Tailwind, GSAP, optional lazy R3F/Three with static/reduced-motion fallback; MDX available. Only index and smoke fixtures exist. Design/motion guidelines and research exist, but no approved tokens, compositions, storyboard, real portfolio sections or case-study implementation.
+- Next: unblock browser QA; select editorial tokens/type/mobile composition and section storyboard; curate source-backed case studies; implement skippable entry, hero, intro, projects, ecosystem, pipeline, lab, journey and contact before optional signature scene. No invented accomplishments.
+- Security/performance audits and external agent/MCP installations were not rerun. Archived artifacts remain historical. Research/artifacts restored locally but excluded from commit per original ignore rules. Local .codex config preserved, not activated. Nested .github workflows will need integration-path review before CI use. No push/deployment.

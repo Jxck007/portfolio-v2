@@ -1,0 +1,9 @@
+# Security and release gates
+
+- Do not commit .env files, authenticated browser data, local agent tools, private reference material, vendor caches, or scanner output.
+- Bootstrap installs use version pins and ignored lifecycle scripts. Security scanner binaries are pinned to upstream GitHub Releases SHA-256 digests and installed project-locally; Bun and the fallback browser are extracted from an integrity-checked npm archive. The Chromium fallback is for local checks, not a deployment dependency.
+- Gitleaks scans the project directory with redaction. Exact exceptions in `.gitleaksignore` are six verified public instructional examples in the Cloudflare skill, not whole-rule suppressions. OSV scans the authoritative `bun.lock`. Trivy serves as an independent high/critical check; the CI and local scripts fail on relevant findings.
+- Bun overrides are scoped: Caporal glob→14.0.7; gltfjsx and its pinned ndarray-pixels sharp→0.35.6. OSV originally detected known issues in their older transitives. The asset CLI paths were smoke-tested after resolving them. Revisit overrides when upstream versions resolve these themselves.
+- CI actions are pinned to full Git SHAs. Quality jobs use `contents: read` and avoid persisting Git checkout credentials. Never run PR-controlled code with secret-bearing deploy permissions.
+- No automatic deploy workflow. Future Cloudflare preview and production release jobs should be approved and separate, with narrowly scoped credentials held outside Git, a production environment approval, and an explicit approved commit.
+- Prior to launch, review CSP and other headers against actual assets/third-party calls, validate license manifest, test keyboard/reduced motion, verify no credential changes, and require build/test/scanner evidence. CodeQL and dependency update automation are optional GitHub capabilities to enable after approval.

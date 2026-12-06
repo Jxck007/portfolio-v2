@@ -1,0 +1,36 @@
+source	commit	license_or_constraint	portfolio_rank	purpose_and_reuse_scope
+https://github.com/brunosimon/folio-2025	70764a94756cc4de564e493c8ba46c4b5fe03ed1	MIT source; asset rights separate	1	Scene ownership and adaptive quality; source excerpts only, repo approximately 790 MiB
+https://github.com/Jonathan-Jesni/portfolio-ver-2	299b8858e9b5bb8455f1e1c8a63550223d645e8a	No license found	2	DPR pixel budgeting and DOM-only touch fallback; concepts only
+https://github.com/HxNDev/Portfolio	db0ecc65d4338ef554577387241246571c8a2ce7	No license found	3	Native scroll and clean distinction between illustrated concepts and actual screenshots
+https://github.com/shreyascode11/shreyas-portfolio	29817a77d408f581dbf284c3e5754c444c16539a	No license found	4	Static delivery and lowered shader density; no performance claims
+https://github.com/ArsalanKaleem/portfolio	307dbfbb46c78b78a75e4703978baa9a1640c642	MIT excluding personal content	5	Editorial restraint; live URL unverified
+https://github.com/Rohithpranov07/Portfolio-cinematic	2c1a0b9bbb54455f8c524b3efa247a8adcdbb98b	No license found	6	Single ticker; avoid terminal and pinned curtains
+https://github.com/guneet-baweja/cinematic-portfolio	83e641bad6ee5493743de4fec258841d22e2432a	No license found	7	Separate media delivery and useful examples; not package baseline
+https://github.com/DavidHDev/react-bits	f6ca0448b525380bf8ee724df0dbe368cf3aaaac	MIT + Commons Clause	—	Reference only; license review before reuse
+https://github.com/magicuidesign/magicui	2ef6969696aa8ddea19dbaf9a77536285e318694	MIT	—	Small isolated typography experiments
+https://github.com/ibelick/motion-primitives	120f64f6ca60348e251f929e9c81f11ccbe45eda	MIT	—	DOM animation patterns, no component system mandate
+https://github.com/shadcn-ui/ui	c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7	MIT	—	Primitives/reference only; no template
+https://github.com/darkroomengineering/lenis	7a8fa4f66bf05f0d5691391b1f642ce196ce5ee2	MIT	—	Native-scroll enhancement only if justified
+https://github.com/theatre-js/theatre	6ea82b938ea49609489f6377ded693ccc6ee8f5b	Apache-2.0	—	Optional authored sequences, stale release activity in reviewed source
+https://github.com/mrdoob/three.js	7817146e973c0c02deb8f854665f920e9d36a277	MIT	—	Official renderer and fallback examples; not npm pin
+https://github.com/pmndrs/react-three-fiber	d74622ea8ed717f7212d7e19d65ff3e325508389	MIT	—	Conditional frame-loop and React islands
+https://github.com/pmndrs/drei	bf6f4addf47467d3885de272d94ca5127f6ef68f	MIT	—	Bundled renderer helpers; import selectively
+https://github.com/pmndrs/react-postprocessing	e07ef9a890c8a202a3b20eac0249032cff4e7805	MIT	—	Profile any multisampling and passes
+https://github.com/pmndrs/react-three-next	bb29a61949601e1c563688faf33a12d062ec3710	MIT	—	Persistent canvas concept; not an Astro starter
+https://github.com/pmndrs/math	dee0cae974a21c5886a8f89340d7128daa329903	Verify before code reuse	—	maath redirect and procedural helpers
+https://github.com/donmccurdy/glTF-Transform	8e2a94a2616d293c4b503d0fb6a4b42e6ec7c62f	MIT	—	Offline glTF inspection and transforms
+https://github.com/zeux/meshoptimizer	1d4aaa284a6c99f9df672cb4f1883df59d95c0cc	MIT	—	Mesh compression and runtime decode
+https://github.com/actions/starter-workflows	e3c451d60f119b71caebf13c98ac45da6e15b4b7	MIT; trademark carve-out	—	Read workflow conventions; verify action pin independently
+https://github.com/xyflow/xyflow	510a0c407862637b4ee4e8c43ef17174e770fce0	MIT	—	Interactive graphs only when required
+https://github.com/mermaid-js/mermaid	112fcaa8eac6b8656c30cd71ecbf090d65484bf0	MIT	—	Prefer build-time/internal diagrams
+https://github.com/mingrammer/diagrams	5a9e8af2d4e48ae2bbd002a4c0ca714d5b9219e1	MIT	—	Infrastructure diagrams as code
+https://github.com/cncf/artwork	64e9b173afa1ce482702ffa85d3f6cf60b49835a	Individual mark terms	—	Use only under named mark policy
+https://github.com/devicons/devicon	32fe1d3b3f36ad11f90ab94f7db59738139c2bf6	MIT source; brand policies separate	—	Use selective SVG files if licensed
+https://github.com/aquasecurity/trivy	bf100010f98ef58e75f5657cf9b36ee74fbd0841	Apache-2.0	—	Defensive repository or image scanning
+https://github.com/gitleaks/gitleaks	5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c	MIT CLI	—	Prevent accidental secret disclosure
+https://github.com/google/osv-scanner	837966e74d9be20ecdc5b13e7e2bca2df0792d74	Apache-2.0	—	Lockfile vulnerability checks
+https://github.com/vercel/geist-font	ef2597cfc42f4797676df105517ccc0a1cfa6569	SIL OFL 1.1	—	Variable font candidate / technical smoke
+https://github.com/codrops		Per repository	—	Use published tutorials and licensed demos only
+https://github.com/nyrthoughts/anti-slop-design		Not cleared for vendoring	—	Reference, adds overlap with approved authorities
+https://github.com/sirdath/frontendmaxxing		Not cleared for vendoring	—	Selective CSS/JS reference candidates
+https://github.com/davidpban/WebdesignSkills		Not cleared for vendoring	—	Reference only; avoid overlapping default guidance

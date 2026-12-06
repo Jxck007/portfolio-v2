@@ -1,0 +1,22 @@
+# Local project settings only. No hooks, consent settings, personal profiles or secrets.
+# Restart a Codex session after changing toggles. Do not trust a new checkout without review.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+enabled = true
+enabled_tools = ["resolve-library-id", "query-docs"]
+
+[mcp_servers.playwright]
+command = ".tools/agent/node_modules/.bin/playwright-mcp"
+args = ["--headless", "--isolated", "--executable-path", ".cache/browser-fallback/chromium/chromium", "--output-dir", ".research/verification"]
+enabled = false
+
+[mcp_servers.chrome_devtools]
+command = ".tools/agent/node_modules/.bin/chrome-devtools-mcp"
+args = ["--headless", "--isolated", "--performance-crux=false", "--usage-statistics=false", "--file-navigations=false", "--workspace", ".research/verification", "--executablePath", ".cache/browser-fallback/chromium/chromium"]
+enabled = false
+
+[mcp_servers.github_readonly]
+url = "https://api.githubcopilot.com/mcp/"
+bearer_token_env_var = "GITHUB_MCP_TOKEN"
+http_headers = { "X-MCP-Readonly" = "true" }
+enabled = false

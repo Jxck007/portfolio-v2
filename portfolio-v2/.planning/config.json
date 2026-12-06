@@ -1,0 +1,7 @@
+{
+  "planning": { "commit_docs": false },
+  "workflow": { "auto_advance": false, "use_worktrees": false, "cross_ai_execution": false },
+  "parallelization": { "enabled": false },
+  "git": { "create_tag": false },
+  "hooks": { "community": false }
+}
