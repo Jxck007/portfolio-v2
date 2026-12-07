@@ -2,5 +2,94 @@
 import '@fontsource-variable/geist';
 import '../styles/portfolio.css';
 const {title='JXCK — Systems in the making', description='Jegadeesh Nandakumar. CSE student exploring DevOps, cloud infrastructure and thoughtful software delivery.'}=Astro.props;
+// Publish absolute metadata only when the deployment supplies a verified site URL.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const links = [['Work', 'work'], ['About', 'about'], ['Contact ↗', 'contact']];
+const favicon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#F4F0E7"/><path d="M40 14v25c0 12-18 15-22 3" fill="none" stroke="#191916" stroke-width="7"/><path d="M48 14v36" stroke="#F15B2A" stroke-width="5"/></svg>');
 ---
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><meta name="description" content={description}/><title>{title}</title></head><body><a class="skip" href="#main">Skip to content</a><header><a class="wordmark" href={import.meta.env.BASE_URL}>JXCK<span>®</span></a><nav aria-label="Main navigation"><a href={`${import.meta.env.BASE_URL}#work`}>Work</a><a href={`${import.meta.env.BASE_URL}#about`}>About</a><a href={`${import.meta.env.BASE_URL}#contact`}>Contact ↗</a></nav></header><slot/><footer><span>Jegadeesh Nandakumar</span><span>Built with curiosity. A work in progress.</span><a href="#main">Back to top ↑</a></footer></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width"/>
+    <meta name="description" content={description}/>
+    <meta name="color-scheme" content="light dark"/>
+    <meta name="theme-color" content="#F4F0E7"/>
+    <title>{title}</title>
+    {canonical && <link rel="canonical" href={canonical}/>}
+    <meta property="og:type" content="website"/>
+    <meta property="og:site_name" content="JXCK"/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    {canonical && <meta property="og:url" content={canonical}/>}
+    <meta name="twitter:card" content="summary"/>
+    <meta name="twitter:title" content={title}/>
+    <meta name="twitter:description" content={description}/>
+    <link rel="icon" type="image/svg+xml" href={favicon}/>
+    <script is:inline>
+      (() => {
+        const key = 'jxck-theme';
+        const media = window.matchMedia('(prefers-color-scheme: dark)');
+        const valid = value => ['light', 'dark', 'system'].includes(value);
+        let preference = 'system';
+        try {
+          const saved = localStorage.getItem(key);
+          if (valid(saved)) preference = saved;
+        } catch { /* Storage can be unavailable in private or embedded contexts. */ }
+        const apply = () => {
+          const theme = preference === 'system' ? (media.matches ? 'dark' : 'light') : preference;
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.dataset.themePreference = preference;
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#191916' : '#F4F0E7');
+          const control = document.getElementById('theme-preference');
+          if (control) control.value = preference;
+        };
+        apply();
+        media.addEventListener('change', apply);
+        window.addEventListener('storage', event => {
+          if (event.key === key || event.key === null) {
+            preference = valid(event.newValue) ? event.newValue : 'system';
+            apply();
+          }
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+          apply();
+          const control = document.getElementById('theme-preference');
+          if (control) {
+            control.disabled = false;
+            control.addEventListener('change', () => {
+              preference = valid(control.value) ? control.value : 'system';
+              try { localStorage.setItem(key, preference); } catch { /* Keep the current choice for this page. */ }
+              apply();
+            });
+          }
+        }, { once: true });
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="wordmark" href={import.meta.env.BASE_URL} aria-label="JXCK home">JXCK</a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
+      </nav>
+      <div class="header-controls">
+        <label class="theme-control" for="theme-preference">Theme
+          <select id="theme-preference" disabled>
+            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+          </select>
+        </label>
+        <details class="mobile-menu">
+          <summary>Menu</summary>
+          <nav aria-label="Mobile navigation">
+            {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
+          </nav>
+        </details>
+      </div>
+    </header>
+    <noscript><p class="theme-note">Theme follows your device settings. Enable JavaScript to save a preference.</p></noscript>
+    <slot/>
+    <footer><span>Jegadeesh Nandakumar</span><span>Built with curiosity. A work in progress.</span><a href="#main">Back to top ↑</a></footer>
+  </body>
+</html>
