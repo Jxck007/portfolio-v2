@@ -6,3 +6,5 @@ Required server-only deployment variables: CONTACT_ORIGIN (exact HTTPS origin), 
 Provider setup and free quotas must be confirmed in owner accounts before enabling. Confirm recipient, sender domain and public email/LinkedIn/resume with owner; those details are not invented. Test authorized delivery and verify actual inbox receipt. No delivery test has yet occurred.
 
 Validation: exact Origin; JSON only; 12KB app limit; bounded fields; honeypot; CAPTCHA verification; distributed rate limit; fixed recipient; sanitized reply address; provider failure surfaced. API should be deployed at /api/contact under Vercel root portfolio-v2. Astro preview does not execute this endpoint.
+
+Owner email now confirmed by the attached resume: jdnk007@gmail.com. LinkedIn and resume download integrated. Remaining delivery blockers are provider account/sender verification, server-only credentials, public CAPTCHA key and shared rate-limit configuration. Email and LinkedIn links work independently of the unconfigured form. Do not send test messages until provider configuration is ready; requested portfolio delivery testing authorizes one clearly labeled test to this owner recipient.

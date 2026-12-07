@@ -10,6 +10,48 @@ export interface TechnologyCategory {
 
 export const technologyCategories: TechnologyCategory[] = [
   {
+    id: "infrastructure-cloud",
+    title: "Infrastructure & cloud",
+    emphasis: "primary",
+    description:
+      "Internship exposure and skills listed in my owner-provided resume; individual proficiency is not scored. Public project evidence follows below.",
+    technologies: [
+      "Linux",
+      "AWS",
+      "Cloudflare",
+      "VPS",
+      "Docker",
+      "Docker Compose",
+      "Kubernetes",
+      "Helm",
+      "OpenTofu",
+      "SSH",
+      "DNS",
+      "HTTP/HTTPS",
+    ],
+    projectSlugs: ["predictive-system-load-balancing", "jlpt-seat-watcher"],
+  },
+  {
+    id: "observability-security",
+    title: "GitOps, observability & security",
+    emphasis: "primary",
+    description:
+      "Owner-reported internship practice: Argo CD delivery, metrics/logs with Grafana, Prometheus, Loki and Alloy, and k6 load testing. Resume also lists Snyk and Trivy; this portfolio runs automated dependency and secret scans.",
+    technologies: [
+      "Argo CD",
+      "Grafana",
+      "Prometheus",
+      "Loki",
+      "Grafana Alloy",
+      "k6",
+      "Trivy",
+      "Snyk",
+      "Git",
+      "Bash",
+    ],
+    projectSlugs: ["jlpt-seat-watcher", "forge-resume"],
+  },
+  {
     id: "automation-delivery",
     title: "Automation & delivery",
     emphasis: "primary",

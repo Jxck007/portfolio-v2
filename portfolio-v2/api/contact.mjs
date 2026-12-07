@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   const reply = (code, message) => res.status(code).json({ message });
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return reply(405, 'Use POST.'); }
   const required = ['CONTACT_ORIGIN','CONTACT_TO','CONTACT_FROM','RESEND_API_KEY','TURNSTILE_SECRET_KEY','UPSTASH_REDIS_REST_URL','UPSTASH_REDIS_REST_TOKEN'];
-  if (required.some(key => !process.env[key])) return reply(503, 'Email delivery is not configured yet. Please use GitHub to get in touch.');
+  if (required.some(key => !process.env[key])) return reply(503, 'Email delivery is not configured yet. Please use the published email or LinkedIn links.');
   if (req.headers.origin !== process.env.CONTACT_ORIGIN) return reply(403, 'Request origin is not allowed.');
   if (!String(req.headers['content-type']).startsWith('application/json')) return reply(415, 'Use JSON.');
   if (Number(req.headers['content-length'] || 0) > 12000) return reply(413, 'Message is too large.');
@@ -41,5 +41,5 @@ export default async function handler(req, res) {
     const result = await send.json();
     if (!send.ok || !result.id) throw new Error('Email provider rejected message');
     return reply(200,'Your message was accepted for delivery. Thank you.');
-  } catch { return reply(502,'Delivery could not be confirmed. Please try later or contact me through GitHub.'); }
+  } catch { return reply(502,'Delivery could not be confirmed. Please try later or use the published email link.'); }
 }

@@ -8,8 +8,8 @@ for (const width of [390, 1440]) {
     await page.goto("/");
     await expect(page.locator(".entry")).toBeHidden();
     await expect(page.locator("main > section")).toHaveCount(8);
-    await page.locator(".layers summary").nth(1).click();
-    await expect(page.locator(".layers details").nth(1)).toHaveAttribute(
+    await page.locator(".layers summary").last().click();
+    await expect(page.locator(".layers details").last()).toHaveAttribute(
       "open",
       "",
     );
