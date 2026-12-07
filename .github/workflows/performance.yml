@@ -1,4 +1,4 @@
-name: Lighthouse fixture checks
+name: Lighthouse portfolio checks
 on:
   workflow_dispatch:
 permissions:
