@@ -33,7 +33,12 @@ export default function Centerpiece() {
     setSupported(Boolean(gl));
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setReduced(motion.matches);
+    const updateMotion = () =>
+      setReduced(
+        motion.matches ||
+          (navigator.hardwareConcurrency > 0 &&
+            navigator.hardwareConcurrency <= 2),
+      );
     const updateTheme = () =>
       setDark(
         getComputedStyle(document.documentElement).colorScheme === "dark" ||

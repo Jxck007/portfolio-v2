@@ -34,7 +34,7 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
   gsap.from('.project', { y: 28, duration: .7, stagger: .1, ease: 'power2.out', scrollTrigger: { trigger: '.projects', start: 'top 90%', once: true } });
   gsap.from('.flow li', { y: 25, duration: .6, stagger: .15, scrollTrigger: { trigger: '.flow', start: 'top 90%', once: true } });
  });
- let played = Boolean(location.hash);
+ let played = Boolean(location.hash) || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
  try { played ||= sessionStorage.getItem('jxck-intro') === 'seen'; } catch {}
  let timeline: gsap.core.Timeline | undefined;
  const close = () => { timeline?.kill(); if(entry) { entry.hidden = true; entry.style.opacity = ''; } };
