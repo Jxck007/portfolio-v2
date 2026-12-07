@@ -253,7 +253,7 @@ main > section {
 .hero-line > span { display: inline-block; }
 .hero-line--accent { color: var(--accent-contrast); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
 .hero-line:last-child { font-size: 0.79em; letter-spacing: -0.078em; }
-.hero-word-break { display: inline; }
+.hero-word-break { display: inline; white-space: nowrap; }
 .hero__period { color: var(--accent); }
 .hero__lede { max-width: 41ch; margin: 28px 0 24px; color: var(--muted); font-size: clamp(15px, 1.25vw, 18px); }
 .hero__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
