@@ -1,4 +1,12 @@
-import { Component, lazy, type ReactNode, Suspense, useState } from "react";
+import {
+  Component,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 const Scene = lazy(() => import("./OrbitalScene"));
 class SceneBoundary extends Component<
@@ -10,27 +18,56 @@ class SceneBoundary extends Component<
     return { failed: true };
   }
   render() {
-    return this.state.failed ? (
-      <span className="scene-message">Static orbital study</span>
-    ) : (
-      this.props.children
-    );
+    return this.state.failed ? null : this.props.children;
   }
 }
 export default function Centerpiece() {
-  const [active, setActive] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [supported, setSupported] = useState(false);
+  const [dark, setDark] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    setSupported(Boolean(gl));
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => setReduced(motion.matches);
+    const updateTheme = () =>
+      setDark(
+        getComputedStyle(document.documentElement).colorScheme === "dark" ||
+          document.documentElement.dataset.theme === "dark",
+      );
+    updateMotion();
+    updateTheme();
+    motion.addEventListener("change", updateMotion);
+    const theme = new MutationObserver(updateTheme);
+    theme.observe(document.documentElement, { attributes: true });
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "100px" },
+    );
+    if (host.current) observer.observe(host.current);
+    return () => {
+      observer.disconnect();
+      theme.disconnect();
+      motion.removeEventListener("change", updateMotion);
+    };
+  }, []);
   return (
-    <div className="scene-control">
-      {active ? (
+    <div
+      ref={host}
+      className="scene-control"
+      aria-label="Architectural sculpture: three layered slabs joined by an orange ring"
+      role="img"
+    >
+      {supported && (
         <SceneBoundary>
           <Suspense fallback={null}>
-            <Scene />
+            <Scene active={visible} dark={dark} reduced={reduced} />
           </Suspense>
         </SceneBoundary>
-      ) : (
-        <button type="button" onClick={() => setActive(true)}>
-          Explore in 3D ↗
-        </button>
       )}
     </div>
   );

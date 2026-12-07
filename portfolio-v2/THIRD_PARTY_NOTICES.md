@@ -13,3 +13,5 @@ The bootstrap has no final-site photographic, model, texture or logo assets. Thi
 | Icon sources | [Lucide](https://lucide.dev/), [CNCF artwork](https://github.com/cncf/artwork), [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) | Distinguish source-code licenses from brand/trademark rules | Brand assets deferred. |
 
 Fontshare, Poly Pizza, Sketchfab, Unsplash and Pexels are candidates only. Confirm each item’s actual license and attribution before acquiring. No personal portrait or project imagery copied from legacy repos. Reference screenshots are for internal visual study, not reuse as site artwork.
+
+V2.1: original slab-and-ring geometry and GSAP choreography; no downloaded model or copied component. GSAP ScrollTrigger skill guidance reviewed (greensock/gsap-skills, MIT); runtime GSAP remains governed by its package license. Plane library is internal research and is not embedded into the site. Existing Geist and package notices continue to apply.

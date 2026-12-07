@@ -1,0 +1,32 @@
+---
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+<form id="contact-form" class="contact-form" data-ready={Boolean(siteKey)}>
+ <div><label for="contact-name">Name</label><input id="contact-name" name="name" autocomplete="name" required minlength="2" maxlength="100"/></div>
+ <div><label for="contact-email">Email</label><input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"/></div>
+ <div><label for="contact-category">What brings you here?</label><select id="contact-category" name="category" required><option>Internship</option><option>Job opportunity</option><option>Collaboration</option><option>Project inquiry</option><option>General</option></select></div>
+ <div class="contact-message"><label for="contact-message">Message</label><textarea id="contact-message" name="message" required minlength="20" maxlength="4000" rows="5"></textarea></div>
+ <div hidden><label for="contact-website">Leave this empty</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off"/></div>
+ {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-action="contact" data-theme="auto"></div>}
+ <button type="submit" disabled={!siteKey}>Send message ↗</button>
+ <p id="contact-feedback" role="status" aria-live="polite">{siteKey ? 'Your address is used only to reply to this inquiry.' : 'Email delivery is being configured. You can reach me through GitHub meanwhile.'}</p>
+</form>
+{siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>
+const form = document.querySelector<HTMLFormElement>('#contact-form');
+form?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!form.reportValidity() || form.dataset.ready !== 'true') return;
+ const button = form.querySelector<HTMLButtonElement>('button');
+ const status = form.querySelector<HTMLElement>('[role="status"]');
+ if(!button || !status) return;
+ button.disabled=true; form.setAttribute('aria-busy','true'); status.textContent='Sending your message…';
+ const data=new FormData(form);
+ try{
+ const result=await fetch(`${import.meta.env.BASE_URL}api/contact`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.get('name'),email:data.get('email'),category:data.get('category'),message:data.get('message'),website:data.get('website'),token:data.get('cf-turnstile-response')})});
+ const response=await result.json(); status.textContent=response.message || 'Delivery could not be confirmed.';
+ if(result.ok) form.reset();
+ }catch{status.textContent='Connection failed. Please try again or use GitHub.';}
+ finally{button.disabled=false;form.removeAttribute('aria-busy');const turnstile=(window as Window & {turnstile?:{reset:()=>void}}).turnstile;turnstile?.reset();}
+});
+</script>

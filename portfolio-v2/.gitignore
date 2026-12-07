@@ -26,3 +26,5 @@ src/graphify-out/
 # Private agent handoffs and local overrides
 .agent-local/
 *.private.md
+
+.cache
