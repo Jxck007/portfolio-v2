@@ -1,0 +1,24 @@
+# Contact delivery configuration
+Implemented static accessible form plus Vercel Node endpoint api/contact.mjs. Until configured, send is disabled with an honest explanation. Never report delivery success without a Resend accepted ID; accepted does not itself prove inbox receipt.
+
+Required server-only deployment variables: CONTACT_ORIGIN (exact HTTPS origin), CONTACT_TO (owner-confirmed recipient), CONTACT_FROM (verified sending identity), RESEND_API_KEY, TURNSTILE_SECRET_KEY, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN. Public build variable PUBLIC_TURNSTILE_SITE_KEY. Do not commit values. Configure Turnstile allowed hostname and action contact. Upstash provides shared serverless rate limiting (5/hour/IP hash); endpoint fails closed when provider unavailable. No account or purchase was created.
+
+Provider setup and free quotas must be confirmed in owner accounts before enabling. Confirm recipient, sender domain and public email/LinkedIn/resume with owner; those details are not invented. Test authorized delivery and verify actual inbox receipt. No delivery test has yet occurred.
+
+Validation: exact Origin; JSON only; 12KB app limit; bounded fields; honeypot; CAPTCHA verification; distributed rate limit; fixed recipient; sanitized reply address; provider failure surfaced. API should be deployed at /api/contact under Vercel root portfolio-v2. Astro preview does not execute this endpoint.
+
+Owner email now confirmed by the attached resume: jdnk007@gmail.com. LinkedIn and resume download integrated. Remaining delivery blockers are provider account/sender verification, server-only credentials, public CAPTCHA key and shared rate-limit configuration. Email and LinkedIn links work independently of the unconfigured form. Do not send test messages until provider configuration is ready; requested portfolio delivery testing authorizes one clearly labeled test to this owner recipient.
+
+## Selected provider: Formspree Free
+Owner chose free Formspree on 2026-12-07 and will create the form. Set recipient jdnk007@gmail.com and finish email verification in the Formspree account. Enable spam protection/reCAPTCHA and restrict allowed domains to the production portfolio plus the reviewed preview domain when testing. Copy the public endpoint https://formspree.io/f/FORM_ID into PUBLIC_FORMSPREE_ENDPOINT and rebuild. Only exact HTTPS formspree.io/f/alphanumeric-ID endpoints are accepted. No private API key is required for public submission.
+
+When configured, the form posts multipart data directly to Formspree with JSON response requested; native form POST also works without JavaScript. Honeypot uses _gotcha; labels, length limits, inquiry categories, accessible pending/error states and fixed recipient in the provider dashboard remain. Provider-side email validation, spam controls and submission limits must be tested on the real configured form. Success requires an actual successful HTTP response with Formspree ok:true; it means accepted for delivery, not verified inbox receipt. Network/provider errors preserve input. Blank/invalid endpoint keeps send unavailable unless the optional server path is separately configured.
+
+Free allowance verified against https://formspree.io/plans: 50 submissions/month. No subscription purchased. Hosting, spam filtering and email notification are provider responsibilities; custom server Resend/Turnstile/Upstash variables are unnecessary for this selected hosted path. End-to-end test after owner returns endpoint: submit one clearly labeled authorized portfolio test, confirm recipient inbox, verify Reply-To, invalid fields, spam challenge and denied-origin behavior. No real delivery test has occurred yet.
+
+## Connected endpoint — 2026-12-07
+Owner supplied https://formspree.io/f/xjyrkbzy. It is the default public endpoint; deployment does not require adding a private credential or changing Vercel environment variables. PUBLIC_FORMSPREE_ENDPOINT remains an optional public override.
+
+One real browser test submitted from the current local production build through the visible contact form, name “JXCK Portfolio delivery test”, email jdnk007@gmail.com, General category, clearly labeled owner-authorized test body. Formspree returned HTTP200 with {"next":"/thanks","ok":true}. The UI displayed accepted-for-delivery feedback, cleared fields, and re-enabled Send. This confirms service acceptance, not inbox receipt or final delivery; owner was asked to confirm inbox/spam arrival. No further real email was sent.
+
+CI tests intercept the endpoint and simulate accepted, rejected and network-error responses; they never send email. No-JS tests now verify the enabled native Formspree POST. Confirm/enable provider spam protection and restrict allowed domains in the owner's Formspree settings; those dashboard settings are not readable through the supplied public endpoint. Do not claim rate limits, CAPTCHA or domain restrictions were independently audited.

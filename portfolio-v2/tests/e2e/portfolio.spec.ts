@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { projects } from "../../src/data/projects";
 
 for (const width of [390, 1440]) {
   test(`portfolio reading path ${width}`, async ({ page }) => {
@@ -7,8 +8,8 @@ for (const width of [390, 1440]) {
     await page.goto("/");
     await expect(page.locator(".entry")).toBeHidden();
     await expect(page.locator("main > section")).toHaveCount(8);
-    await page.locator(".layers summary").nth(1).click();
-    await expect(page.locator(".layers details").nth(1)).toHaveAttribute(
+    await page.locator(".layers summary").last().click();
+    await expect(page.locator(".layers details").last()).toHaveAttribute(
       "open",
       "",
     );
@@ -28,7 +29,7 @@ test("content survives without JavaScript", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator(".project")).toHaveCount(3);
+  await expect(page.locator(".project")).toHaveCount(projects.length);
   await expect(page.locator(".entry")).toBeHidden();
   await context.close();
 });

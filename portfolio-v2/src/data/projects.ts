@@ -1,50 +1,195 @@
-export const projects = [
+/** Public-source case studies. See docs/references/V21-EVIDENCE.md for pins and limits. */
+export interface Project {
+  slug: string;
+  title: string;
+  kind: string;
+  summary: string;
+  problem: string;
+  choice: string;
+  risk: string;
+  verification: string;
+  url: string;
+  sources: string[];
+  tags: string;
+  image: string;
+  imageAlt: string;
+  visualKind: "screenshot" | "architecture";
+  status: string;
+  liveUrl: string | null;
+  evidenceCommit: string;
+}
+
+export const projects: Project[] = [
   {
     slug: "jlpt-seat-watcher",
     title: "JLPT Seat Watcher",
     kind: "01 / Scheduled automation",
-    summary: "Turning a repeated check into a repeatable workflow.",
+    summary: "Turning repeated seat checks into a stateful delivery pipeline.",
     problem:
-      "Seat availability is a changing signal. Repeated manual checks are an opportunity to explore scheduled automation.",
+      "Seat availability changes between visits; alerts need to survive scheduled runner restarts.",
     choice:
-      "The repository configures a scheduled monitor with concurrency controls, cached state and dashboard data. A separate CI workflow tests Python 3.12–3.14 and builds a test image.",
-    risk: "A schedule is not an uptime guarantee. Cached state and concurrent runs need deliberate handling; an image build does not prove a published deployment.",
+      "A 15-minute GitHub Actions schedule restores cached state, prevents overlapping runs and writes read-only dashboard data. CI configures Python 3.12–3.14 tests and a Docker build without publishing.",
+    risk: "Runner delays and notification failures remain possible. A reachable dashboard does not prove current alert delivery.",
     verification:
-      "Repository configuration is the evidence here. Current alert delivery, successful production runs and service uptime have not been independently verified.",
+      "Public dashboard loaded showing Failed and a last check dated 31 August 2026; workflow configuration was inspected. No notification was sent and no uptime claim is made.",
     url: "https://github.com/Jxck007/JLPT-Seat-Watcher",
-    sources: [".github/workflows/ci.yml", ".github/workflows/monitor.yml"],
-    tags: "Python · GitHub Actions · Containers",
+    sources: [
+      "README.md",
+      ".github/workflows/ci.yml",
+      ".github/workflows/monitor.yml",
+      "Dockerfile",
+    ],
+    tags: "Python · GitHub Actions · Docker",
+    image: "/project-visuals/jlpt-seat-watcher.png",
+    imageAlt:
+      "Actual dashboard showing Failed and an August 2026 last-check date.",
+    visualKind: "screenshot",
+    status: "configured automation",
+    liveUrl: "https://jxck007.github.io/JLPT-Seat-Watcher/",
+    evidenceCommit: "9ed66575ad9c999fb056f87e5cb9069ad5f30815",
+  },
+  {
+    slug: "predictive-system-load-balancing",
+    title: "Predictive System Load Balancing",
+    kind: "02 / Infrastructure learning prototype",
+    summary:
+      "Exploring load-aware server selection across an API and database.",
+    problem:
+      "A routing experiment needs an explicit rule for choosing an active server from recorded load.",
+    choice:
+      "Express exposes API routes and Socket.IO connections; PostgreSQL selection orders active servers by weight divided by one plus recent average CPU load. Compose defines database and backend services.",
+    risk: "Prediction returns Math.random values. The selection query is not proof of a trained model, traffic proxy, fair round-robin rotation or production performance.",
+    verification:
+      "README, routing/prediction source, Compose and Render configuration inspected. No public live URL was declared in repository metadata; deployment was not inferred.",
+    url: "https://github.com/Jxck007/Predictive-System-Load-Balancing",
+    sources: [
+      "README.md",
+      "backend/src/services/roundRobinService.js",
+      "backend/src/services/predictionService.js",
+      "backend/src/index.js",
+      "docker-compose.yml",
+      "render.yaml",
+    ],
+    tags: "Node.js · PostgreSQL · Docker Compose · Learning",
+    image: "/project-visuals/predictive-system-load-balancing.svg",
+    imageAlt:
+      "Original source-derived architecture diagram; mock prediction explicitly labeled.",
+    visualKind: "architecture",
+    status: "learning prototype",
+    liveUrl: null,
+    evidenceCommit: "9cf1be509d84e40eaa3efaeeae9b81162840ec7e",
   },
   {
     slug: "forge-resume",
     title: "Forge Resume",
-    kind: "02 / Serverless application",
-    summary: "Exploring the boundaries around personal data and AI APIs.",
+    kind: "03 / Serverless application",
+    summary: "Separating resume editing, ownership and optional AI assistance.",
     problem:
-      "Resume data belongs to its owner. An AI-backed application also needs boundaries around access and request volume.",
+      "Personal resume data and paid AI requests require different access boundaries.",
     choice:
-      "The beta project includes owner-scoped Firestore rules and documented Redis quota controls, with Vercel-backed AI APIs.",
-    risk: "Database ownership rules and API quota controls protect different boundaries. Neither alone establishes the security of an entire application.",
+      "React editing and PDF export sit alongside owner-scoped Firestore rules and server-side AI routes with Redis-backed quotas. Guest work is documented as local-only.",
+    risk: "Ownership checks and quota limits are separate controls. AI output needs human review; ATS scoring is paused.",
     verification:
-      "The rules and security documentation support these design choices. Current deployment behavior is unverified; paused ATS scoring is not presented as an available feature.",
+      "Public entry page loaded. README, rules, quota source and security notes inspected; authenticated persistence and AI delivery were not exercised.",
     url: "https://github.com/Jxck007/Forge-Resume",
-    sources: ["firestore.rules", "docs/SECURITY.md"],
-    tags: "Firestore · Redis · Serverless",
+    sources: [
+      "README.md",
+      "firestore.rules",
+      "api/ai/quota.ts",
+      "docs/SECURITY.md",
+    ],
+    tags: "React · TypeScript · Firestore · Redis · Vercel",
+    image: "/project-visuals/forge-resume.png",
+    imageAlt: "Public entry screen only; no private resume data.",
+    visualKind: "screenshot",
+    status: "beta",
+    liveUrl: "https://forge-resume-six.vercel.app/",
+    evidenceCommit: "bb5e0e2a7c05b8f15b217023f54aa0b3aa6d89fd",
+  },
+  {
+    slug: "bill-ease",
+    title: "BillEase",
+    kind: "04 / Business application",
+    summary: "Connecting invoice workflows with explicit server authorization.",
+    problem:
+      "Invoice export and document delivery cross browser, data and server trust boundaries.",
+    choice:
+      "React/Vite handles the application; Firebase supports identity and data. Server request verification checks a Firebase ID token plus an active admin record before protected delivery. README documents browser-side PDF/PNG export.",
+    risk: "A public login screen does not validate invoice calculations, email delivery or deployed database rules. README security adjectives are not audit results.",
+    verification:
+      "Live URL redirected to /login. README, package scripts, Firestore rules and server authorization source inspected; no login, email or invoice action performed.",
+    url: "https://github.com/Jxck007/BillEase",
+    sources: [
+      "README.md",
+      "package.json",
+      "firestore.rules",
+      "server/auth/verifyAdminRequest.ts",
+      "api/email/send-document.ts",
+    ],
+    tags: "React · Firebase · Vercel functions · PDF export",
+    image: "/project-visuals/bill-ease.png",
+    imageAlt:
+      "Actual public login screen; authenticated billing UI not captured.",
+    visualKind: "screenshot",
+    status: "public login reachable",
+    liveUrl: "https://bill-ease-gamma.vercel.app/login",
+    evidenceCommit: "f7f164a388c054851ae1d0f3ab95fe2c6558a953",
+  },
+  {
+    slug: "mystery-box",
+    title: "Mystery Box",
+    kind: "05 / Event application",
+    summary: "Coordinating team rounds, timers and scoring state.",
+    problem:
+      "An event workflow needs consistent team identities, round state and submission review.",
+    choice:
+      "Next.js/React uses Supabase clients with distinct browser, server-auth and admin roles. SQL adds uniqueness constraints and indexes for teams, rounds and event queries; README supplies an event smoke checklist.",
+    risk: "Service-role access needs server boundaries. An access-lock screen and a checklist do not prove concurrency safety or successful event operations.",
+    verification:
+      "Public access-lock screen loaded. README, dependencies, Supabase client source and setup SQL inspected; team/admin actions were not run.",
+    url: "https://github.com/Jxck007/Mystery-Box",
+    sources: [
+      "README.md",
+      "package.json",
+      "src/lib/supabase-server.ts",
+      "src/lib/supabase-admin.ts",
+      "SUPABASE_SETUP.sql",
+    ],
+    tags: "Next.js · TypeScript · Supabase · PostgreSQL",
+    image: "/project-visuals/mystery-box.png",
+    imageAlt:
+      "Actual public access-lock screen; event UI requires authorization.",
+    visualKind: "screenshot",
+    status: "public access gate reachable",
+    liveUrl: "https://mystery-box-seven.vercel.app/",
+    evidenceCommit: "4aee8fc7f8ead74d3a3eb5a12f7a622d825317b2",
   },
   {
     slug: "rit-grubpoint",
     title: "RIT GrubPoint",
-    kind: "03 / Application foundations",
-    summary: "An application project in a growing engineering practice.",
+    kind: "06 / Mobile application learning",
+    summary: "Building food-ordering state around a mobile client.",
     problem:
-      "Application work provides a practical starting point for thinking about how software is delivered and maintained.",
+      "Menus, carts, orders and reservations need state shared between screens and a backend.",
     choice:
-      "RIT GrubPoint is a supporting project in the public repository collection. Its role here is to show the application side of the learning journey.",
-    risk: "A repository alone does not establish production adoption, reliability or a particular infrastructure architecture.",
+      "Flutter/Dart providers model orders, while a Firebase service wraps authentication and Firestore access. The README documents student ordering, wallet and reservation flows.",
+    risk: "Source code and payment screens do not establish payment settlement, campus adoption or production reliability.",
     verification:
-      "The public repository is available for inspection. No deployment metrics or infrastructure outcomes are claimed.",
+      "README, pubspec and order/Firebase source inspected. No live URL is declared in repository metadata; mobile build and authenticated flows were not run.",
     url: "https://github.com/Jxck007/RIT_GrubPoint",
-    sources: [],
-    tags: "Application development · Learning",
+    sources: [
+      "README.md",
+      "pubspec.yaml",
+      "lib/providers/order_provider.dart",
+      "lib/services/firebase_service.dart",
+    ],
+    tags: "Flutter · Dart · Firebase · Learning",
+    image: "/project-visuals/rit-grubpoint.svg",
+    imageAlt:
+      "Original source-derived architecture diagram; no mobile UI implied.",
+    visualKind: "architecture",
+    status: "application learning",
+    liveUrl: null,
+    evidenceCommit: "835c8f81389141237188149ad55ff868ea75e5bf",
   },
 ];

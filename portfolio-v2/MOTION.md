@@ -36,3 +36,11 @@ Use a 1:1 desktop sculpture frame and 4:3 mobile frame, avoiding layout shifts. 
 Scope GSAP selectors and timelines to each island using context; revert on unmount/navigation and remove event listeners. Animate transforms/opacity; batch geometry reads and writes; apply will-change only during relevant motion and remove afterward. Refresh ScrollTrigger after actual font/layout changes, not every frame. These choices follow the accessible GSAP performance skill linked in DESIGN.md; they are guidance, not benchmark results.
 
 Acceptance: keyboard Skip works before animation ends; deep links never wait; disabled JS exposes every case; reduced motion has no translation/rotation; preference changes stop current timelines; canvas failure retains figure; resize keeps text readable; back navigation creates no duplicate timelines. Profile actual mobile rendering before claiming smoothness. No screenshots, traces or browser tests were produced in this documentation-only task.
+
+## V2.1 implemented choreography
+- Entry: first session visit without hash, 2.6s GSAP timeline; .5s masked identity, .6s staggered slab assembly, .7s ring, .65s upward mask exit into hero. Skip immediately closes; storage failure leaves content accessible. Reduced motion skips entry.
+- Hero: original R3F slab/connector/ring geometry automatically mounted after WebGL capability check. Assembly over 1.8s, restrained rotation/pointer response and scroll tilt; DPR max1.5; viewport observer pauses offscreen rendering; reduced motion uses demand rendering and static arrangement. Context loss restores the static artwork.
+- Section headings: .8s power3.out masked translation at top92%, once. Projects .7s with .1s stagger; pipeline .6s with .15s stagger. Mobile retains natural scroll and static DOM reading order. GSAP matchMedia/context reverts all animations.
+- Form: native validation, live status, disabled send during submission, honest unavailable/provider failure states. No simulated delivery.
+
+Applied skills: local cinematic-motion-engineer (one render loop, transforms, cleanup), official GSAP ScrollTrigger SKILL.md (registered plugin, once triggers, scoped cleanup). Original motion/geometry; no external animation code or models copied. Runtime verification and videos remain release gates.
