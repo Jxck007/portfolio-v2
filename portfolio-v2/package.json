@@ -63,6 +63,7 @@
   "overrides": {
     "@donmccurdy/caporal>glob": "14.0.7",
     "gltfjsx>sharp": "0.35.6",
-    "ndarray-pixels@4.1.0>sharp": "0.35.6"
+    "ndarray-pixels@4.1.0>sharp": "0.35.6",
+    "@lhci/cli>chrome-launcher": "0.15.2"
   }
 }

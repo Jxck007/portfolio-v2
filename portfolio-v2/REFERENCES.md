@@ -18,3 +18,4 @@ Reopened Plane Engineering Resource Library and all seven linked category pages:
 ## V21 public project curation
 
 [Evidence, pinned sources and capture limits](docs/references/V21-EVIDENCE.md). Consulted the local infrastructure curator and scoped Plane resource map; read [Impeccable SKILL.md at 33b3a17](https://github.com/pbakaus/impeccable/blob/33b3a1724d2b6af8bb89c3a26058d36129cb0583/.agents/skills/impeccable/SKILL.md) (Apache-2.0). Effects: preserve scope, use actual project artifacts, label mocks and distinguish source configuration from runtime evidence. No upstream design code copied.
+- Live React Bits Split Text example inspected in T3 browser during refinement: https://reactbits.dev/text-animations/split-text. Used as motion reference only; original semantic whole-heading masks avoid copying component code or splitting accessible names. No React Bits asset or license grant is bundled.
