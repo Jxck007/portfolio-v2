@@ -185,7 +185,11 @@ for (const palette of ["light", "dark"] as const) {
       ),
     ).toBe(true);
     await expect(page.locator("#theme-preference")).toBeDisabled();
-    await expect(page.locator("#contact-form button")).toBeDisabled();
+    await expect(page.locator("#contact-form button")).toBeEnabled();
+    await expect(page.locator("#contact-form")).toHaveAttribute(
+      "action",
+      "https://formspree.io/f/xjyrkbzy",
+    );
     await context.close();
   });
 }

@@ -1,6 +1,7 @@
 ---
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
-const candidate = import.meta.env.PUBLIC_FORMSPREE_ENDPOINT || '';
+// Public submission identifier supplied by the owner; never a secret.
+const candidate = import.meta.env.PUBLIC_FORMSPREE_ENDPOINT || 'https://formspree.io/f/xjyrkbzy';
 const formspree = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(candidate) ? candidate : '';
 const ready = Boolean(formspree || siteKey);
 ---
