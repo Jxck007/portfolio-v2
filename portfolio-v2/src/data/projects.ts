@@ -193,3 +193,13 @@ export const projects: Project[] = [
     evidenceCommit: "835c8f81389141237188149ad55ff868ea75e5bf",
   },
 ];
+
+/** Three homepage projects chosen for an automation/application balance. */
+const featuredSlugs = new Set([
+  "jlpt-seat-watcher",
+  "forge-resume",
+  "bill-ease",
+]);
+export const featuredProjects = projects.filter((project) =>
+  featuredSlugs.has(project.slug),
+);

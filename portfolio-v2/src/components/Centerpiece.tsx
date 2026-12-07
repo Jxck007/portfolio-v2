@@ -24,6 +24,7 @@ class SceneBoundary extends Component<
 export default function Centerpiece() {
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [rendered, setRendered] = useState(false);
   const [dark, setDark] = useState(false);
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
@@ -45,7 +46,10 @@ export default function Centerpiece() {
     const theme = new MutationObserver(updateTheme);
     theme.observe(document.documentElement, { attributes: true });
     const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
+      ([entry]) => {
+        setVisible(entry.isIntersecting);
+        if (!entry.isIntersecting) setRendered(false);
+      },
       { rootMargin: "100px" },
     );
     if (host.current) observer.observe(host.current);
@@ -58,14 +62,23 @@ export default function Centerpiece() {
   return (
     <div
       ref={host}
-      className="scene-control"
+      className={`scene-control${rendered ? " scene-control--ready" : ""}`}
+      data-scene-theme={dark ? "dark" : "light"}
       aria-label="Architectural sculpture: three layered slabs joined by an orange ring"
       role="img"
     >
       <SceneBoundary>
-        <Suspense fallback={null}>
-          <Scene active={visible} dark={dark} reduced={reduced} />
-        </Suspense>
+        {visible && (
+          <Suspense fallback={null}>
+            <Scene
+              active={visible}
+              dark={dark}
+              reduced={reduced}
+              onReady={() => setRendered(true)}
+              onLost={() => setRendered(false)}
+            />
+          </Suspense>
+        )}
       </SceneBoundary>
     </div>
   );

@@ -25,6 +25,6 @@ test("owner-approved contact links, clipboard and resume download", async ({
   expect(resume.ok()).toBe(true);
   expect((await resume.body()).subarray(0, 5).toString()).toBe("%PDF-");
   await expect(
-    page.getByRole("link", { name: "Download resume" }),
+    page.getByRole("link", { name: "Resume", exact: true }),
   ).toHaveAttribute("download", "");
 });

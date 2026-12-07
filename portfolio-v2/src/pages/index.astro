@@ -1,60 +1,257 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import {projects} from '../data/projects';
-import {technologyCategories} from '../data/technologies';
-import Centerpiece from '../components/Centerpiece';
-import '../styles/motion.css';
-import ContactForm from '../components/ContactForm.astro';
-import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
-import TechnologyIcon from '../components/TechnologyIcon.astro';
+import Layout from "../layouts/Layout.astro";
+import { featuredProjects } from "../data/projects";
+import Centerpiece from "../components/Centerpiece";
+import FeaturedCarousel from "../components/FeaturedCarousel";
+import TechnologyMatrix from "../components/TechnologyMatrix.astro";
+import ContactForm from "../components/ContactForm.astro";
+import "../styles/motion.css";
+const resume = `${import.meta.env.BASE_URL}documents/jegadeesh-nandakumar-resume.pdf`;
+const linkedIn = "https://www.linkedin.com/in/jegadeesh-nandakumar/";
+const identity = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  mainEntity: {
+    "@type": "Person",
+    name: "Jegadeesh Nandakumar",
+    alternateName: "JXCK",
+    jobTitle: "Computer Science engineering student",
+    description: "Aspiring DevOps and cloud infrastructure engineer focused on automation and progressing toward DevSecOps.",
+    url: "https://portfolio-beta-green-89.vercel.app/",
+    sameAs: ["https://github.com/Jxck007", linkedIn],
+  },
+};
 ---
-<Layout>
-<div class="entry" hidden aria-label="Brief introduction"><div class="entry-mark"><strong>JXCK<span> / </span></strong></div><div class="entry-assembly" aria-hidden="true"><i></i><i></i><i></i><b></b></div><button type="button">Skip intro ↗</button></div>
-<main id="main">
-<section class="hero" aria-labelledby="hero-title"><div class="eyebrow">Jegadeesh Nandakumar <span>CSE student / India</span></div><h1 id="hero-title">Thinking in<br/><em>systems.</em><br/>Building forward<span class="dot">.</span></h1><div class="orb"><div class="orbit-static" aria-hidden="true"><svg viewBox="0 0 400 360" width="100%" height="100%"><g stroke="var(--ink)" stroke-width="2"><path fill="var(--paper)" d="M65 220 200 155 335 220 200 290Z"/><path fill="var(--paper)" d="M65 175 200 110 335 175 200 245Z"/><path fill="var(--paper)" d="M65 130 200 65 335 130 200 200Z"/><path fill="none" stroke="#f15b2a" stroke-width="15" d="M200 290C100 250 100 75 200 65S300 245 200 290Z"/></g></svg></div><Centerpiece client:idle/></div><div class="hero-bottom"><p>Aspiring DevOps & cloud infrastructure engineer.<br/>Learning how good software becomes dependable systems.</p><div class="hero-actions"><a href="#work">Explore the work ↓</a><a href={`${import.meta.env.BASE_URL}documents/jegadeesh-nandakumar-resume.pdf`} download>Download resume ↗</a></div></div></section>
-<section id="about" class="intro"><p class="eyebrow">01 / A little context</p><h2>Curiosity is the start.<br/><em>Understanding</em> is the work.</h2><div class="offset"><p>I’m Jegadeesh — also JXCK. A Computer Science student at Rajalakshmi Institute of Technology, moving from building applications toward understanding the systems that carry them.</p><p>My focus is DevOps, cloud infrastructure and automation. During my DevOps internship, I supported Kubernetes and AWS deployments, GitOps delivery, observability and load testing. I’m building toward DevSecOps through practical work.</p></div></section>
-<section id="work"><p class="eyebrow">02 / Selected work <span>Evidence over claims</span></p><h2>Built to learn.<br/><em>Open to inspect.</em></h2><div class="projects">{projects.map(p=><a class="project" href={`${import.meta.env.BASE_URL}work/${p.slug}/`}><span class="project-kind">{p.kind}</span><div><figure class="project-visual"><img src={`${import.meta.env.BASE_URL}${p.image.replace(/^\//, "")}`} alt={p.imageAlt} width="1440" height="900" loading="lazy"/><figcaption>{p.visualKind === "screenshot" ? "Actual project capture" : "Source-derived architecture"} / {p.status}</figcaption></figure><h3>{p.title}</h3><p>{p.summary}</p><small>{p.tags}</small></div><span class="arrow">↗</span></a>)}</div></section>
-<section class="ecosystem" id="ecosystem"><p class="eyebrow">03 / Technical stack <span>Systems in motion</span></p><h2>The tools.<br/><em>The connections.</em></h2><p class="section-note">Infrastructure and automation lead the way. Internship exposure is drawn from my resume; public project work is linked to inspectable evidence.</p><div class="technology-grid layers">{technologyCategories.map(category=><details open={category.emphasis === 'primary'} class={`technology-category ${category.emphasis}`}><summary>{category.title}<b>+</b></summary><p>{category.description}</p><ul>{category.technologies.map(technology=><li><TechnologyIcon name={technology}/> {technology}</li>)}</ul><p class="technology-evidence">{["infrastructure-cloud","observability-security"].includes(category.id) && <a href={`${import.meta.env.BASE_URL}documents/jegadeesh-nandakumar-resume.pdf`}>Owner-provided resume ↓</a>} Project evidence: {category.projectSlugs.map(slug=>{const project=projects.find(p=>p.slug===slug);return project && <a href={`${import.meta.env.BASE_URL}work/${slug}/`}>{project.title} ↗</a>;})}</p></details>)}</div></section>
-<section class="pipeline"><p class="eyebrow">04 / Delivery, made visible</p><h2>From change<br/>to <em>confidence.</em></h2><p class="section-note">A reading of the JLPT Seat Watcher workflows. CI and scheduled monitoring are separate paths.</p><ArchitectureDiagram /><ol class="flow"><li><small>CI / 01</small><h3>Change</h3><p>Repository workflow triggers</p></li><li><small>CI / 02</small><h3>Test</h3><p>Python 3.12–3.14 matrix</p></li><li><small>CI / 03</small><h3>Package</h3><p>Independent test image build; no push</p></li></ol><div class="schedule"><span>Scheduled monitor ↗</span><p>Concurrency control → cached state → dashboard data</p></div><a href="https://github.com/Jxck007/JLPT-Seat-Watcher/tree/main/.github/workflows">Inspect the workflows ↗</a></section>
-<section class="lab"><p class="eyebrow">05 / Experimental lab</p><h2>Room for<br/><em>unfinished ideas.</em></h2><div class="offset"><p>Small questions worth exploring before they become bigger systems.</p><details><summary>Experiment 01 / A lighter visual web +</summary><p>This page pairs a static orbital drawing with an optional, on-demand WebGL study. The content remains available without either JavaScript or a GPU.</p></details><details><summary>Next question / What happens when a job fails? +</summary><p>A proposed learning exercise: investigate retries, duplicate work and state recovery in scheduled automation. This is a question to explore, not a shipped reliability feature.</p></details></div></section>
-<section class="journey"><p class="eyebrow">06 / The direction of travel</p><h2>Still learning.<br/><em>With intention.</em></h2><ol><li><span>Foundation</span><p>B.E. Computer Science at Rajalakshmi Institute of Technology, 2024–2028 (expected).</p></li><li><span>DevOps internship<br/><small>Sep–Dec 2026</small></span><p>ISMO Bio-Photonics (Embryo One). Supported Kubernetes/AWS deployments, GitHub Actions and Argo CD delivery, Grafana/Prometheus/Loki observability and k6 testing. Experience described in my owner-provided resume.</p></li><li><span>Practice</span><p>Application projects, scheduled automation and serverless boundaries.</p></li><li><span>Next horizon</span><p>DevOps and cloud infrastructure, with a future path toward DevSecOps.</p></li></ol></section>
-<section id="contact" class="contact"><p class="eyebrow">07 / Keep the conversation going</p><h2>Good things<br/>start with <em>hello.</em></h2><a class="contact-link" href="https://github.com/Jxck007">Find me on GitHub ↗</a><p>Internships, engineering opportunities, collaborations, or a good technical conversation.</p><div class="contact-methods"><a href="mailto:jdnk007@gmail.com">jdnk007@gmail.com ↗</a><button type="button" class="copy-email" data-copy-email>Copy email</button><a href="https://www.linkedin.com/in/jegadeesh-nandakumar/">LinkedIn ↗</a><a href={`${import.meta.env.BASE_URL}documents/jegadeesh-nandakumar-resume.pdf`} download>Resume ↓</a><span role="status" class="copy-status" aria-live="polite"></span></div><ContactForm /></section>
-</main>
-<script>
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-gsap.registerPlugin(ScrollTrigger);
-document.querySelector('[data-copy-email]')?.addEventListener('click',async()=>{const status=document.querySelector('.copy-status');try{await navigator.clipboard.writeText('jdnk007@gmail.com');if(status)status.textContent='Email copied.';}catch{if(status)status.textContent='Please select the email link to copy it manually.';}});
-const entry = document.querySelector<HTMLElement>('.entry');
-const media = gsap.matchMedia();
-media.add('(prefers-reduced-motion: no-preference)', () => {
- const context = gsap.context(() => {
-  document.querySelectorAll('main > section:not(.hero)').forEach(section => {
-   const title = section.querySelector('h2');
-   if (title) gsap.from(title, { y: 42, clipPath: 'inset(0 0 100% 0)', duration: .8, ease: 'power3.out', scrollTrigger: { trigger: title, start: 'top 92%', once: true } });
-  });
-  gsap.from('.project', { y: 28, duration: .7, stagger: .1, ease: 'power2.out', scrollTrigger: { trigger: '.projects', start: 'top 90%', once: true } });
-  gsap.from('.flow li', { y: 25, duration: .6, stagger: .15, scrollTrigger: { trigger: '.flow', start: 'top 90%', once: true } });
- });
- let played = Boolean(location.hash) || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
- try { played ||= sessionStorage.getItem('jxck-intro') === 'seen'; } catch {}
- let timeline: gsap.core.Timeline | undefined;
- const close = () => { timeline?.kill(); if(entry) { entry.hidden = true; entry.style.opacity = ''; } };
- if (entry && !played) {
-  entry.hidden = false;
-  try { sessionStorage.setItem('jxck-intro', 'seen'); } catch {}
-  timeline = gsap.timeline({ onComplete: close });
-  timeline.from('.entry strong', { yPercent: 110, duration: .5, ease: 'power3.out' })
-   .from('.entry-assembly i', { x: (i:number) => (i - 1) * 120, y: 80, rotation: -25, opacity: 0, stagger: .12, duration: .6, ease: 'power3.out' }, .45)
-   .from('.entry-assembly b', { scale: .2, rotation: -120, opacity: 0, duration: .7, ease: 'power3.inOut' }, 1.05)
-   .to('.entry-assembly', { y: -30, scale: .85, duration: .55 }, 1.8)
-   .to(entry, { clipPath: 'inset(0 0 100% 0)', duration: .65, ease: 'power3.inOut' }, 1.95)
-   .from('.hero h1', { y: 25, duration: .7, ease: 'power3.out' }, 2.1);
-  entry.querySelector('button')?.addEventListener('click', close);
- }
- return () => { close(); context.revert(); entry?.querySelector('button')?.removeEventListener('click',close); };
-});
-window.addEventListener('pagehide', () => media.revert(), { once: true });
-</script>
 
+<Layout
+  title="Jegadeesh Nandakumar (JXCK) — DevOps & Cloud Infrastructure"
+  description="Jegadeesh Nandakumar (JXCK), Computer Science engineering student focused on DevOps, cloud infrastructure and automation, progressing toward DevSecOps."
+  jsonLd={identity}
+>
+  <div class="intro" data-intro hidden aria-hidden="true">
+    <div class="intro__name" aria-hidden="true">
+      <span>J</span><span>X</span><span>C</span><span>K</span>
+    </div>
+    <svg class="intro__rings" viewBox="0 0 640 480" aria-hidden="true" focusable="false">
+      <path d="M320 58 A182 182 0 0 1 502 240" />
+      <path d="M320 422 A182 182 0 0 1 138 240" />
+      <path d="M320 96 A144 144 0 0 0 176 240" />
+      <path d="M320 384 A144 144 0 0 0 464 240" />
+    </svg>
+    <svg class="intro__structure" viewBox="0 0 300 210" aria-hidden="true" focusable="false">
+      <path class="intro__slab intro__slab--back" d="m42 78 108-54 108 54-108 54Z" />
+      <path class="intro__slab intro__slab--middle" d="m42 105 108-54 108 54-108 54Z" />
+      <path class="intro__slab intro__slab--front" d="m42 132 108-54 108 54-108 54Z" />
+      <path class="intro__connector" d="M150 186C80 156 80 54 150 24s70 132 0 162Z" />
+    </svg>
+    <button class="intro__skip" data-skip-intro type="button">Skip the opening <span aria-hidden="true">↗</span></button>
+  </div>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__meta"><span>Jegadeesh Nandakumar / JXCK</span><span>Computer Science · India</span></div>
+      <div class="hero__composition">
+        <div class="hero__copy">
+          <p class="hero__role">Aspiring DevOps & cloud infrastructure engineer</p>
+      <h1 id="hero-title" tabindex="-1" aria-label="Thinking in systems. Building forward.">
+            <span class="hero-line"><span>Thinking in</span></span>
+            <span class="hero-line hero-line--accent"><span>systems.</span></span>
+            <span class="hero-line"><span>Building <span class="hero-word-break">forward</span><span class="hero__period">.</span></span></span>
+          </h1>
+          <p class="hero__lede">I work across automation, cloud systems and the software people use.</p>
+          <div class="hero__actions">
+            <a class="action action--primary" href="#work">Explore selected work <span aria-hidden="true">↓</span></a>
+            <a class="action action--text" href={resume} download>Resume <span aria-hidden="true">↗</span></a>
+            <a class="action action--text" href="#contact">Contact <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+        <figure class="hero-art" aria-label="Layered infrastructure sculpture joined by an orange ring">
+          <div class="hero-art__grid" aria-hidden="true"></div>
+          <div class="hero-art__fallback" aria-hidden="true">
+            <svg viewBox="0 0 400 360" role="presentation">
+              <path class="hero-art__slab" d="m65 220 135-65 135 65-135 70Z" />
+              <path class="hero-art__slab" d="m65 175 135-65 135 65-135 70Z" />
+              <path class="hero-art__slab" d="m65 130 135-65 135 65-135 70Z" />
+              <path class="hero-art__ring" d="M200 290C100 250 100 75 200 65s100 180 0 225Z" />
+            </svg>
+          </div>
+          <Centerpiece client:idle />
+          <figcaption><span>Architectural study</span><span>Built in Three.js</span></figcaption>
+        </figure>
+      </div>
+      <div class="hero__foot"><span>Building toward dependable infrastructure.</span><a href="#about">Scroll to understand the work <span aria-hidden="true">↓</span></a></div>
+    </section>
+
+    <section id="about" class="about" aria-labelledby="about-title">
+      <div class="section-heading">
+        <p class="eyebrow">A little context</p>
+        <h2 id="about-title"><span>Curiosity starts it.</span><br/><span class="accent-text">Systems carry it.</span></h2>
+      </div>
+      <div class="about__body">
+          <p class="about__lead">I’m Jegadeesh, a Computer Science engineering student drawn to what happens after code is written: how it ships, runs and recovers.</p>
+        <div class="about__detail">
+          <p>My focus is DevOps, cloud infrastructure and automation. My internship experience includes supporting Kubernetes and AWS deployments, GitOps delivery, observability and load testing. I’m working toward a future in DevSecOps.</p>
+          <a href={resume} download>Read the verified resume <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <div class="stack-heading">
+        <p class="eyebrow">Tools with evidence</p>
+        <h2>Built around <span class="accent-text">delivery.</span></h2>
+        <p>Resume-reported experience, repository evidence and current learning are labeled separately. No proficiency scores.</p>
+      </div>
+      <TechnologyMatrix />
+    </section>
+
+    <section id="work" class="work" aria-labelledby="work-title">
+      <div class="section-heading section-heading--work">
+        <p class="eyebrow">Selected engineering work <span>Three projects / source linked</span></p>
+        <h2 id="work-title">Made to <span class="accent-text">work through.</span></h2>
+        <p>One automation system, two substantial application projects. Each case study separates implemented behavior from what still needs verification.</p>
+      </div>
+      <FeaturedCarousel projects={featuredProjects} client:visible />
+      <div class="work__archive-note">
+        <span>Evidence stays close.</span>
+        <a href="https://github.com/Jxck007">Browse the public repositories <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <div class="contact__intro">
+        <p class="eyebrow">Open to the next good problem</p>
+        <h2 id="contact-title">Let’s make<br/>something <span class="accent-text">dependable.</span></h2>
+        <p>Internships, engineering opportunities, collaborations or a useful technical conversation.</p>
+        <div class="contact-links" aria-label="Public contact links">
+          <a href="mailto:jdnk007@gmail.com">jdnk007@gmail.com</a>
+          <button type="button" class="copy-email" data-copy-email>Copy email</button>
+          <a href="https://github.com/Jxck007" target="_blank" rel="noreferrer">GitHub</a>
+          <a href={linkedIn} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a href={resume} download>Resume PDF</a>
+          <span class="copy-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="contact__form-wrap">
+        <p class="contact__form-lede">Tell me what you have in mind.</p>
+        <ContactForm />
+        <p class="privacy-note">Your details are used to reply to this message. Formspree processes the submission. <a href="/privacy/">Privacy notice</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import gsap from "gsap";
+
+    const copyButton = document.querySelector<HTMLElement>("[data-copy-email]");
+    copyButton?.addEventListener("click", async () => {
+      const status = document.querySelector<HTMLElement>(".copy-status");
+      try {
+        await navigator.clipboard.writeText("jdnk007@gmail.com");
+        if (status) status.textContent = "Email copied.";
+      } catch {
+        if (status) status.textContent = "Use the email link to contact me.";
+      }
+    });
+
+    const intro = document.querySelector<HTMLElement>("[data-intro]");
+    const skip = document.querySelector<HTMLButtonElement>("[data-skip-intro]");
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      let disposed = false;
+      let scrollContext: gsap.Context | undefined;
+      let idleToken: number | undefined;
+      let timer: number | undefined;
+      timer = window.setTimeout(() => {
+        const initialize = () => {
+          void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
+            if (disposed) return;
+            gsap.registerPlugin(ScrollTrigger);
+            scrollContext = gsap.context(() => {
+              gsap.from(".about .section-heading h2 > span", {
+                yPercent: 110,
+                duration: 0.72,
+                stagger: 0.1,
+                ease: "power3.out",
+                scrollTrigger: { trigger: ".about .section-heading", start: "top 84%", once: true },
+              });
+              gsap.from(".technology-lane", {
+                y: 22,
+                duration: 0.62,
+                stagger: 0.08,
+                ease: "power3.out",
+                scrollTrigger: { trigger: ".technology-matrix", start: "top 84%", once: true },
+              });
+              gsap.from(".work-carousel__info > *", {
+                y: 14,
+                duration: 0.36,
+                stagger: 0.04,
+                ease: "power2.out",
+                scrollTrigger: { trigger: ".work-carousel", start: "top 80%", once: true },
+              });
+            });
+          });
+        };
+        if ("requestIdleCallback" in window) {
+          idleToken = window.requestIdleCallback(initialize, { timeout: 1500 });
+        } else {
+          initialize();
+        }
+      }, 1200);
+
+      const finish = (focusHero = false) => {
+        if (timeline) {
+          timeline.eventCallback("onComplete", null);
+          timeline.progress(1).kill();
+        }
+        if (intro) intro.hidden = true;
+        if (focusHero) document.querySelector<HTMLElement>("#hero-title")?.focus();
+      };
+      let timeline: gsap.core.Timeline | undefined;
+      let seen = false;
+      let storageAvailable = true;
+      try {
+        seen = sessionStorage.getItem("jxck-v22-intro") === "seen";
+        if (!seen) sessionStorage.setItem("jxck-v22-intro", "seen");
+      } catch {
+        seen = true;
+        storageAvailable = false;
+      }
+      const lowPower = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2;
+      if (intro && skip && storageAvailable && !seen && !location.hash && !lowPower) {
+        intro.hidden = false;
+        intro.setAttribute("aria-hidden", "false");
+        const rings = [...intro.querySelectorAll<SVGPathElement>(".intro__rings path")];
+        rings.forEach((path) => {
+          const length = path.getTotalLength();
+          path.style.strokeDasharray = `${length / 2} ${length}`;
+          path.style.strokeDashoffset = `${length / 4}`;
+        });
+        timeline = gsap.timeline({ onComplete: () => finish() });
+        timeline
+          .from(".intro__name span", { yPercent: 120, opacity: 0, stagger: 0.055, duration: 0.36, ease: "power3.out" }, 0)
+          .to(rings, { strokeDashoffset: 0, duration: 0.72, stagger: 0.1, ease: "power2.out" }, 0.28)
+          .from(".intro__structure path:not(.intro__connector)", {
+            y: 54, x: (index) => (index - 1) * 28, rotate: (index) => (index - 1) * -5,
+            opacity: 0, stagger: 0.11, duration: 0.68, ease: "power3.out",
+          }, 0.72)
+          .from(".intro__connector", { scale: 0.72, rotate: -22, transformOrigin: "50% 50%", opacity: 0, duration: 0.62, ease: "back.out(1.3)" }, 1.08)
+          .from(".hero-line > span", { yPercent: 110, duration: 0.56, stagger: 0.075, ease: "power3.out" }, 1.22)
+          .from(".scene-control", { scale: 0.94, clipPath: "inset(14% 12% 18% 12%)", duration: 0.84, ease: "power3.out" }, 1.22)
+          .from("header .wordmark, header nav a, .header-controls", { y: -12, opacity: 0, stagger: 0.05, duration: 0.36, ease: "power2.out" }, 1.68)
+          .from(".hero__actions .action", { clipPath: "inset(0 100% 0 0)", x: -12, stagger: 0.08, duration: 0.42, ease: "power3.out" }, 1.74)
+          .to(".intro", { clipPath: "inset(0 0 100% 0)", duration: 0.62, ease: "power3.inOut" }, 2.14);
+        skip.addEventListener("click", () => finish(true), { once: true });
+        window.addEventListener("hashchange", () => finish(), { once: true });
+      }
+      return () => {
+        disposed = true;
+        if (timer !== undefined) window.clearTimeout(timer);
+        if (idleToken !== undefined && "cancelIdleCallback" in window)
+          window.cancelIdleCallback(idleToken);
+        finish();
+        scrollContext?.revert();
+        skip?.replaceWith(skip.cloneNode(true));
+      };
+    });
+    window.addEventListener("pagehide", () => media.revert(), { once: true });
+  </script>
 </Layout>

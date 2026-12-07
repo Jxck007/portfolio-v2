@@ -17,13 +17,19 @@ export default function OrbitalScene({
   active,
   dark,
   reduced,
+  onReady,
+  onLost,
 }: {
   active: boolean;
   dark: boolean;
   reduced: boolean;
+  onReady: () => void;
+  onLost: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const update = useRef<(() => void) | null>(null);
+  const callbacks = useRef({ onReady, onLost });
+  callbacks.current = { onReady, onLost };
   const settings = useRef({ active, dark, reduced });
   const [lost, setLost] = useState(false);
   useEffect(() => {
@@ -42,6 +48,7 @@ export default function OrbitalScene({
         powerPreference: "low-power",
       });
     } catch {
+      callbacks.current.onLost();
       setLost(true);
       return;
     }
@@ -97,6 +104,7 @@ export default function OrbitalScene({
     let previous = 0;
     let elapsed = 0;
     let stopped = false;
+    let announcedReady = false;
     let pointerX = 0;
     let pointerY = 0;
     let scroll = window.scrollY;
@@ -131,6 +139,10 @@ export default function OrbitalScene({
         slab.position.y = (i - 1) * (0.68 + (1 - assembly) * 1.1);
       });
       renderer.render(scene, camera);
+      if (!announcedReady) {
+        announcedReady = true;
+        callbacks.current.onReady();
+      }
       if (!reduced) frame = requestAnimationFrame(render);
     };
     const refresh = () => {
@@ -168,6 +180,7 @@ export default function OrbitalScene({
       event.preventDefault();
       stopped = true;
       cancelAnimationFrame(frame);
+      callbacks.current.onLost();
       setLost(true);
     };
     const observer = new ResizeObserver(resize);

@@ -44,3 +44,17 @@ Acceptance: keyboard Skip works before animation ends; deep links never wait; di
 - Form: native validation, live status, disabled send during submission, honest unavailable/provider failure states. No simulated delivery.
 
 Applied skills: local cinematic-motion-engineer (one render loop, transforms, cleanup), official GSAP ScrollTrigger SKILL.md (registered plugin, once triggers, scoped cleanup). Original motion/geometry; no external animation code or models copied. Runtime verification and videos remain release gates.
+
+## V2.2 Systems in Motion
+
+| Element / trigger | Duration and easing | Desktop | Mobile / touch | Reduced motion |
+|---|---|---|---|---|
+| Intro wordmark and four architectural arcs; first session only | 2.76s coordinated GSAP master timeline; `power3.out`, arcs `power2.out`; overlapping masks | Letter stagger, outward arcs, layered SVG slabs and orange connector; hero/nav/actions reveal under one continuous clip | Same central composition at smaller type and arc dimensions; device with ≤2 cores bypasses the choreography; skip always available | Intro bypassed; full homepage is immediately available |
+| Hero type and sculpture | Approx. 0.84s scene reveal with restrained assembly in the Three scene | Line masks, actual R3F geometry, pointer/scroll response; capped renderer DPR | Independently composed below headline; touch scroll remains native, pointer response suppressed | Static arrangement; no scroll/pointer transform |
+| About headline and stack lanes; section enters 84% viewport | 0.62–0.72s; `power3.out`, 80–100ms stagger | Clip/line reveal and small lane translation; once per page visit | Same reading order, no pinned section | No transform; semantic content visible |
+| Project visual and info; carousel enters viewport | Original FlexCarousel `rise` introduction and OGL spring; text cue 0.36s `power2.out` | Shader lens distortion, focus motion, manual controls; autoplay/wheel capture off | OGL touch drag/focus, native vertical scrolling, visible semantic project buttons | Carousel still provides project links and text; semantic list remains usable |
+| Contact send button | Runs only after a real submit; document/envelope 0.7–0.8s, success flight 0.55s | Sending → awaiting response → provider acceptance or failure; duplicate requests blocked | Same controls without hover dependency | State text changes immediately; no animated travel |
+| Footer JXCK wordmark | Aceternity SVG stroke and radial reveal; spring-set pointer | Pointer-responsive orange/ivory strokes | Touch and focus reveal; static label is always present | Immediate nonanimated stroke/static wordmark |
+| Theme switch | 220ms color/border transition | Light, dark, system with saved preference | Same native select control | Theme still works; transition disabled when global reduced-motion styles require it |
+
+Animations never gate content or form success. Intro copy and sections are server-rendered, and native document scrolling remains in charge. The selected OGL carousel and R3F hero are separately lazy/viewport scoped; static artwork and semantic project controls survive unsupported WebGL. QA must still confirm actual device behavior, context loss and visual quality before release.
