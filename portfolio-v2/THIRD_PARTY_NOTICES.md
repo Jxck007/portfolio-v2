@@ -15,3 +15,8 @@ The bootstrap has no final-site photographic, model, texture or logo assets. Thi
 Fontshare, Poly Pizza, Sketchfab, Unsplash and Pexels are candidates only. Confirm each item’s actual license and attribution before acquiring. No personal portrait or project imagery copied from legacy repos. Reference screenshots are for internal visual study, not reuse as site artwork.
 
 V2.1: original slab-and-ring geometry and GSAP choreography; no downloaded model or copied component. GSAP ScrollTrigger skill guidance reviewed (greensock/gsap-skills, MIT); runtime GSAP remains governed by its package license. Plane library is internal research and is not embedded into the site. Existing Geist and package notices continue to apply.
+## V21 project visuals and skill consultation
+
+Four PNGs in `public/project-visuals` are new captures of the owner-requested public Jxck007 applications (JLPT Seat Watcher, Forge Resume, BillEase login, Mystery Box landing), 2026-12-07; ownership and third-party marks remain with their respective holders. They are project-specific evidence, not reusable stock UI assets. No general license is asserted for those applications. Two architecture SVGs are original drawings from public source relationships. Full provenance and repository license caveats: [V21 evidence](docs/references/V21-EVIDENCE.md).
+
+Impeccable by pbakaus/contributors, [pinned skill](https://github.com/pbakaus/impeccable/blob/33b3a1724d2b6af8bb89c3a26058d36129cb0583/.agents/skills/impeccable/SKILL.md), [Apache-2.0 license](https://github.com/pbakaus/impeccable/blob/33b3a1724d2b6af8bb89c3a26058d36129cb0583/LICENSE): read as guidance only; no skill source or assets redistributed.
