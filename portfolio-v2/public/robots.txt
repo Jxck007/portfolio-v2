@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /smoke/
+Sitemap: https://portfolio-beta-green-89.vercel.app/sitemap.xml
