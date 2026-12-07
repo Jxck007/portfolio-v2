@@ -24,14 +24,9 @@ class SceneBoundary extends Component<
 export default function Centerpiece() {
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const [supported, setSupported] = useState(false);
   const [dark, setDark] = useState(false);
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
-    const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
-    setSupported(Boolean(gl));
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotion = () =>
       setReduced(
@@ -67,13 +62,11 @@ export default function Centerpiece() {
       aria-label="Architectural sculpture: three layered slabs joined by an orange ring"
       role="img"
     >
-      {supported && (
-        <SceneBoundary>
-          <Suspense fallback={null}>
-            <Scene active={visible} dark={dark} reduced={reduced} />
-          </Suspense>
-        </SceneBoundary>
-      )}
+      <SceneBoundary>
+        <Suspense fallback={null}>
+          <Scene active={visible} dark={dark} reduced={reduced} />
+        </Suspense>
+      </SceneBoundary>
     </div>
   );
 }

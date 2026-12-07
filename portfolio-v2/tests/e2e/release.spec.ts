@@ -111,16 +111,17 @@ test("home WebGL produces pixels, responds to pointer and survives loss", async 
     (await canvas.screenshot()).toString("base64") ===
       before.toString("base64"),
   ).toBe(false);
-  // Read during a render frame: default WebGL drawing buffers are transient.
+  // Buffers are transient; a capped renderer need not draw on every display frame.
   const pixels = await canvas.evaluate(
     (el) =>
-      new Promise<number>((resolve) =>
-        requestAnimationFrame(() => {
-          const gl = (el as HTMLCanvasElement).getContext("webgl2");
-          if (!gl) return resolve(0);
-          const data = new Uint8Array(
-            gl.drawingBufferWidth * gl.drawingBufferHeight * 4,
-          );
+      new Promise<number>((resolve) => {
+        const gl = (el as HTMLCanvasElement).getContext("webgl2");
+        if (!gl) return resolve(0);
+        const data = new Uint8Array(
+          gl.drawingBufferWidth * gl.drawingBufferHeight * 4,
+        );
+        let attempts = 0;
+        const sample = () => {
           gl.readPixels(
             0,
             0,
@@ -130,9 +131,14 @@ test("home WebGL produces pixels, responds to pointer and survives loss", async 
             gl.UNSIGNED_BYTE,
             data,
           );
-          resolve(data.filter((value, i) => i % 4 === 3 && value > 0).length);
-        }),
-      ),
+          const count = data.filter(
+            (value, i) => i % 4 === 3 && value > 0,
+          ).length;
+          if (count > 100 || ++attempts >= 10) resolve(count);
+          else requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      }),
   );
   expect(pixels).toBeGreaterThan(100);
   await canvas.evaluate((el) =>
