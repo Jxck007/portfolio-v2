@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { projects } from "../../src/data/projects";
 
 for (const width of [390, 1440]) {
   test(`portfolio reading path ${width}`, async ({ page }) => {
@@ -28,7 +29,7 @@ test("content survives without JavaScript", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator(".project")).toHaveCount(3);
+  await expect(page.locator(".project")).toHaveCount(projects.length);
   await expect(page.locator(".entry")).toBeHidden();
   await context.close();
 });
