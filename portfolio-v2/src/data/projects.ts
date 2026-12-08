@@ -45,7 +45,7 @@ export const projects: Project[] = [
       "Actual dashboard showing Failed and an August 2026 last-check date.",
     visualKind: "screenshot",
     status: "configured automation",
-    liveUrl: "https://jxck007.github.io/JLPT-Seat-Watcher/",
+    liveUrl: null,
     evidenceCommit: "9ed66575ad9c999fb056f87e5cb9069ad5f30815",
   },
   {
