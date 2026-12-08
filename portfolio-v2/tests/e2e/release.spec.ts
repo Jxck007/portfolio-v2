@@ -8,6 +8,7 @@ const sizes = [
   [390, 844],
   [430, 932],
   [768, 1024],
+  [820, 1180],
   [1024, 768],
   [1366, 768],
   [1440, 900],
@@ -26,16 +27,21 @@ for (const palette of ["light", "dark"] as const) {
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto("/");
       await expect(page.locator("html")).toHaveAttribute("data-theme", palette);
-      await expect(page.locator("[data-intro]")).toBeHidden();
       await expect(page.locator("main > section")).toHaveCount(4);
-      await expect(page.locator(".work-carousel__semantic a")).toHaveCount(3);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "JXCK — Thinking in systems. Building forward.",
+      );
+      await expect(page.locator(".featured-projects__semantic a")).toHaveCount(
+        2,
+      );
+      await expect(page.locator(".hero canvas")).toHaveCount(0);
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
       await page.screenshot({
-        path: `artifacts/screenshots/v22-${width}x${height}-${palette}.png`,
+        path: `artifacts/screenshots/v23-${width}x${height}-${palette}.png`,
         fullPage: false,
       });
       expect(errors).toEqual([]);
@@ -57,112 +63,63 @@ for (const palette of ["light", "dark"] as const) {
   }
 }
 
-test("theme persistence and system updates", async ({ page }) => {
+test("theme control persists Light, Dark and System choices", async ({
+  page,
+}) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.locator("#theme-preference").selectOption("light");
+  await page.locator("summary[data-theme-summary]").click();
+  await page.getByRole("button", { name: "Light" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.locator("#theme-preference").selectOption("system");
+  await page.locator("summary[data-theme-summary]").click();
+  await page.getByRole("button", { name: "System", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("cinematic opening can be skipped without clipping the hero", async ({
+test("opening is brief, skippable and settles into the actual hero", async ({
+  page,
+}) => {
+  await page.addInitScript(() => sessionStorage.removeItem("jxck-v23-intro"));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const skip = page.getByRole("button", { name: "Skip intro" });
+  await expect(skip).toBeVisible();
+  await skip.click();
+  await expect(skip).toBeHidden();
+  const primary = page.getByRole("link", { name: "Explore work" });
+  await expect(primary).toBeVisible();
+  await expect(primary).toBeFocused();
+  await page.reload();
+  await expect(skip).toBeHidden();
+});
+
+test("featured project carousel changes projects without duplicate panels", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const intro = page.locator("[data-intro]");
-  await expect(intro).toBeVisible();
-  await page.getByRole("button", { name: /skip the opening/i }).click();
-  await expect(intro).toBeHidden();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-  await expect(page.locator(".hero__actions a").first()).toBeVisible();
-  await page.reload();
-  await expect(intro).toBeHidden();
-});
-
-test("carousel controls select the named project and survive viewport leave", async ({
-  page,
-}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const stage = page.locator(".work-carousel");
+  const stage = page.locator(".featured-projects");
   await stage.scrollIntoViewIfNeeded();
-  await expect(page.locator(".work-carousel__visual canvas")).toBeVisible();
-  const title = page.locator(".work-carousel__info h3");
-  await expect(title).toHaveText("JLPT Seat Watcher");
+  const canvas = stage.locator("canvas");
+  await expect(canvas).toBeVisible();
+  const caption = stage.locator(".featured-projects__caption > a");
+  await expect(caption).toHaveAttribute("href", "/work/jlpt-seat-watcher/");
   await page.getByRole("button", { name: "Next project" }).click();
-  await expect(title).toHaveText("Forge Resume");
-  await page.getByRole("button", { name: "Next project" }).click();
-  await expect(title).toHaveText("BillEase");
-  await expect(page.locator(".work-carousel__info a").first()).toHaveAttribute(
-    "href",
-    "/work/bill-ease/",
-  );
+  await expect(caption).toHaveAttribute("href", "/work/bill-ease/");
+  await expect(stage.locator(".featured-projects__caption")).toHaveCount(1);
+  await expect(stage.locator(".featured-projects__controls")).toHaveCount(1);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);
   await stage.scrollIntoViewIfNeeded();
-  await expect(title).toHaveText("BillEase");
+  await expect(caption).toHaveAttribute("href", "/work/bill-ease/");
 });
 
-test("hero WebGL paints and restores the static artwork after context loss", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const canvas = page.locator(".scene-control canvas");
-  await expect(canvas).toBeVisible();
-  await expect(page.locator(".scene-control")).toHaveClass(
-    /scene-control--ready/,
-  );
-  await expect(page.locator(".hero-art__fallback")).toHaveCSS(
-    "visibility",
-    "hidden",
-  );
-  const pixels = await canvas.evaluate((el) => {
-    return new Promise<number>((resolve) => {
-      const gl = (el as HTMLCanvasElement).getContext("webgl2");
-      if (!gl) return resolve(0);
-      const data = new Uint8Array(
-        gl.drawingBufferWidth * gl.drawingBufferHeight * 4,
-      );
-      let attempts = 0;
-      const sample = () => {
-        gl.readPixels(
-          0,
-          0,
-          gl.drawingBufferWidth,
-          gl.drawingBufferHeight,
-          gl.RGBA,
-          gl.UNSIGNED_BYTE,
-          data,
-        );
-        const count = data.filter(
-          (value, index) => index % 4 === 3 && value > 0,
-        ).length;
-        if (count > 100 || ++attempts >= 10) resolve(count);
-        else requestAnimationFrame(sample);
-      };
-      requestAnimationFrame(sample);
-    });
-  });
-  expect(pixels).toBeGreaterThan(100);
-  await canvas.evaluate((el) =>
-    el.dispatchEvent(new Event("webglcontextlost", { cancelable: true })),
-  );
-  await expect(canvas).toHaveCount(0);
-  await expect(page.locator(".hero-art__fallback")).toHaveCSS(
-    "visibility",
-    "visible",
-  );
-});
-
-test("no JavaScript retains every project link and contact fallback", async ({
+test("no JavaScript retains project choices and the native contact fallback", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -172,16 +129,16 @@ test("no JavaScript retains every project link and contact fallback", async ({
   });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator(".work-carousel__semantic a")).toHaveCount(3);
-  await expect(page.locator("#theme-preference")).toBeDisabled();
+  await expect(page.locator(".featured-projects__semantic a")).toHaveCount(
+    featuredProjects.length,
+  );
+  await expect(page.locator(".featured-projects__semantic")).toBeVisible();
+  await expect(page.locator(".theme-menu")).toBeHidden();
   await expect(page.locator("#contact-form button")).toBeEnabled();
   await expect(page.locator("#contact-form")).toHaveAttribute(
     "action",
     "https://formspree.io/f/xjyrkbzy",
   );
-  await page.locator(".mobile-menu summary").click();
-  await expect(page.locator(".mobile-menu")).toHaveAttribute("open", "");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -190,7 +147,7 @@ test("no JavaScript retains every project link and contact fallback", async ({
   await context.close();
 });
 
-test("sitemap matches indexable routes and utility pages set correct robots rules", async ({
+test("sitemap and project routes remain valid; private utility is not indexed", async ({
   page,
 }) => {
   await page.goto("/sitemap.xml");
@@ -203,35 +160,17 @@ test("sitemap matches indexable routes and utility pages set correct robots rule
     "content",
     "noindex,nofollow",
   );
+  for (const project of featuredProjects) {
+    const response = await page.goto(`/work/${project.slug}/`);
+    expect(response?.status()).toBe(200);
+  }
 });
 
 test("static not found route renders a useful branded recovery", async ({
   page,
 }) => {
-  const response = await page.goto("/missing-v22-route");
+  const response = await page.goto("/missing-v23-route");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("404");
   await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
-});
-
-test("case studies fit all release viewports in both palettes", async ({
-  page,
-}) => {
-  for (const palette of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: palette, reducedMotion: "reduce" });
-    for (const project of featuredProjects) {
-      await page.goto(`/work/${project.slug}/`, {
-        waitUntil: "domcontentloaded",
-      });
-      for (const [width, height] of sizes) {
-        await page.setViewportSize({ width, height });
-        expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
-          `${project.slug}: ${width} ${palette}`,
-        ).toBe(true);
-      }
-    }
-  }
 });

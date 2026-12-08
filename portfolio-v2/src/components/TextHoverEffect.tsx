@@ -6,7 +6,7 @@ import {
 } from "motion/react";
 import { type PointerEvent, useId, useState } from "react";
 
-/** Aceternity Text Hover Effect, adapted for the JXCK palette and footer use. */
+/** Aceternity Text Hover Effect, adapted for the JXCK hero wordmark. */
 export default function TextHoverEffect({ text }: { text: string }) {
   const uid = useId().replace(/:/g, "");
   const gradientId = `jxck-gradient-${uid}`;
@@ -34,16 +34,18 @@ export default function TextHoverEffect({ text }: { text: string }) {
       width="100%"
       height="100%"
       viewBox="0 0 300 100"
-      preserveAspectRatio="xMidYMid meet"
+      preserveAspectRatio="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={`footer-wordmark${active ? " is-active" : ""}`}
+      className={`hero__wordmark-effect${active ? " is-active" : ""}`}
       role="img"
       aria-label={text}
-      onPointerEnter={() => setActive(true)}
+      onPointerEnter={() => {
+        if (!reduced) setActive(true);
+      }}
       onPointerLeave={(event) => {
         if (event.pointerType !== "touch") setActive(false);
       }}
-      onPointerMove={moveReveal}
+      onPointerMove={reduced ? undefined : moveReveal}
     >
       <defs>
         <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -71,21 +73,11 @@ export default function TextHoverEffect({ text }: { text: string }) {
           />
         </mask>
       </defs>
-      <text
-        x="50%"
-        y="54%"
-        textAnchor="middle"
-        dominantBaseline="middle"
-        stroke="var(--muted)"
-        strokeWidth="0.34"
-        fill="transparent"
-        className="footer-wordmark__base"
-      >
-        {text}
-      </text>
       <motion.text
-        className="footer-wordmark__reveal"
+        className="hero__wordmark-effect__reveal"
         x="50%"
+        textLength="290"
+        lengthAdjust="spacingAndGlyphs"
         y="54%"
         textAnchor="middle"
         dominantBaseline="middle"

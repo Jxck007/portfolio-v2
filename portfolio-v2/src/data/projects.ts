@@ -194,12 +194,8 @@ export const projects: Project[] = [
   },
 ];
 
-/** Three homepage projects chosen for an automation/application balance. */
-const featuredSlugs = new Set([
-  "jlpt-seat-watcher",
-  "forge-resume",
-  "bill-ease",
-]);
+/** Two homepage projects chosen for infrastructure and application evidence. */
+const featuredSlugs = new Set(["jlpt-seat-watcher", "bill-ease"]);
 export const featuredProjects = projects.filter((project) =>
   featuredSlugs.has(project.slug),
 );

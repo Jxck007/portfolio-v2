@@ -1,17 +1,8 @@
-/* V2.2 motion primitives: content stays visible in the baseline document. */
-.intro__skip { pointer-events: auto; }
-.hero-line { display: block; overflow: clip; }
-.hero-line > span { display: inline-block; }
-.hero-word-break { display: inline; }
-.technology-lane, .work-carousel__info > * { will-change: auto; }
-@media (max-width: 700px) {
-  .intro__name { font-size: clamp(92px, 30vw, 190px); }
-  .intro__structure { width: min(62vw, 290px); }
-  .intro__rings { width: min(98vw, 500px); height: min(66vh, 430px); }
-  .hero-word-break { display: block; }
-}
+/* Motion is progressive enhancement: the complete hero stays readable before GSAP starts. */
+.hero__glyph { backface-visibility:hidden; }
+.hero__statement { clip-path:inset(0 0 0 0); }
+.technology-lane li { will-change:auto; }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .hero-line { overflow: visible; }
-  .hero-line > span { transform: none !important; }
+  .hero__statement { clip-path:none!important; transform:none!important; }
+  .hero__wordmark-effect { display:none!important; }
 }

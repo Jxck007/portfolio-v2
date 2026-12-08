@@ -1,6 +1,6 @@
 # Third-party assets and attribution
 
-The bootstrap has no final-site photographic, model, texture or logo assets. Third-party dependencies and skill licenses remain governed by their own terms; see TOOLING.md and docs/setup/tooling-inventory.json.
+The V2.3 social preview is an original typographic SVG composition rendered to PNG with the existing Sharp dependency; it uses no external artwork or font files. Third-party dependencies and skill licenses remain governed by their own terms; see TOOLING.md and docs/setup/tooling-inventory.json.
 
 | Asset | Creator/source | Terms | Intended use / local record |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Four PNGs in `public/project-visuals` are new captures of the owner-requested pu
 
 Impeccable by pbakaus/contributors, [pinned skill](https://github.com/pbakaus/impeccable/blob/33b3a1724d2b6af8bb89c3a26058d36129cb0583/.agents/skills/impeccable/SKILL.md), [Apache-2.0 license](https://github.com/pbakaus/impeccable/blob/33b3a1724d2b6af8bb89c3a26058d36129cb0583/LICENSE): read as guidance only; no skill source or assets redistributed.
 
-Technology identity SVGs: Devicon, revision 32fe1d3b3f36ad11f90ab94f7db59738139c2bf6, https://github.com/devicons/devicon (MIT, Copyright 2015 konpa). Full notice retained at public/technology-icons/LICENSE.txt. Original product identities remain their respective owners' trademarks; use identifies technologies and implies no endorsement. Locally served, unmodified original SVG files; no runtime library installed.
+Technology identity SVGs: Devicon, revision 32fe1d3b3f36ad11f90ab94f7db59738139c2bf6, https://github.com/devicons/devicon (MIT, Copyright 2015 konpa). Full notice retained at public/technology-icons/LICENSE.txt. Original product identities remain their respective owners' trademarks; use identifies technologies and implies no endorsement. Locally served, unmodified original SVG files; no runtime library installed. Added the AWS Devicon mark from the same project. OpenTofu, Snyk and Trivy SVG marks are from Simple Icons (CC0 1.0, https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md), retrieved from https://cdn.simpleicons.org/; product names and logos remain trademarks of their respective owners.
 
 ## V2.2 shipped component source and runtime licenses
 

@@ -1,7 +1,6 @@
 ---
 import '@fontsource-variable/geist';
 import '../styles/portfolio.css';
-import TextHoverEffect from '../components/TextHoverEffect';
 const {title='Jegadeesh Nandakumar (JXCK) — DevOps & Cloud Infrastructure', description='Jegadeesh Nandakumar (JXCK), Computer Science engineering student focused on DevOps, cloud infrastructure and automation.', jsonLd, indexable=true}=Astro.props;
 // Publish absolute metadata only when the deployment supplies a verified site URL.
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
@@ -27,13 +26,14 @@ const preview = process.env.VERCEL_ENV === 'preview';
     <meta property="og:title" content={title}/>
     <meta property="og:description" content={description}/>
     {Astro.site && <meta property="og:image" content={new URL("social-preview.png", Astro.site)}/>}
-    <meta property="og:image:alt" content="JXCK editorial hero: Thinking in systems. Building forward. Architectural slab-and-ring sculpture."/>
+    <meta property="og:image:alt" content="JXCK editorial wordmark and the line Thinking in systems. Building forward."/>
     {canonical && <meta property="og:url" content={canonical}/>}
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:title" content={title}/>
     <meta name="twitter:description" content={description}/>
     <link rel="icon" type="image/svg+xml" href={favicon}/>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <script is:inline>
       (() => {
         const key = 'jxck-theme';
@@ -49,8 +49,9 @@ const preview = process.env.VERCEL_ENV === 'preview';
           document.documentElement.dataset.theme = theme;
           document.documentElement.dataset.themePreference = preference;
           document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#191916' : '#F4F0E7');
-          const control = document.getElementById('theme-preference');
-          if (control) control.value = preference;
+          document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference)));
+          const summary = document.querySelector('[data-theme-summary]');
+          if (summary) summary.setAttribute('aria-label', `Appearance: ${preference}`);
         };
         apply();
         media.addEventListener('change', apply);
@@ -62,15 +63,18 @@ const preview = process.env.VERCEL_ENV === 'preview';
         });
         document.addEventListener('DOMContentLoaded', () => {
           apply();
-          const control = document.getElementById('theme-preference');
-          if (control) {
-            control.disabled = false;
-            control.addEventListener('change', () => {
-              preference = valid(control.value) ? control.value : 'system';
+          document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => {
+              const value = button.dataset.themeChoice;
+              preference = valid(value) ? value : 'system';
               try { localStorage.setItem(key, preference); } catch { /* Keep the current choice for this page. */ }
+              document.documentElement.classList.add('theme-changing');
+              window.setTimeout(() => document.documentElement.classList.remove('theme-changing'), 240);
               apply();
-            });
-          }
+              button.closest('details')?.removeAttribute('open');
+          }));
+          document.querySelectorAll('.mobile-menu nav a').forEach(link => link.addEventListener('click', () => {
+            link.closest('details')?.removeAttribute('open');
+          }));
         }, { once: true });
       })();
     </script>
@@ -83,31 +87,25 @@ const preview = process.env.VERCEL_ENV === 'preview';
         {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
       </nav>
       <div class="header-controls">
-        <label class="theme-control" for="theme-preference">Theme
-          <select id="theme-preference" disabled>
-            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-          </select>
-        </label>
+        <details class="theme-menu">
+          <summary data-theme-summary aria-label="Appearance: System"><span aria-hidden="true">◐</span><span class="visually-hidden">Appearance</span></summary>
+          <div class="theme-menu__choices" role="group" aria-label="Color appearance">
+            <button type="button" data-theme-choice="system">System</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button>
+          </div>
+        </details>
         <details class="mobile-menu">
-          <summary>Menu</summary>
+          <summary aria-label="Main menu"><span class="mobile-menu__label">Menu</span><span class="mobile-menu__icon" aria-hidden="true"></span></summary>
           <nav aria-label="Mobile navigation">
             {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
           </nav>
         </details>
       </div>
     </header>
-    <noscript><p class="theme-note">Theme follows your device settings. Enable JavaScript to save a preference.</p></noscript>
+    <noscript><style>.theme-menu{display:none!important}</style><p class="theme-note">Theme follows your device settings. Enable JavaScript to save a preference.</p></noscript>
     <slot/>
     <footer class="site-footer">
-      <div class="site-footer__top">
-        <p>Keep building forward.</p>
-        <a href="mailto:jdnk007@gmail.com">Start a conversation <span aria-hidden="true">↗</span></a>
-      </div>
-      <a class="site-footer__mark" href={`${import.meta.env.BASE_URL}#main`}>
-        <TextHoverEffect client:visible text="JXCK" />
-      </a>
       <div class="site-footer__bottom">
-        <span>Jegadeesh Nandakumar / JXCK</span>
+        <span>© {new Date().getFullYear()} Jegadeesh Nandakumar</span>
         <nav aria-label="Footer navigation">
           <a href="https://github.com/Jxck007" target="_blank" rel="noreferrer">GitHub</a>
           <a href="https://www.linkedin.com/in/jegadeesh-nandakumar/" target="_blank" rel="noreferrer">LinkedIn</a>

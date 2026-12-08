@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Project } from "../data/projects";
 import FlexCarousel from "./vendor/FlexCarousel.jsx";
 
-type FeaturedProject = Project;
-
 export default function FeaturedCarousel({
   projects,
 }: {
-  projects: FeaturedProject[];
+  projects: Project[];
 }) {
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<{
@@ -21,139 +19,149 @@ export default function FeaturedCarousel({
   const selected = projects[active] ?? projects[0];
 
   useEffect(() => {
-    const element = host.current;
-    if (!element) return;
+    const node = host.current;
+    if (!node) return;
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: "140px" },
+      { rootMargin: "120px" },
     );
-    observer.observe(element);
+    observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!inView) {
-      setPainted(false);
-      return;
-    }
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("webgl2", {
-      failIfMajorPerformanceCaveat: true,
-    });
-    if (!context) {
+    if (!inView) return;
+    if (!window.matchMedia("(min-width: 701px)").matches) {
       setWebgl(false);
       return;
     }
-    context.getExtension("WEBGL_lose_context")?.loseContext();
-    setWebgl(true);
-    return () => setPainted(false);
+    const probe = document.createElement("canvas");
+    const context = probe.getContext("webgl2", {
+      failIfMajorPerformanceCaveat: true,
+    });
+    setWebgl(Boolean(context));
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
   }, [inView]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Rebind listeners when React inserts or removes the renderer canvas.
+  useEffect(() => {
+    const canvas = host.current?.querySelector("canvas");
+    if (!canvas) return;
+    const lost = (event: Event) => {
+      event.preventDefault();
+      setPainted(false);
+    };
+    const restored = () => requestAnimationFrame(() => setPainted(true));
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+    };
+  }, [webgl, inView]);
+
+  const setProject = (index: number) => {
+    const next = (index + projects.length) % projects.length;
+    setActive(next);
+    engine.current?.goTo(next);
+  };
+  const touchStart = useRef<number | null>(null);
+
   return (
-    <div className="work-carousel" ref={host}>
-      <div className={`work-carousel__visual${painted ? " is-painted" : ""}`}>
+    <div
+      className={`featured-projects${painted ? " has-painted" : ""}`}
+      ref={host}
+    >
+      <div
+        className="featured-projects__image"
+        onPointerDown={(event) => {
+          if (!webgl && event.pointerType === "touch")
+            touchStart.current = event.clientX;
+        }}
+        onPointerUp={(event) => {
+          if (
+            webgl ||
+            event.pointerType !== "touch" ||
+            touchStart.current === null
+          )
+            return;
+          const delta = event.clientX - touchStart.current;
+          if (Math.abs(delta) > 42) setProject(active + (delta < 0 ? 1 : -1));
+          touchStart.current = null;
+        }}
+      >
         {selected && (
           <img
-            className="work-carousel__fallback"
+            className="featured-projects__still"
             src={selected.image}
-            alt=""
-            aria-hidden="true"
+            alt={selected.imageAlt}
             width="1440"
             height="900"
           />
         )}
         {inView && webgl && (
           <FlexCarousel
-            items={projects.map((project) => ({
-              src: project.image,
-              alt: project.imageAlt,
-              title: project.title,
-              subtitle: project.kind,
+            items={projects.map((p) => ({
+              src: p.image,
+              alt: p.imageAlt,
+              title: p.title,
+              subtitle: "",
             }))}
             preset="liquid"
             intro="rise"
             fit="landscape"
             initialIndex={active}
-            cardHeight={0.55}
-            gap={16}
-            radius={2}
-            squeeze={0.2}
+            cardHeight={0.72}
+            gap={12}
+            radius={0}
+            squeeze={0.04}
             focusOnClick
-            captions
+            captions={false}
             autoplay={false}
             captureWheel={false}
-            className="work-carousel__canvas"
-            onChange={(index) => setActive(index)}
+            className="featured-projects__canvas"
+            onChange={setActive}
             onReady={() => setPainted(true)}
             controlRef={engine}
           />
         )}
       </div>
       <div
-        className="work-carousel__info"
+        className="featured-projects__caption"
         aria-live="polite"
         aria-atomic="true"
       >
-        <p className="work-carousel__kind">{selected?.kind}</p>
-        <h3>{selected?.title}</h3>
-        <p>{selected?.summary}</p>
-        <p className="work-carousel__tags">{selected?.tags}</p>
-        <div className="work-carousel__links">
-          <a href={`/work/${selected?.slug}/`}>Read the case study</a>
-          <a href={selected?.url} target="_blank" rel="noreferrer">
-            Repository
-          </a>
-          {selected?.liveUrl && (
-            <a href={selected.liveUrl} target="_blank" rel="noreferrer">
-              Live project
-            </a>
-          )}
-        </div>
-        <div className="work-carousel__controls">
+        <a href={`/work/${selected?.slug}/`}>
+          <span>{selected?.title}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <div className="featured-projects__controls">
           <button
             type="button"
             aria-label="Previous project"
-            onClick={() => {
-              const next = (active + projects.length - 1) % projects.length;
-              setActive(next);
-              engine.current?.goTo(next);
-            }}
+            onClick={() => setProject(active - 1)}
           >
             ←
           </button>
           <span>
-            {String(active + 1).padStart(2, "0")} /{" "}
-            {String(projects.length).padStart(2, "0")}
+            {active + 1} / {projects.length}
           </span>
           <button
             type="button"
             aria-label="Next project"
-            onClick={() => {
-              const next = (active + 1) % projects.length;
-              setActive(next);
-              engine.current?.goTo(next);
-            }}
+            onClick={() => setProject(active + 1)}
           >
             →
           </button>
         </div>
-        {!webgl && (
-          <p className="work-carousel__fallback-note">
-            Static project preview. Use the project links to explore each build.
-          </p>
-        )}
       </div>
       <nav
-        className="work-carousel__semantic"
+        className="featured-projects__semantic visually-hidden"
         aria-label="Featured project case studies"
       >
-        {projects.map((project, index) => (
-          <a
-            key={project.slug}
-            aria-current={index === active ? "true" : undefined}
-            href={`/work/${project.slug}/`}
-          >
-            {project.title}
+        {projects.map((p) => (
+          <a key={p.slug} href={`/work/${p.slug}/`}>
+            {p.title} case study
           </a>
         ))}
       </nav>
