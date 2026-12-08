@@ -94,8 +94,8 @@ export default function FeaturedCarousel({
                 className="project-gallery__shot"
                 src={project.image}
                 alt={project.imageAlt}
-                width={1280}
-                height={800}
+                width={project.imageSize?.width ?? 1280}
+                height={project.imageSize?.height ?? 800}
                 loading="lazy"
                 decoding="async"
                 draggable={false}
@@ -109,10 +109,10 @@ export default function FeaturedCarousel({
               </div>
               <div className="project-gallery__actions">
                 {project.liveUrl ? (
-                  <a href={project.liveUrl}>Live project ↗</a>
+                  <a href={project.liveUrl}>Live project</a>
                 ) : null}
-                <a href={project.url}>GitHub ↗</a>
-                <a href={`/work/${project.slug}/`}>Technical case study ↗</a>
+                <a href={project.url}>GitHub</a>
+                <a href={`/work/${project.slug}/`}>Technical case study</a>
                 {ready ? (
                   <button
                     type="button"

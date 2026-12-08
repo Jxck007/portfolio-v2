@@ -12,6 +12,7 @@ export interface Project {
   sources: string[];
   tags: string;
   image: string;
+  imageSize?: { width: number; height: number };
   imageAlt: string;
   visualKind: "screenshot" | "architecture";
   status: string;
@@ -90,7 +91,7 @@ export const projects: Project[] = [
       "React editing and PDF export sit alongside owner-scoped Firestore rules and server-side AI routes with Redis-backed quotas. Guest work is documented as local-only.",
     risk: "Ownership checks and quota limits are separate controls. AI output needs human review; ATS scoring is paused.",
     verification:
-      "Public entry page loaded. README, rules, quota source and security notes inspected; authenticated persistence and AI delivery were not exercised.",
+      "The public builder opened in guest mode with a synthetic local draft. README, rules, quota source and security notes were inspected; authenticated persistence and AI delivery were not exercised.",
     url: "https://github.com/Jxck007/Forge-Resume",
     sources: [
       "README.md",
@@ -99,8 +100,10 @@ export const projects: Project[] = [
       "docs/SECURITY.md",
     ],
     tags: "React · TypeScript · Firestore · Redis · Vercel",
-    image: "/project-visuals/forge-resume.png",
-    imageAlt: "Public entry screen only; no private resume data.",
+    image: "/project-visuals/forge-resume-guest.webp",
+    imageSize: { width: 1280, height: 570 },
+    imageAlt:
+      "Forge Resume guest editor fields and template selection with fictional sample data.",
     visualKind: "screenshot",
     status: "beta",
     liveUrl: "https://forge-resume-six.vercel.app/",
@@ -195,7 +198,12 @@ export const projects: Project[] = [
 ];
 
 /** Two homepage projects chosen for infrastructure and application evidence. */
-const featuredSlugs = new Set(["jlpt-seat-watcher", "bill-ease"]);
+const featuredSlugs = new Set(["jlpt-seat-watcher", "forge-resume"]);
 export const featuredProjects = projects.filter((project) =>
   featuredSlugs.has(project.slug),
+);
+
+/** Keep previously published case-study URLs even when homepage selections change. */
+export const publishedProjects = projects.filter(
+  (project) => featuredSlugs.has(project.slug) || project.slug === "bill-ease",
 );
