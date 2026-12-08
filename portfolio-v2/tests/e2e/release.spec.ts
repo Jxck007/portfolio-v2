@@ -27,12 +27,22 @@ for (const palette of ["light", "dark"] as const) {
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto("/");
       await expect(page.locator("html")).toHaveAttribute("data-theme", palette);
-      await expect(page.locator("main > section")).toHaveCount(4);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "JXCK — Thinking in systems. Building forward.",
-      );
-      await expect(page.locator(".featured-projects__semantic a")).toHaveCount(
-        2,
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      await expect(
+        page
+          .getByRole("navigation", { name: "Main navigation" })
+          .getByRole("link", { name: "Work" }),
+      ).toBeVisible();
+      await expect(
+        page
+          .getByRole("navigation", { name: "Main navigation" })
+          .getByRole("link", { name: "Contact" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("switch", { name: "Dark appearance" }),
+      ).toHaveCount(1);
+      await expect(page.locator("#work summary")).toHaveCount(
+        featuredProjects.length,
       );
       await expect(page.locator(".hero canvas")).toHaveCount(0);
       expect(
@@ -41,13 +51,13 @@ for (const palette of ["light", "dark"] as const) {
         ),
       ).toBe(true);
       await page.screenshot({
-        path: `artifacts/screenshots/v23-${width}x${height}-${palette}.png`,
+        path: `artifacts/screenshots/v24-${width}x${height}-${palette}.png`,
         fullPage: false,
       });
       expect(errors).toEqual([]);
     });
   }
-  for (const route of ["/", "/work/jlpt-seat-watcher/"]) {
+  for (const route of ["/", "/work/jlpt-seat-watcher/", "/missing-v24-route"]) {
     test(`axe ${route} ${palette}`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.emulateMedia({
@@ -63,27 +73,32 @@ for (const palette of ["light", "dark"] as const) {
   }
 }
 
-test("theme control persists Light, Dark and System choices", async ({
+test("one theme switch persists the explicit Light or Dark choice", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.locator("summary[data-theme-summary]").click();
-  await page.getByRole("button", { name: "Light" }).click();
+  const toggle = page.getByRole("switch", { name: "Dark appearance" });
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await page
+    .getByRole("button", { name: "System", exact: true })
+    .count()
+    .then((n) => expect(n).toBe(0));
+  await toggle.press("Space");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.locator("summary[data-theme-summary]").click();
-  await page.getByRole("button", { name: "System", exact: true }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.emulateMedia({ colorScheme: "light" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
 });
 
 test("opening is brief, skippable and settles into the actual hero", async ({
   page,
 }) => {
-  await page.addInitScript(() => sessionStorage.removeItem("jxck-v23-intro"));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const skip = page.getByRole("button", { name: "Skip intro" });
@@ -97,41 +112,64 @@ test("opening is brief, skippable and settles into the actual hero", async ({
   await expect(skip).toBeHidden();
 });
 
-test("featured project carousel changes projects without duplicate panels", async ({
+test("project navigation exposes the matching screenshot and keyboard details", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const stage = page.locator(".featured-projects");
-  await stage.scrollIntoViewIfNeeded();
-  const canvas = stage.locator("canvas");
-  await expect(canvas).toBeVisible();
-  const firstFrame = (await canvas.screenshot()).toString("base64");
-  const caption = stage.locator(".featured-projects__caption > a");
-  await expect(caption).toHaveAttribute("href", "/work/jlpt-seat-watcher/");
-  await page.getByRole("button", { name: "Next project" }).click();
-  await expect(caption).toHaveAttribute("href", "/work/bill-ease/");
-  await expect
-    .poll(async () => (await canvas.screenshot()).toString("base64"), {
-      timeout: 4000,
-    })
-    .not.toBe(firstFrame);
-  await expect(stage.locator(".featured-projects__caption")).toHaveCount(1);
-  await expect(stage.locator(".featured-projects__controls")).toHaveCount(1);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(300);
-  await stage.scrollIntoViewIfNeeded();
-  await expect(caption).toHaveAttribute("href", "/work/bill-ease/");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(canvas).toBeHidden();
-  await expect(stage.locator(".featured-projects__still")).toBeVisible();
-  await expect(stage.locator(".featured-projects__still")).toHaveCSS(
-    "opacity",
-    "1",
+  const stage = page.locator("#work");
+  const first = stage.getByLabel(
+    `View project details: ${featuredProjects[0].title}`,
   );
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(canvas).toBeVisible();
+  const second = stage.getByLabel(
+    `View project details: ${featuredProjects[1].title}`,
+  );
+  await first.focus();
+  await first.press("Enter");
+  await expect(
+    stage.locator(`a[href="/work/${featuredProjects[0].slug}/"]`),
+  ).toBeVisible();
+  await first.press("Escape");
+  await expect(first).toBeFocused();
+  await expect(
+    stage.locator(`a[href="/work/${featuredProjects[0].slug}/"]`),
+  ).toBeHidden();
+  const next = page.getByRole("button", { name: "Next project" });
+  await expect(next).toHaveCount(1);
+  await next.click();
+  await expect(second).toBeVisible();
+  await second.click();
+  await expect(
+    stage.locator(`a[href="/work/${featuredProjects[1].slug}/"]`),
+  ).toBeVisible();
+  await expect(stage.locator("img:visible")).toHaveCount(1);
+});
+
+test("tapping a project image opens its details on a touch viewport", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    const opener = page.getByLabel(
+      `View project details: ${featuredProjects[0].title}`,
+    );
+    await opener.tap();
+    const link = page.locator(
+      `#work a[href="/work/${featuredProjects[0].slug}/"]`,
+    );
+    await expect(link).toBeVisible();
+    await page.getByRole("button", { name: "Close project details" }).tap();
+    await expect(link).toBeHidden();
+  } finally {
+    await context.close();
+  }
 });
 
 test("no JavaScript retains project choices and the native contact fallback", async ({
@@ -144,11 +182,12 @@ test("no JavaScript retains project choices and the native contact fallback", as
   });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.locator(".featured-projects__semantic a")).toHaveCount(
+  await expect(page.locator("#work summary")).toHaveCount(
     featuredProjects.length,
   );
-  await expect(page.locator(".featured-projects__semantic")).toBeVisible();
-  await expect(page.locator(".theme-menu")).toBeHidden();
+  await expect(
+    page.getByRole("switch", { name: "Dark appearance" }),
+  ).toBeHidden();
   await expect(page.locator("#contact-form button")).toBeEnabled();
   await expect(page.locator("#contact-form")).toHaveAttribute(
     "action",
@@ -181,13 +220,27 @@ test("sitemap and project routes remain valid; private utility is not indexed", 
   }
 });
 
-test("static not found route renders a useful branded recovery", async ({
+test("Route Relay keeps the HTTP 404 while the optional simulation can succeed", async ({
   page,
 }) => {
-  const response = await page.goto("/missing-v23-route");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const response = await page.goto("/missing-v24-route");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("404");
   await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex,nofollow",
+  );
+  await page.getByRole("button", { name: "Origin", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(/try port 1/i);
+  for (const name of ["Edge", "Cache", "Origin"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+  }
+  await expect(page.locator("[data-digits]")).toHaveText("ROUTED");
+  await expect(page.getByRole("status")).toContainText(/simulation/i);
+  await expect(page).toHaveURL(/missing-v24-route/);
 });
 
 test("hero action is in the keyboard sequence without animation", async ({
