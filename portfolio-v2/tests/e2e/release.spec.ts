@@ -199,7 +199,8 @@ test("hero action is in the keyboard sequence without animation", async ({
   const primary = page.getByRole("link", { name: "Explore work" });
   for (let tab = 0; tab < 10; tab++) {
     await page.keyboard.press("Tab");
-    if (await primary.evaluate((link) => link === document.activeElement)) break;
+    if (await primary.evaluate((link) => link === document.activeElement))
+      break;
   }
   await expect(primary).toBeFocused();
   await page.keyboard.press("Enter");
@@ -210,9 +211,9 @@ test("JLPT case study links to workflow evidence, not a live demo", async ({
   page,
 }) => {
   await page.goto("/work/jlpt-seat-watcher/");
-  await expect(page.getByRole("link", { name: "Visit public demo" })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole("link", { name: "Visit public demo" }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: ".github/workflows/monitor.yml" }),
   ).toHaveAttribute(
