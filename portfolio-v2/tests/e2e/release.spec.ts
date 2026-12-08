@@ -189,3 +189,34 @@ test("static not found route renders a useful branded recovery", async ({
   await expect(page.getByRole("heading", { level: 1 })).toContainText("404");
   await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
 });
+
+test("hero action is in the keyboard sequence without animation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const primary = page.getByRole("link", { name: "Explore work" });
+  for (let tab = 0; tab < 10; tab++) {
+    await page.keyboard.press("Tab");
+    if (await primary.evaluate((link) => link === document.activeElement)) break;
+  }
+  await expect(primary).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#work$/);
+});
+
+test("JLPT case study links to workflow evidence, not a live demo", async ({
+  page,
+}) => {
+  await page.goto("/work/jlpt-seat-watcher/");
+  await expect(page.getByRole("link", { name: "Visit public demo" })).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByRole("link", { name: ".github/workflows/monitor.yml" }),
+  ).toHaveAttribute(
+    "href",
+    /Jxck007\/JLPT-Seat-Watcher\/blob\/[a-f0-9]{40}\/\.github\/workflows\/monitor.yml$/,
+  );
+});
