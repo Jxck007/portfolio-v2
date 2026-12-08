@@ -113,7 +113,7 @@ button { cursor: pointer; }
 .hero { position:relative; display:grid; align-content:center; gap:clamp(24px,5.6vh,64px); min-height:min(770px,calc(100svh - 72px)); padding-block:clamp(40px,8vh,100px) clamp(48px,7vh,95px); }
 .hero__wordmark { display:flex; align-items:baseline; justify-content:center; isolation:isolate; font-size:clamp(84px,min(31.1vw,42vh),470px); font-weight:860; line-height:.94; letter-spacing:-.086em; user-select:none; }
 .hero__mask { display:inline-flex; overflow:clip; padding-inline:.045em .095em; margin-inline:-.026em -.092em; }
-.hero__mask:nth-child(2) { margin-left:-.047em; }
+.hero__mask:nth-child(2) { margin-left:-.024em; }
 .hero__mask:nth-child(3) { margin-left:-.004em; }
 .hero__mask:last-child { margin-right:-.028em; }
 .hero__glyph { position:relative; display:block; }
@@ -124,7 +124,7 @@ button { cursor: pointer; }
 .hero__identity { margin:0 0 13px; font-size:clamp(13px,1.22vw,17px); font-weight:560; letter-spacing:-.015em; }
 .hero__identity span { padding-inline:.32em; color:var(--accent-contrast); }
 .hero__role { margin:18px 0 0; color:var(--accent-contrast); font-size:clamp(11px,1.16vw,14px); text-transform:uppercase; letter-spacing:.052em; }
-.hero__headline { margin:0; font-size:clamp(32px,5.3vw,78px); font-weight:520; line-height:.995; letter-spacing:-.075em; }
+.hero__headline { margin:0; font-size:clamp(32px,5.3vw,78px); font-weight:520; line-height:1.015; letter-spacing:-.055em; }
 .hero__skip { position:absolute; z-index:1; right:0; top:0; min-height:44px; padding:0 4px; border:0; background:transparent; color:var(--muted); text-decoration:underline; text-underline-offset:5px; }
 .hero__skip[hidden] { display:none; }
 .hero .action--primary { flex:none; }
@@ -136,7 +136,7 @@ button { cursor: pointer; }
 .eyebrow { margin:0; color:var(--muted); font-size:12px; font-weight:470; letter-spacing:.022em; line-height:1.3; }
 .section-heading, .intro-line { display:grid; grid-template-columns:minmax(125px,.37fr) minmax(0,1fr); gap:14px 34px; align-items:baseline; }
 .section-heading { margin:0 0 clamp(26px,4.5vw,62px); }
-.section-heading h2, .contact h2 { max-width:980px; margin:0; font-size:clamp(41px,6.8vw,96px); font-weight:510; line-height:.98; letter-spacing:-.075em; }
+.section-heading h2, .contact h2 { max-width:980px; margin:0; font-size:clamp(41px,6.8vw,96px); font-weight:510; line-height:1.015; letter-spacing:-.055em; }
 .about__lead { max-width:44ch; margin:0; font-size:clamp(20px,2.8vw,35px); line-height:1.32; letter-spacing:-.04em; }
 /* Compact closing */
 .site-footer { width:min(calc(100% - var(--gutter)*2),var(--content)); margin-inline:auto; padding-block:26px 18px; }
