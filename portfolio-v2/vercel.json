@@ -1,7 +1,46 @@
 {
   "redirects": [
-    { "source": "/work/predictive-system-load-balancing", "destination": "https://github.com/Jxck007/Predictive-System-Load-Balancing", "permanent": true },
-    { "source": "/work/mystery-box", "destination": "https://github.com/Jxck007/Mystery-Box", "permanent": true },
-    { "source": "/work/rit-grubpoint", "destination": "https://github.com/Jxck007/RIT_GrubPoint", "permanent": true }
+    {
+      "source": "/work/predictive-system-load-balancing",
+      "destination": "https://github.com/Jxck007/Predictive-System-Load-Balancing",
+      "permanent": true
+    },
+    {
+      "source": "/work/mystery-box",
+      "destination": "https://github.com/Jxck007/Mystery-Box",
+      "permanent": true
+    },
+    {
+      "source": "/work/rit-grubpoint",
+      "destination": "https://github.com/Jxck007/RIT_GrubPoint",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://formspree.io"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
   ]
 }
