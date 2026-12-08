@@ -1,185 +1,153 @@
-import { useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import type { Project } from "../data/projects";
-import FlexCarousel from "./vendor/FlexCarousel.jsx";
+import "../styles/featured-projects.css";
+
+type Drag = {
+  id: number;
+  x: number;
+  y: number;
+};
 
 export default function FeaturedCarousel({
   projects,
 }: {
   projects: Project[];
 }) {
-  const host = useRef<HTMLDivElement>(null);
-  const engine = useRef<{
-    step: (delta: number) => void;
-    goTo: (index: number) => void;
-  } | null>(null);
   const [active, setActive] = useState(0);
-  const [inView, setInView] = useState(false);
-  const [webgl, setWebgl] = useState(false);
-  const [painted, setPainted] = useState(false);
-  const selected = projects[active] ?? projects[0];
-  const markPainted = () => {
-    if (
-      window.matchMedia("(min-width: 701px)").matches &&
-      host.current?.querySelector("canvas")
-    )
-      setPainted(true);
+  const [ready, setReady] = useState(false);
+  const panels = useRef<Array<HTMLDetailsElement | null>>([]);
+  const drag = useRef<Drag | null>(null);
+  const suppressClickUntil = useRef(0);
+  const activeProject = projects[active];
+
+  useEffect(() => setReady(true), []);
+
+  const select = (delta: number) => {
+    if (projects.length < 2) return;
+    const panel = panels.current[active];
+    if (panel) panel.open = false;
+    setActive((active + delta + projects.length) % projects.length);
   };
 
-  useEffect(() => {
-    const node = host.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: "120px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!inView) return;
-    const media = window.matchMedia("(min-width: 701px)");
-    const updateRenderer = () => {
-      if (!media.matches) {
-        setWebgl(false);
-        setPainted(false);
-        return;
-      }
-      const probe = document.createElement("canvas");
-      const context = probe.getContext("webgl2", {
-        failIfMajorPerformanceCaveat: true,
-      });
-      setWebgl(Boolean(context));
-      setPainted(false);
-      context?.getExtension("WEBGL_lose_context")?.loseContext();
-    };
-    updateRenderer();
-    media.addEventListener("change", updateRenderer);
-    return () => media.removeEventListener("change", updateRenderer);
-  }, [inView]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Rebind listeners when React inserts or removes the renderer canvas.
-  useEffect(() => {
-    const canvas = host.current?.querySelector("canvas");
-    if (!canvas) return;
-    const lost = (event: Event) => {
-      event.preventDefault();
-      setPainted(false);
-    };
-    const restored = () => requestAnimationFrame(markPainted);
-    canvas.addEventListener("webglcontextlost", lost);
-    canvas.addEventListener("webglcontextrestored", restored);
-    return () => {
-      canvas.removeEventListener("webglcontextlost", lost);
-      canvas.removeEventListener("webglcontextrestored", restored);
-    };
-  }, [webgl, inView]);
-
-  const setProject = (index: number) => {
-    const next = (index + projects.length) % projects.length;
-    setActive(next);
-    engine.current?.step(index > active ? 1 : -1);
+  const close = (panel: HTMLDetailsElement | null) => {
+    if (!panel?.open) return;
+    panel.open = false;
+    panel.querySelector("summary")?.focus();
   };
-  const touchStart = useRef<number | null>(null);
+
+  const beginDrag = (event: PointerEvent<HTMLElement>) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClickUntil.current = 0;
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  };
+
+  const finishDrag = (event: PointerEvent<HTMLElement>) => {
+    const start = drag.current;
+    drag.current = null;
+    if (!start || event.pointerId !== start.id) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      suppressClickUntil.current = performance.now() + 450;
+      select(dx < 0 ? 1 : -1);
+    }
+  };
 
   return (
-    <div
-      className={`featured-projects${painted ? " has-painted" : ""}`}
-      ref={host}
-    >
-      <div
-        className="featured-projects__image"
-        onPointerDown={(event) => {
-          if (!webgl && event.pointerType === "touch")
-            touchStart.current = event.clientX;
-        }}
-        onPointerUp={(event) => {
-          if (
-            webgl ||
-            event.pointerType !== "touch" ||
-            touchStart.current === null
-          )
-            return;
-          const delta = event.clientX - touchStart.current;
-          if (Math.abs(delta) > 42) setProject(active + (delta < 0 ? 1 : -1));
-          touchStart.current = null;
-        }}
-      >
-        {selected && (
-          <img
-            className="featured-projects__still"
-            src={selected.image}
-            alt={selected.imageAlt}
-            width="1440"
-            height="900"
-          />
-        )}
-        {inView && webgl && (
-          <FlexCarousel
-            items={projects.map((p) => ({
-              src: p.image,
-              alt: p.imageAlt,
-              title: p.title,
-              subtitle: "",
-            }))}
-            preset="liquid"
-            intro="rise"
-            fit="landscape"
-            initialIndex={active}
-            cardHeight={0.82}
-            gap={12}
-            radius={0}
-            squeeze={0.04}
-            focusOnClick
-            captions={false}
-            autoplay={false}
-            captureWheel={false}
-            className="featured-projects__canvas"
-            onChange={setActive}
-            onReady={markPainted}
-            controlRef={engine}
-          />
-        )}
-      </div>
-      <div
-        className="featured-projects__caption"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        <a href={`/work/${selected?.slug}/`}>
-          <span>{selected?.title}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <div className="featured-projects__controls">
-          <button
-            type="button"
-            aria-label="Previous project"
-            onClick={() => setProject(active - 1)}
+    <div className="project-gallery" data-enhanced={ready || undefined}>
+      <div className="project-gallery__sequence">
+        {projects.map((project, index) => (
+          <details
+            className="project-gallery__project"
+            key={project.slug}
+            hidden={ready && index !== active}
+            ref={(node) => {
+              panels.current[index] = node;
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && event.currentTarget.open) {
+                event.preventDefault();
+                event.stopPropagation();
+                close(event.currentTarget);
+              }
+            }}
           >
-            ←
-          </button>
-          <span>
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: Summary is a native disclosure control. */}
+            <summary
+              className="project-gallery__trigger"
+              aria-label={`View project details: ${project.title}`}
+              onPointerDown={beginDrag}
+              onPointerUp={finishDrag}
+              onPointerCancel={() => {
+                drag.current = null;
+              }}
+              onClick={(event) => {
+                if (
+                  event.detail > 0 &&
+                  performance.now() < suppressClickUntil.current
+                ) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <img
+                className="project-gallery__shot"
+                src={project.image}
+                alt={project.imageAlt}
+                width={1280}
+                height={800}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
+            </summary>
+            <div className="project-gallery__details">
+              <div>
+                <h3>{project.title}</h3>
+                <p>{project.summary}</p>
+                <p className="project-gallery__stack">{project.tags}</p>
+              </div>
+              <div className="project-gallery__actions">
+                {project.liveUrl ? (
+                  <a href={project.liveUrl}>Live project ↗</a>
+                ) : null}
+                <a href={project.url}>GitHub ↗</a>
+                <a href={`/work/${project.slug}/`}>Technical case study ↗</a>
+                {ready ? (
+                  <button
+                    type="button"
+                    onClick={() => close(panels.current[index])}
+                  >
+                    Close project details
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </details>
+        ))}
+      </div>
+      {ready && projects.length > 1 && (
+        <div className="project-gallery__controls">
+          <span aria-live="polite" aria-atomic="true">
+            <span className="visually-hidden">{activeProject?.title}: </span>
             {active + 1} / {projects.length}
           </span>
           <button
             type="button"
+            aria-label="Previous project"
+            onClick={() => select(-1)}
+          >
+            ←
+          </button>
+          <button
+            type="button"
             aria-label="Next project"
-            onClick={() => setProject(active + 1)}
+            onClick={() => select(1)}
           >
             →
           </button>
         </div>
-      </div>
-      <nav
-        className="featured-projects__semantic visually-hidden"
-        aria-label="Featured project case studies"
-      >
-        {projects.map((p) => (
-          <a key={p.slug} href={`/work/${p.slug}/`}>
-            {p.title} case study
-          </a>
-        ))}
-      </nav>
+      )}
     </div>
   );
 }
