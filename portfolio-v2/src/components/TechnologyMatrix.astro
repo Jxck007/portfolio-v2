@@ -1,59 +1,34 @@
 ---
+import StackMarquee from "./logo-loop/StackMarquee";
 import { technologyCategories } from "../data/technologies";
-import TechnologyIcon from "./TechnologyIcon.astro";
-const infrastructure = technologyCategories[0];
-const delivery = technologyCategories[1];
-const combined = [...technologyCategories[2].technologies, ...technologyCategories[3].technologies];
-const securityAndBackend = {
-  id: "security-backend",
-  index: "03",
-  title: "Security & backend",
-  technologies: combined.filter(({ name }) => ["Trivy", "Snyk", "TypeScript", "React", "Firebase", "PostgreSQL", "Redis"].includes(name)),
-};
-const groups = [
-  { ...infrastructure, technologies: infrastructure.technologies.filter(({ name }) => ["Linux", "Docker", "Kubernetes", "Helm", "AWS", "Cloudflare", "OpenTofu"].includes(name)) },
-  { ...delivery, technologies: delivery.technologies.filter(({ name }) => ["Git", "GitHub Actions", "Argo CD", "Bash", "Python"].includes(name)) },
-  securityAndBackend,
-];
+
+const iconByName = {
+  Linux: "linux",
+  Docker: "docker",
+  Kubernetes: "kubernetes",
+  AWS: "aws",
+  Helm: "helm",
+  OpenTofu: "opentofu",
+  Cloudflare: "cloudflare",
+  Git: "git",
+  "GitHub Actions": "githubactions",
+  "Argo CD": "argocd",
+  Bash: "bash",
+  Python: "python",
+  Trivy: "trivy",
+  Snyk: "snyk",
+  PostgreSQL: "postgresql",
+  Redis: "redis",
+} as const;
+type Name = keyof typeof iconByName;
+const evidence = new Map(technologyCategories.flatMap((group) => group.technologies.map((technology) => [technology.name, technology])));
+const toLogos = (names: Name[]) => names.filter((name) => evidence.has(name)).map((name) => ({
+  title: name,
+  alt: name,
+  src: `${import.meta.env.BASE_URL}technology-icons/${iconByName[name]}.svg`,
+  icon: iconByName[name],
+}));
+const infrastructure = toLogos(["Linux", "Docker", "Kubernetes", "AWS", "Helm", "OpenTofu", "Cloudflare"]);
+const delivery = toLogos(["Git", "GitHub Actions", "Argo CD", "Bash", "Python", "Trivy", "Snyk", "PostgreSQL", "Redis"]);
 ---
-
-<div class="technology-matrix">
-  {groups.map((group) => (
-    <section class={`technology-lane technology-lane--${group.id}`} aria-labelledby={`tech-${group.id}`}>
-      <header class="technology-lane__heading">
-        <span>{group.index}</span>
-        <h3 id={`tech-${group.id}`}>{group.title}</h3>
-      </header>
-      <ul>
-        {group.technologies.map((technology) => (
-          <li>
-            <button
-              class="technology-mark"
-              type="button"
-              aria-label={`${technology.name}. ${technology.note}`}
-              data-tech-note={`${technology.name}: ${technology.note}`}
-            >
-              <TechnologyIcon name={technology.name} />
-              <span>{technology.name}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
-  <p class="technology-detail visually-hidden" data-tech-detail role="status" aria-live="polite" aria-atomic="true"></p>
-</div>
-
-<script>
-  const detail = document.querySelector<HTMLElement>("[data-tech-detail]");
-  document.querySelectorAll<HTMLButtonElement>("[data-tech-note]").forEach((item) => {
-    const reveal = () => {
-      if (detail) detail.textContent = item.dataset.techNote ?? "";
-    };
-    item.addEventListener("focus", reveal);
-    item.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse") reveal();
-    });
-    item.addEventListener("click", reveal);
-  });
-</script>
+<StackMarquee infrastructure={infrastructure} delivery={delivery} client:visible={{ rootMargin: "360px" }} />
