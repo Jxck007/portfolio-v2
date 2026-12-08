@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import { featuredProjects } from "../data/projects";
 import FeaturedCarousel from "../components/FeaturedCarousel";
-import TextHoverEffect from "../components/TextHoverEffect";
 import TechnologyMatrix from "../components/TechnologyMatrix.astro";
 import ContactForm from "../components/ContactForm.astro";
 import "../styles/motion.css";
@@ -30,15 +29,20 @@ const identity = {
 >
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <h1 class="visually-hidden" id="hero-title">JXCK — Thinking in systems. Building forward.</h1>
       <div class="hero__wordmark" data-wordmark aria-hidden="true">
-        <span class="hero__glyph hero__glyph--j">J</span><span class="hero__glyph">X</span><span class="hero__glyph hero__glyph--accent">C</span><span class="hero__glyph">K</span>
-        <TextHoverEffect text="JXCK" client:visible />
+        {Array.from("JXCK").map((glyph, i) => (
+          <span class="hero__mask">
+            <span class="hero__glyph" class:list={{ "hero__glyph--accent": i === 2 }}>
+              {glyph}<span class="hero__glint">{glyph}</span>
+            </span>
+          </span>
+        ))}
       </div>
       <div class="hero__bottom">
         <div class="hero__statement">
+          <p class="hero__identity">Jegadeesh Nandakumar <span aria-hidden="true">/</span> JXCK</p>
+          <h1 class="hero__headline" id="hero-title">Thinking in systems.<br/>Building forward.</h1>
           <p class="hero__role">DevOps · Cloud Infrastructure · Automation</p>
-          <p class="hero__headline"><span>Thinking in systems.</span><br/><span>Building forward.</span></p>
         </div>
         <a class="action action--primary" href="#work">Explore work <span aria-hidden="true">↓</span></a>
       </div>
@@ -46,22 +50,24 @@ const identity = {
     </section>
 
     <section id="about" class="about" aria-labelledby="about-title">
-      <div class="section-heading">
-        <p class="eyebrow">01 / About</p>
-        <h2 id="about-title"><span>Computer science,</span><br/><span class="accent-text">toward cloud.</span></h2>
+      <div class="intro-line">
+        <h2 id="about-title" class="eyebrow">01 / About</h2>
+        <p class="about__lead">I’m a computer science engineering student with three months of DevOps internship experience across Kubernetes, AWS, GitOps, observability and load testing.</p>
       </div>
-      <div class="about__body">
-        <p class="about__lead">I’m Jegadeesh Nandakumar, a computer science engineering student focused on cloud infrastructure and automation, progressing toward DevSecOps. Internship exposure includes Kubernetes, AWS, GitOps, observability and load testing.</p>
-      </div>
+    </section>
 
-      <div class="stack-heading"><p class="eyebrow">02 / Technical stack</p><h2>Built around <span class="accent-text">delivery.</span></h2></div>
+    <section id="stack" class="stack" aria-labelledby="stack-title">
+      <div class="section-heading stack-heading">
+        <p class="eyebrow">02 / Tooling</p>
+        <h2 id="stack-title">Built around <span class="accent-text">delivery.</span></h2>
+      </div>
       <TechnologyMatrix />
     </section>
 
     <section id="work" class="work" aria-labelledby="work-title">
       <div class="section-heading section-heading--work">
-        <p class="eyebrow">03 / Selected work</p>
-        <h2 id="work-title">Systems made <span class="accent-text">useful.</span></h2>
+        <p class="eyebrow">03 / Projects</p>
+        <h2 id="work-title">Selected <span class="accent-text">work.</span></h2>
       </div>
       <FeaturedCarousel projects={featuredProjects} client:visible />
     </section>
@@ -101,98 +107,52 @@ const identity = {
       }
     });
 
-    const wordmark = document.querySelector<HTMLElement>("[data-wordmark]");
+    const hero = document.querySelector<HTMLElement>(".hero");
     const skip = document.querySelector<HTMLButtonElement>("[data-skip-intro]");
+    const action = hero?.querySelector<HTMLElement>(".action--primary");
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      let disposed = false;
-      let scrollContext: gsap.Context | undefined;
-      let idleToken: number | undefined;
-      let timer: number | undefined;
-      timer = window.setTimeout(() => {
-        const initialize = () => {
-          void import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
-            if (disposed) return;
-            gsap.registerPlugin(ScrollTrigger);
-            scrollContext = gsap.context(() => {
-              gsap.from(".about .section-heading h2 > span", {
-                yPercent: 110,
-                duration: 0.72,
-                stagger: 0.1,
-                ease: "power3.out",
-                scrollTrigger: { trigger: ".about .section-heading", start: "top 84%", once: true },
-              });
-              gsap.from(".technology-lane li", {
-                y: 14,
-                opacity: 0,
-                duration: 0.42,
-                stagger: 0.025,
-                ease: "power3.out",
-                scrollTrigger: { trigger: ".technology-matrix", start: "top 84%", once: true },
-              });
-            });
-          });
-        };
-        if ("requestIdleCallback" in window) {
-          idleToken = window.requestIdleCallback(initialize, { timeout: 1500 });
-        } else {
-          initialize();
-        }
-      }, 1200);
 
-      const finish = (focusHero = false) => {
-        if (timeline) {
-          timeline.eventCallback("onComplete", null);
-          timeline.progress(1).kill();
-        }
-        wordmark?.classList.add("is-settled");
-        if (skip) skip.hidden = true;
-        if (focusHero) document.querySelector<HTMLElement>('.hero .action--primary')?.focus();
-      };
-      let timeline: gsap.core.Timeline | undefined;
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      if (!hero || !skip || location.hash || scrollY > 80) return;
       let seen = false;
-      let storageAvailable = true;
       try {
-        seen = sessionStorage.getItem("jxck-v23-intro") === "seen";
-        if (!seen) sessionStorage.setItem("jxck-v23-intro", "seen");
-      } catch {
-        seen = true;
-        storageAvailable = false;
-      }
-      const lowPower = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2;
-      if (wordmark && skip && storageAvailable && !seen && !location.hash && !lowPower) {
-        skip.hidden = false;
-        timeline = gsap.timeline({ onComplete: () => finish() });
-        timeline
-          .fromTo(".hero__glyph", { yPercent: 115, rotateX: -22, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { yPercent: 0, rotateX: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", stagger: 0.11, duration: 0.72, ease: "power4.out" }, 0)
-          .fromTo(".hero__glyph--accent", { color: "var(--accent)", scale: 1.08 }, { color: "var(--accent)", scale: 1, duration: 0.5, ease: "power2.out" }, 0.82)
-          .fromTo(".hero__statement", { clipPath: "inset(0 0 100% 0)", y: 22 }, { clipPath: "inset(0 0 0% 0)", y: 0, duration: 0.62, ease: "power3.out" }, 0.94)
-          .fromTo(".hero .action--primary", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.48, ease: "power3.out" }, 1.25);
-        skip.addEventListener("click", () => finish(true), { once: true });
-        window.addEventListener("hashchange", () => finish(), { once: true });
-      }
-      const pointer = (event: PointerEvent) => {
-        if (event.pointerType === "touch" || !wordmark) return;
-        const bounds = wordmark.getBoundingClientRect();
-        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-        gsap.to(wordmark, { rotateY: x * 3, rotateX: y * -2, duration: 0.5, ease: "power2.out", overwrite: true });
+        seen = sessionStorage.getItem("jxck-intro-v24") === "seen";
+        if (!seen) sessionStorage.setItem("jxck-intro-v24", "seen");
+      } catch { return; }
+      if (seen || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency < 3)) return;
+
+      const glyphs = hero.querySelectorAll(".hero__glyph");
+      const glints = hero.querySelectorAll(".hero__glint");
+      const details = hero.querySelectorAll(".hero__identity, .hero__headline, .hero__role, .action--primary");
+      if (document.fonts.status !== "loaded" && performance.now() > 850) return;
+      skip.hidden = false;
+      const controls = new AbortController();
+      const options = {signal: controls.signal};
+      let done = false;
+      const finish = (moveFocus = false) => {
+        if (done) return;
+        done = true;
+        const focusedSkip = document.activeElement === skip;
+        timeline.kill();
+        gsap.set([...glyphs, ...glints, ...details], {clearProps:"transform,opacity,visibility,clipPath"});
+        skip.hidden = true;
+        controls.abort();
+        if (moveFocus || focusedSkip) action?.focus({preventScroll:true});
       };
-      const resetPointer = () => wordmark && gsap.to(wordmark, { rotateY: 0, rotateX: 0, duration: 0.7, ease: "power3.out", overwrite: true });
-      wordmark?.addEventListener("pointermove", pointer);
-      wordmark?.addEventListener("pointerleave", resetPointer);
-      return () => {
-        disposed = true;
-        if (timer !== undefined) window.clearTimeout(timer);
-        if (idleToken !== undefined && "cancelIdleCallback" in window)
-          window.cancelIdleCallback(idleToken);
-        finish();
-        wordmark?.removeEventListener("pointermove", pointer);
-        wordmark?.removeEventListener("pointerleave", resetPointer);
-        scrollContext?.revert();
-        skip?.replaceWith(skip.cloneNode(true));
-      };
+      const timeline = gsap.timeline({onComplete: () => finish()});
+      timeline
+        .from(glyphs, {yPercent:109, xPercent:-3, duration:0.72, stagger:0.065, ease:"power4.out"}, 0)
+        .fromTo(glints, {clipPath:"inset(0 100% 0 0)", opacity:0.78}, {clipPath:"inset(0 0% 0 0)", opacity:0, ease:"power2.out", duration:0.42, stagger:0.055}, 0.35)
+        .from(details, {y:12, opacity:0, duration:0.43, stagger:0.055, ease:"power2.out"}, 0.68);
+
+      skip.addEventListener("click", () => finish(true), options);
+      action?.addEventListener("focus", () => finish(), options);
+      window.addEventListener("hashchange", () => finish(), options);
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") finish();
+      }, options);
+      return () => finish();
     });
-    window.addEventListener("pagehide", () => media.revert(), { once: true });
+    window.addEventListener("pagehide", () => media.revert(), {once:true});
   </script>
 </Layout>

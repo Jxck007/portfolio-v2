@@ -4,7 +4,7 @@ import '../styles/portfolio.css';
 const {title='Jegadeesh Nandakumar (JXCK) — DevOps & Cloud Infrastructure', description='Jegadeesh Nandakumar (JXCK), Computer Science engineering student focused on DevOps, cloud infrastructure and automation.', jsonLd, indexable=true}=Astro.props;
 // Publish absolute metadata only when the deployment supplies a verified site URL.
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const links = [['About', 'about'], ['Work', 'work'], ['Contact', 'contact']];
+const links = [['Work', 'work'], ['Contact', 'contact']];
 const favicon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#F4F0E7"/><path d="M40 14v25c0 12-18 15-22 3" fill="none" stroke="#191916" stroke-width="7"/><path d="M48 14v36" stroke="#F15B2A" stroke-width="5"/></svg>');
 const preview = process.env.VERCEL_ENV === 'preview';
 ---
@@ -37,78 +37,57 @@ const preview = process.env.VERCEL_ENV === 'preview';
     <script is:inline>
       (() => {
         const key = 'jxck-theme';
-        const media = window.matchMedia('(prefers-color-scheme: dark)');
-        const valid = value => ['light', 'dark', 'system'].includes(value);
-        let preference = 'system';
-        try {
-          const saved = localStorage.getItem(key);
-          if (valid(saved)) preference = saved;
-        } catch { /* Storage can be unavailable in private or embedded contexts. */ }
+        const root = document.documentElement;
+        const preferred = () => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const safe = value => value === 'light' || value === 'dark' ? value : preferred();
+        let theme = preferred();
+        let settling;
+        try { theme = safe(localStorage.getItem(key)); } catch {}
         const apply = () => {
-          const theme = preference === 'system' ? (media.matches ? 'dark' : 'light') : preference;
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.dataset.themePreference = preference;
+          root.dataset.theme = theme;
           document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#191916' : '#F4F0E7');
-          document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference)));
-          const summary = document.querySelector('[data-theme-summary]');
-          if (summary) summary.setAttribute('aria-label', `Appearance: ${preference}`);
+          document.querySelector('[data-theme-toggle]')?.setAttribute('aria-checked', String(theme === 'dark'));
         };
         apply();
-        media.addEventListener('change', apply);
         window.addEventListener('storage', event => {
           if (event.key === key || event.key === null) {
-            preference = valid(event.newValue) ? event.newValue : 'system';
+            theme = safe(event.newValue);
             apply();
           }
         });
         document.addEventListener('DOMContentLoaded', () => {
           apply();
-          document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => {
-              const value = button.dataset.themeChoice;
-              preference = valid(value) ? value : 'system';
-              try { localStorage.setItem(key, preference); } catch { /* Keep the current choice for this page. */ }
-              document.documentElement.classList.add('theme-changing');
-              window.setTimeout(() => document.documentElement.classList.remove('theme-changing'), 240);
-              apply();
-              button.closest('details')?.removeAttribute('open');
-          }));
-          document.querySelectorAll('.mobile-menu nav a').forEach(link => link.addEventListener('click', () => {
-            link.closest('details')?.removeAttribute('open');
-          }));
-        }, { once: true });
+          const toggle = document.querySelector('[data-theme-toggle]');
+          toggle?.removeAttribute('hidden');
+          toggle?.addEventListener('click', () => {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            try { localStorage.setItem(key, theme); } catch {}
+            root.classList.add('theme-changing');
+            window.clearTimeout(settling);
+            settling = window.setTimeout(() => root.classList.remove('theme-changing'), 250);
+            apply();
+          });
+        }, {once:true});
       })();
     </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header>
-      <a class="wordmark" href={import.meta.env.BASE_URL} aria-label="JXCK home">JXCK</a>
-      <nav class="desktop-nav" aria-label="Main navigation">
+    <header class="site-header">
+      <a class="wordmark" href={import.meta.env.BASE_URL} aria-label="Home, Jegadeesh Nandakumar">J.</a>
+      <nav class="site-nav" aria-label="Main navigation">
         {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
+        <button type="button" role="switch" aria-label="Dark appearance" aria-checked="false" class="theme-toggle" data-theme-toggle hidden>
+          <svg class="theme-toggle__light" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+          <svg class="theme-toggle__dark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.8 14.1A8.7 8.7 0 1 1 9.9 3.2a7 7 0 0 0 10.9 10.9Z"/></svg>
+        </button>
       </nav>
-      <div class="header-controls">
-        <details class="theme-menu">
-          <summary data-theme-summary aria-label="Appearance: System"><span aria-hidden="true">◐</span><span class="visually-hidden">Appearance</span></summary>
-          <div class="theme-menu__choices" role="group" aria-label="Color appearance">
-            <button type="button" data-theme-choice="system">System</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button>
-          </div>
-        </details>
-        <details class="mobile-menu">
-          <summary aria-label="Main menu"><span class="mobile-menu__label">Menu</span><span class="mobile-menu__icon" aria-hidden="true"></span></summary>
-          <nav aria-label="Mobile navigation">
-            {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
-          </nav>
-        </details>
-      </div>
     </header>
-    <noscript><style>.theme-menu{display:none!important}</style><p class="theme-note">Theme follows your device settings. Enable JavaScript to save a preference.</p></noscript>
     <slot/>
     <footer class="site-footer">
       <div class="site-footer__bottom">
         <span>© {new Date().getFullYear()} Jegadeesh Nandakumar</span>
         <nav aria-label="Footer navigation">
-          <a href="https://github.com/Jxck007" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/jegadeesh-nandakumar/" target="_blank" rel="noreferrer">LinkedIn</a>
           <a href={`${import.meta.env.BASE_URL}privacy/`}>Privacy</a>
           <a href="#main">Back to top ↑</a>
         </nav>

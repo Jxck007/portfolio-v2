@@ -1,8 +1,5 @@
-/* Motion is progressive enhancement: the complete hero stays readable before GSAP starts. */
-.hero__glyph { backface-visibility:hidden; }
-.hero__statement { clip-path:inset(0 0 0 0); }
-.technology-lane li { will-change:auto; }
+/* Progressive motion: HTML is complete before the opening starts. */
 @media (prefers-reduced-motion: reduce) {
-  .hero__statement { clip-path:none!important; transform:none!important; }
-  .hero__wordmark-effect { display:none!important; }
+  .hero__glyph, .hero__bottom :is(p,h1,a) { transform:none!important; opacity:1!important; }
+  .hero__glint, .hero__skip { display:none!important; }
 }

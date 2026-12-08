@@ -1,23 +1,143 @@
 ---
 import Layout from "../layouts/Layout.astro";
+const base = import.meta.env.BASE_URL;
+const nodes = [
+  { id: "edge", label: "Edge", number: "01" },
+  { id: "origin", label: "Origin", number: "03" },
+  { id: "cache", label: "Cache", number: "02" },
+];
 ---
-<Layout title="404 — Lost in the system — JXCK" description="This path does not exist. Return to the portfolio or explore the selected work." indexable={false}>
-  <main id="main" class="error-page">
-    <div class="error-page__meta"><span>404 / Lost in the system</span><span>Route unavailable</span></div>
-    <div class="error-page__content">
-      <svg class="error-page__diagram" viewBox="0 0 420 300" aria-hidden="true" focusable="false">
-        <path d="M58 84h120l48 48h134" />
-        <path d="M58 216h120l48-48h72" />
-        <path class="error-page__break" d="m222 111-20 22 17 20-21 22" />
-        <circle cx="58" cy="84" r="8" /><circle cx="58" cy="216" r="8" />
-      </svg>
-      <h1>404. This path<br/><span class="accent-text">doesn’t exist.</span></h1>
-      <p>The system couldn’t connect that address to a page.</p>
-      <div class="error-page__actions">
-        <a class="action action--primary" href="/">Return home</a>
-        <a class="action action--text" href="/#work">Explore selected work</a>
-        <a class="action action--text" href="/#contact">Contact JXCK</a>
+<Layout title="404 — No route — JXCK" description="This route was not found. Return to the portfolio or explore selected work." indexable={false}>
+  <main id="main" class="relay">
+    <div class="relay__meta"><span>JXCK / FIELD NOTES</span><span>404 / ROUTE NOT FOUND</span></div>
+    <div class="relay__layout">
+      <div class="relay__copy">
+        <p class="relay__label">SYSTEM EVENT / 004</p>
+        <h1><span class="visually-hidden">404. </span>End of<br class="relay__break"/> <em>the line.</em></h1>
+        <p>This address doesn’t lead anywhere. You can still explore the portfolio.</p>
+        <div class="relay__links">
+          <a class="action action--primary" href={base}>Return home</a>
+          <a class="relay__work" href={`${base}#work`}>Selected work <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
+      <section class="relay__machine" aria-labelledby="relay-title" data-relay>
+        <div class="relay__face">
+          <div><b id="relay-title">Route Relay</b><span>PACKET TRAINER</span></div>
+          <span class="relay__serial" aria-hidden="true">JX / 04</span>
+        </div>
+        <div class="relay__screen">
+          <div class="relay__screen-meta" aria-hidden="true"><span><i></i> <span data-link-state>LINK DOWN</span></span><span data-received>RX / 000</span></div>
+          <p class="relay__digits" data-digits aria-hidden="true">404</p>
+          <svg class="relay__trace" viewBox="0 0 450 70" aria-hidden="true" focusable="false">
+            <path d="M0 48H54L83 20H147L174 48H259L283 24H337L360 48H450" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="83" cy="20" r="4" fill="currentColor"/><circle cx="283" cy="24" r="4" fill="currentColor"/>
+          </svg>
+          <p class="relay__status" role="status" data-status>No route to this address.</p>
+        </div>
+        <div class="relay__controls" hidden data-controls>
+          <div class="relay__control-label"><span>01 EDGE → 02 CACHE → 03 ORIGIN</span><span aria-hidden="true">SIM</span></div>
+          <div class="relay__keys">
+            {nodes.map(({ id, label, number }) => (
+              <button type="button" class="relay__key" data-node={id}>
+                <span aria-hidden="true">{number}</span>{label}
+              </button>
+            ))}
+          </div>
+          <p class="relay__hint">Press the three ports in order to route a packet. Optional, no score.</p>
+        </div>
+        <div class="relay__vents" aria-hidden="true"></div>
+      </section>
     </div>
   </main>
 </Layout>
+
+<script>
+  const machine = document.querySelector<HTMLElement>("[data-relay]");
+  const controls = machine?.querySelector<HTMLElement>("[data-controls]");
+  const digits = machine?.querySelector<HTMLElement>("[data-digits]");
+  const status = machine?.querySelector<HTMLElement>("[data-status]");
+  const linkState = machine?.querySelector<HTMLElement>("[data-link-state]");
+  const received = machine?.querySelector<HTMLElement>("[data-received]");
+  if (machine && controls && digits && status && linkState && received) {
+    controls.hidden = false;
+    const keys = [...controls.querySelectorAll<HTMLButtonElement>("[data-node]")];
+    const sequence = ["edge", "cache", "origin"];
+    const labels = ["Edge", "Cache", "Origin"];
+    let count = 0;
+    for (const key of keys) {
+      key.addEventListener("click", () => {
+        if (count === sequence.length) {
+          count = 0;
+          machine.dataset.phase = "idle";
+          digits.textContent = "404";
+          linkState.textContent = "LINK DOWN";
+          received.textContent = "RX / 000";
+          for (const button of keys) delete button.dataset.connected;
+        }
+        if (key.dataset.node !== sequence[count]) {
+          status.textContent = `Try port ${count + 1}: ${labels[count]}.`;
+          return;
+        }
+        key.dataset.connected = "true";
+        count += 1;
+        if (count === sequence.length) {
+          machine.dataset.phase = "routed";
+          digits.textContent = "ROUTED";
+          linkState.textContent = "SIM LINK UP";
+          received.textContent = "RX / 001";
+          status.textContent = "Packet delivered in the simulation. Press Edge to play again.";
+        } else {
+          digits.textContent = `${count}/3`;
+          status.textContent = `${labels[count - 1]} linked. Next: ${labels[count]}.`;
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+.relay { width:min(calc(100% - 2 * var(--gutter)), 1250px); margin:0 auto; padding:24px 0 clamp(56px,8vw,120px); }
+.relay__meta { display:flex; justify-content:space-between; gap:16px; border-top:1px solid var(--line); padding:14px 0; color:var(--muted); }
+.relay__meta,.relay__label,.relay__serial,.relay__control-label,.relay__screen-meta { font-family:ui-monospace,monospace; font-size:clamp(10px,1vw,12px); font-weight:650; letter-spacing:.11em; }
+.relay__layout { display:grid; grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr); align-items:center; gap:clamp(34px,6vw,100px); padding-top:clamp(32px,7vw,100px); }
+.relay__label { color:var(--accent-contrast); margin:0 0 20px; }
+.relay__copy h1 { font-size:clamp(51px,8.5vw,128px); line-height:.91; letter-spacing:-.089em; margin:0; font-weight:650; }
+.relay__copy h1 em { font-family:Georgia,serif; color:var(--accent-contrast); font-weight:400; letter-spacing:-.079em; }
+.relay__copy > p:not(.relay__label) { max-width:34ch; color:var(--muted); margin:23px 0 25px; font-size:clamp(15px,1.6vw,19px); }
+.relay__links { display:flex; align-items:center; flex-wrap:wrap; gap:10px 20px; }
+.relay__work { display:inline-flex; min-height:44px; align-items:center; gap:5px; }
+.relay__machine { position:relative; min-width:0; isolation:isolate; border:1px solid #706c61; border-radius:18px; padding:clamp(13px,3vw,32px); background:linear-gradient(157deg,#e1ddd2 0%,#bdb9ae 60%,#a49f94 100%); color:#1d1d19; box-shadow:inset 0 2px 2px #fff9,inset 0 -5px 5px #403c343e, 6px 21px 38px #0003; }
+.relay__face { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:13px; }
+.relay__face div { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 12px; }
+.relay__face b { font-size:clamp(20px,2.3vw,33px); font-weight:750; letter-spacing:-.065em; line-height:1; }
+.relay__face div span { font:650 10px ui-monospace,monospace; letter-spacing:.09em; }
+.relay__serial { flex:none; background:#24241f; color:#f4f0e7; border-radius:4px; padding:3px 7px; }
+.relay__screen { position:relative; display:grid; overflow:hidden; isolation:isolate; min-height:clamp(170px,24vw,305px); border:5px solid #252520; border-radius:12px; background:radial-gradient(ellipse at 37% 0%,#572817,#21120c 78%); color:#ffe1ba; padding:clamp(13px,2.4vw,24px); box-shadow:0 2px 0 #fff7,inset 0 4px 16px #0009; }
+.relay__screen::after { position:absolute; inset:0; content:""; z-index:-1; background:repeating-linear-gradient(transparent 0 5px,#08060426 5px 6px); pointer-events:none; }
+.relay__screen-meta { display:flex; justify-content:space-between; gap:12px; color:#ffcd9e; }
+.relay__screen-meta i { display:inline-block; border-radius:50%; width:.6em; aspect-ratio:1; margin-right:.3em; background:#ff8e58; }
+.relay__digits { font:750 clamp(72px,12vw,161px)/.95 ui-monospace,monospace; margin:.08em 0 0; letter-spacing:-.075em; color:#ffab6b; align-self:center; }
+.relay__trace { position:absolute; pointer-events:none; z-index:-1; left:0; bottom:17%; width:100%; color:#faad7460; }
+.relay__status { align-self:end; min-height:2.3em; margin:10px 0 0; font:650 clamp(12px,1.3vw,15px)/1.5 ui-monospace,monospace; }
+[data-phase="routed"] .relay__screen { background:radial-gradient(ellipse at 37% 0%,#274030,#101c15 78%); color:#dcf3d9; }
+[data-phase="routed"] .relay__digits { color:#ace8ad; font-size:clamp(1.5rem,4.5cqi,3.5rem); letter-spacing:-.045em; }
+[data-phase="routed"] .relay__screen-meta { color:#c9e9c6; }
+[data-phase="routed"] .relay__screen-meta i { background:#ace8ad; }
+.relay__controls { margin-top:14px; }
+.relay__control-label { display:flex; justify-content:space-between; gap:10px; padding:0 0 7px; color:#342e26; }
+.relay__keys { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.relay__key { font-weight:700; font-size:clamp(12px,1.5vw,16px); text-align:left; min-height:52px; padding:5px 9px; border:1px solid #484438; border-radius:6px; background:#e9e4d6; color:#1d1d19; box-shadow:0 3px #625c51; transition:transform .15s var(--ease-out); }
+.relay__key span { display:block; font:650 10px ui-monospace,monospace; color:#554a3c; }
+.relay__key:active { transform:translateY(2px); }
+.relay__key:focus-visible { outline:3px solid #20211b; outline-offset:2px; }
+.relay__key[data-connected] { background:#bcdcb3; }
+.relay__hint { margin:12px 0 3px; color:#302b22; font-size:12px; }
+.relay__vents { height:10px; max-width:90px; margin-top:14px; border-radius:3px; background:repeating-linear-gradient(90deg,#554e40 0 2px,transparent 2px 6px); }
+@media(max-width:760px) {
+  .relay__layout { grid-template-columns:1fr; gap:26px; }
+  .relay__copy h1 { font-size:clamp(50px,12vw,78px); }
+  .relay__break { display:none; }
+  .relay__copy > p:not(.relay__label) { margin:14px 0 14px; }
+}
+@media(prefers-reduced-motion:reduce) { .relay__key { transition:none; } }
+</style>
