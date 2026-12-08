@@ -1,18 +1,22 @@
 ---
 import '@fontsource-variable/geist';
 import '../styles/portfolio.css';
-const {title='JXCK — Systems in the making', description='Jegadeesh Nandakumar. CSE student exploring DevOps, cloud infrastructure and thoughtful software delivery.'}=Astro.props;
+const {title='Jegadeesh Nandakumar (JXCK) — DevOps & Cloud Infrastructure', description='Jegadeesh Nandakumar (JXCK), Computer Science engineering student focused on DevOps, cloud infrastructure and automation.', jsonLd, indexable=true}=Astro.props;
 // Publish absolute metadata only when the deployment supplies a verified site URL.
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const links = [['Work', 'work'], ['About', 'about'], ['Contact ↗', 'contact']];
+const links = [['About', 'about'], ['Work', 'work'], ['Contact', 'contact']];
 const favicon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#F4F0E7"/><path d="M40 14v25c0 12-18 15-22 3" fill="none" stroke="#191916" stroke-width="7"/><path d="M48 14v36" stroke="#F15B2A" stroke-width="5"/></svg>');
+const preview = process.env.VERCEL_ENV === 'preview';
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software">
   <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width"/>
     <meta name="description" content={description}/>
+    <meta name="page-type" content="software"/>
+    <meta name="site-kind" content="software"/>
+    <meta name="robots" content={preview || !indexable ? 'noindex,nofollow' : 'index,follow'}/>
     <meta name="color-scheme" content="light dark"/>
     <meta name="theme-color" content="#F4F0E7"/>
     <title>{title}</title>
@@ -22,12 +26,14 @@ const favicon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://w
     <meta property="og:title" content={title}/>
     <meta property="og:description" content={description}/>
     {Astro.site && <meta property="og:image" content={new URL("social-preview.png", Astro.site)}/>}
-    <meta property="og:image:alt" content="JXCK editorial hero: Thinking in systems. Building forward. Architectural slab-and-ring sculpture."/>
+    <meta property="og:image:alt" content="JXCK editorial wordmark and the line Thinking in systems. Building forward."/>
     {canonical && <meta property="og:url" content={canonical}/>}
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:title" content={title}/>
     <meta name="twitter:description" content={description}/>
     <link rel="icon" type="image/svg+xml" href={favicon}/>
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <script is:inline>
       (() => {
         const key = 'jxck-theme';
@@ -43,8 +49,9 @@ const favicon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://w
           document.documentElement.dataset.theme = theme;
           document.documentElement.dataset.themePreference = preference;
           document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#191916' : '#F4F0E7');
-          const control = document.getElementById('theme-preference');
-          if (control) control.value = preference;
+          document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference)));
+          const summary = document.querySelector('[data-theme-summary]');
+          if (summary) summary.setAttribute('aria-label', `Appearance: ${preference}`);
         };
         apply();
         media.addEventListener('change', apply);
@@ -56,15 +63,18 @@ const favicon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://w
         });
         document.addEventListener('DOMContentLoaded', () => {
           apply();
-          const control = document.getElementById('theme-preference');
-          if (control) {
-            control.disabled = false;
-            control.addEventListener('change', () => {
-              preference = valid(control.value) ? control.value : 'system';
+          document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => {
+              const value = button.dataset.themeChoice;
+              preference = valid(value) ? value : 'system';
               try { localStorage.setItem(key, preference); } catch { /* Keep the current choice for this page. */ }
+              document.documentElement.classList.add('theme-changing');
+              window.setTimeout(() => document.documentElement.classList.remove('theme-changing'), 240);
               apply();
-            });
-          }
+              button.closest('details')?.removeAttribute('open');
+          }));
+          document.querySelectorAll('.mobile-menu nav a').forEach(link => link.addEventListener('click', () => {
+            link.closest('details')?.removeAttribute('open');
+          }));
         }, { once: true });
       })();
     </script>
@@ -77,21 +87,32 @@ const favicon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://w
         {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
       </nav>
       <div class="header-controls">
-        <label class="theme-control" for="theme-preference">Theme
-          <select id="theme-preference" disabled>
-            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-          </select>
-        </label>
+        <details class="theme-menu">
+          <summary data-theme-summary aria-label="Appearance: System"><span aria-hidden="true">◐</span><span class="visually-hidden">Appearance</span></summary>
+          <div class="theme-menu__choices" role="group" aria-label="Color appearance">
+            <button type="button" data-theme-choice="system">System</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button>
+          </div>
+        </details>
         <details class="mobile-menu">
-          <summary>Menu</summary>
+          <summary aria-label="Main menu"><span class="mobile-menu__label">Menu</span><span class="mobile-menu__icon" aria-hidden="true"></span></summary>
           <nav aria-label="Mobile navigation">
             {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
           </nav>
         </details>
       </div>
     </header>
-    <noscript><p class="theme-note">Theme follows your device settings. Enable JavaScript to save a preference.</p></noscript>
+    <noscript><style>.theme-menu{display:none!important}</style><p class="theme-note">Theme follows your device settings. Enable JavaScript to save a preference.</p></noscript>
     <slot/>
-    <footer><span>Jegadeesh Nandakumar</span><span>Built with curiosity. A work in progress.</span><a href="#main">Back to top ↑</a></footer>
+    <footer class="site-footer">
+      <div class="site-footer__bottom">
+        <span>© {new Date().getFullYear()} Jegadeesh Nandakumar</span>
+        <nav aria-label="Footer navigation">
+          <a href="https://github.com/Jxck007" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://www.linkedin.com/in/jegadeesh-nandakumar/" target="_blank" rel="noreferrer">LinkedIn</a>
+          <a href={`${import.meta.env.BASE_URL}privacy/`}>Privacy</a>
+          <a href="#main">Back to top ↑</a>
+        </nav>
+      </div>
+    </footer>
   </body>
 </html>

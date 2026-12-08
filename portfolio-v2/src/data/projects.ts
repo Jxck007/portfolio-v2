@@ -45,7 +45,7 @@ export const projects: Project[] = [
       "Actual dashboard showing Failed and an August 2026 last-check date.",
     visualKind: "screenshot",
     status: "configured automation",
-    liveUrl: "https://jxck007.github.io/JLPT-Seat-Watcher/",
+    liveUrl: null,
     evidenceCommit: "9ed66575ad9c999fb056f87e5cb9069ad5f30815",
   },
   {
@@ -193,3 +193,9 @@ export const projects: Project[] = [
     evidenceCommit: "835c8f81389141237188149ad55ff868ea75e5bf",
   },
 ];
+
+/** Two homepage projects chosen for infrastructure and application evidence. */
+const featuredSlugs = new Set(["jlpt-seat-watcher", "bill-ease"]);
+export const featuredProjects = projects.filter((project) =>
+  featuredSlugs.has(project.slug),
+);

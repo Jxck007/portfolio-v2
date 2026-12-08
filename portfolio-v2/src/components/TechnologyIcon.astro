@@ -1,6 +1,6 @@
 ---
 const {name}=Astro.props;
-const icons:Record<string,string>={Linux:'linux',Kubernetes:'kubernetes',Helm:'helm',Cloudflare:'cloudflare','Argo CD':'argocd',Grafana:'grafana',Prometheus:'prometheus',k6:'k6',Bash:'bash',Git:'git',Docker:'docker','Docker Compose':'docker','GitHub Actions':'githubactions','GitHub Pages':'github',Python:'python','Node.js':'nodejs',Express:'express',PostgreSQL:'postgresql',Firestore:'firebase','Firebase Auth':'firebase',Redis:'redis',Supabase:'supabase',TypeScript:'typescript',React:'react','Next.js':'nextjs',Vite:'vitejs',Flutter:'flutter',Dart:'dart'};
+const icons:Record<string,string>={Linux:'linux',Kubernetes:'kubernetes',Helm:'helm',Cloudflare:'cloudflare','Argo CD':'argocd',Grafana:'grafana',Prometheus:'prometheus',k6:'k6',Bash:'bash',Git:'git',Docker:'docker','Docker Compose':'docker','GitHub Actions':'githubactions','GitHub Pages':'github',Python:'python','Node.js':'nodejs',Express:'express',PostgreSQL:'postgresql',Firebase:'firebase',Firestore:'firebase','Firebase Auth':'firebase',Redis:'redis',Supabase:'supabase',TypeScript:'typescript',React:'react','Next.js':'nextjs',Vite:'vitejs',Flutter:'flutter',Dart:'dart',AWS:'aws',OpenTofu:'opentofu',Snyk:'snyk',Trivy:'trivy'};
 const icon=icons[name];
 ---
-{icon ? <img class="technology-icon" src={`${import.meta.env.BASE_URL}technology-icons/${icon}.svg`} width="28" height="28" alt="" aria-hidden="true" loading="lazy"/> : <span aria-hidden="true">↗</span>}
+{icon && <img class="technology-icon" src={`${import.meta.env.BASE_URL}technology-icons/${icon}.svg`} width="28" height="28" alt="" aria-hidden="true" loading="lazy"/>}

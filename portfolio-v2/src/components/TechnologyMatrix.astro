@@ -1,0 +1,59 @@
+---
+import { technologyCategories } from "../data/technologies";
+import TechnologyIcon from "./TechnologyIcon.astro";
+const infrastructure = technologyCategories[0];
+const delivery = technologyCategories[1];
+const combined = [...technologyCategories[2].technologies, ...technologyCategories[3].technologies];
+const securityAndBackend = {
+  id: "security-backend",
+  index: "03",
+  title: "Security & backend",
+  technologies: combined.filter(({ name }) => ["Trivy", "Snyk", "TypeScript", "React", "Firebase", "PostgreSQL", "Redis"].includes(name)),
+};
+const groups = [
+  { ...infrastructure, technologies: infrastructure.technologies.filter(({ name }) => ["Linux", "Docker", "Kubernetes", "Helm", "AWS", "Cloudflare", "OpenTofu"].includes(name)) },
+  { ...delivery, technologies: delivery.technologies.filter(({ name }) => ["Git", "GitHub Actions", "Argo CD", "Bash", "Python"].includes(name)) },
+  securityAndBackend,
+];
+---
+
+<div class="technology-matrix">
+  {groups.map((group) => (
+    <section class={`technology-lane technology-lane--${group.id}`} aria-labelledby={`tech-${group.id}`}>
+      <header class="technology-lane__heading">
+        <span>{group.index}</span>
+        <h3 id={`tech-${group.id}`}>{group.title}</h3>
+      </header>
+      <ul>
+        {group.technologies.map((technology) => (
+          <li>
+            <button
+              class="technology-mark"
+              type="button"
+              aria-label={`${technology.name}. ${technology.note}`}
+              data-tech-note={`${technology.name}: ${technology.note}`}
+            >
+              <TechnologyIcon name={technology.name} />
+              <span>{technology.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <p class="technology-detail visually-hidden" data-tech-detail role="status" aria-live="polite" aria-atomic="true"></p>
+</div>
+
+<script>
+  const detail = document.querySelector<HTMLElement>("[data-tech-detail]");
+  document.querySelectorAll<HTMLButtonElement>("[data-tech-note]").forEach((item) => {
+    const reveal = () => {
+      if (detail) detail.textContent = item.dataset.techNote ?? "";
+    };
+    item.addEventListener("focus", reveal);
+    item.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") reveal();
+    });
+    item.addEventListener("click", reveal);
+  });
+</script>

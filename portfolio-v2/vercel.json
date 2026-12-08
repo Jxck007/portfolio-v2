@@ -1,0 +1,7 @@
+{
+  "redirects": [
+    { "source": "/work/predictive-system-load-balancing", "destination": "https://github.com/Jxck007/Predictive-System-Load-Balancing", "permanent": true },
+    { "source": "/work/mystery-box", "destination": "https://github.com/Jxck007/Mystery-Box", "permanent": true },
+    { "source": "/work/rit-grubpoint", "destination": "https://github.com/Jxck007/RIT_GrubPoint", "permanent": true }
+  ]
+}
