@@ -379,6 +379,9 @@ html:not(.js) .featured-projects__controls { display:none; }
   .featured-projects__image { aspect-ratio:1.55; }
   .contact { grid-template-columns:minmax(0,1fr); gap:38px; }
 }
+@media (min-width: 701px) and (max-width: 900px) {
+  .hero { min-height:min(650px,calc(100svh - 72px)); }
+}
 @media (max-width: 700px) {
   :root { --gutter:clamp(19px,6vw,26px); }
   header { min-height:64px; }
@@ -390,7 +393,7 @@ html:not(.js) .featured-projects__controls { display:none; }
   .hero { min-height:auto; padding-block:26px 56px; }
   .hero__wordmark { font-size:clamp(76px,29vw,190px); margin-block:clamp(58px,15vw,86px) clamp(50px,13vw,78px); }
   .hero__wordmark-effect { inset:-8% -1%; width:102%; height:116%; }
-  .hero__role { max-width:30ch; margin-bottom:16px; font-size:11px; }
+  .hero__role { max-width:none; margin-bottom:16px; font-size:11px; }
   .hero__headline { font-size:clamp(31px,8.2vw,43px); line-height:1.05; letter-spacing:-.06em; }
   .hero .action--primary { min-height:50px; }
   .hero__skip { top:0; right:0; font-size:12px; }

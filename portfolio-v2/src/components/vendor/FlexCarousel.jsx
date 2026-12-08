@@ -338,7 +338,10 @@ const FlexCarousel = ({
 
   useEffect(() => {
     if (!controlRef) return undefined;
-    controlRef.current = { step: delta => engineRef.current?.step(delta) };
+    controlRef.current = {
+      step: delta => engineRef.current?.step(delta),
+      goTo: index => engineRef.current?.goTo(index)
+    };
     return () => {
       controlRef.current = null;
     };

@@ -17,6 +17,13 @@ export default function FeaturedCarousel({
   const [webgl, setWebgl] = useState(false);
   const [painted, setPainted] = useState(false);
   const selected = projects[active] ?? projects[0];
+  const markPainted = () => {
+    if (
+      window.matchMedia("(min-width: 701px)").matches &&
+      host.current?.querySelector("canvas")
+    )
+      setPainted(true);
+  };
 
   useEffect(() => {
     const node = host.current;
@@ -31,16 +38,24 @@ export default function FeaturedCarousel({
 
   useEffect(() => {
     if (!inView) return;
-    if (!window.matchMedia("(min-width: 701px)").matches) {
-      setWebgl(false);
-      return;
-    }
-    const probe = document.createElement("canvas");
-    const context = probe.getContext("webgl2", {
-      failIfMajorPerformanceCaveat: true,
-    });
-    setWebgl(Boolean(context));
-    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    const media = window.matchMedia("(min-width: 701px)");
+    const updateRenderer = () => {
+      if (!media.matches) {
+        setWebgl(false);
+        setPainted(false);
+        return;
+      }
+      const probe = document.createElement("canvas");
+      const context = probe.getContext("webgl2", {
+        failIfMajorPerformanceCaveat: true,
+      });
+      setWebgl(Boolean(context));
+      setPainted(false);
+      context?.getExtension("WEBGL_lose_context")?.loseContext();
+    };
+    updateRenderer();
+    media.addEventListener("change", updateRenderer);
+    return () => media.removeEventListener("change", updateRenderer);
   }, [inView]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Rebind listeners when React inserts or removes the renderer canvas.
@@ -51,7 +66,7 @@ export default function FeaturedCarousel({
       event.preventDefault();
       setPainted(false);
     };
-    const restored = () => requestAnimationFrame(() => setPainted(true));
+    const restored = () => requestAnimationFrame(markPainted);
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
     return () => {
@@ -63,7 +78,7 @@ export default function FeaturedCarousel({
   const setProject = (index: number) => {
     const next = (index + projects.length) % projects.length;
     setActive(next);
-    engine.current?.goTo(next);
+    engine.current?.step(index > active ? 1 : -1);
   };
   const touchStart = useRef<number | null>(null);
 
@@ -111,7 +126,7 @@ export default function FeaturedCarousel({
             intro="rise"
             fit="landscape"
             initialIndex={active}
-            cardHeight={0.72}
+            cardHeight={0.82}
             gap={12}
             radius={0}
             squeeze={0.04}
@@ -121,7 +136,7 @@ export default function FeaturedCarousel({
             captureWheel={false}
             className="featured-projects__canvas"
             onChange={setActive}
-            onReady={() => setPainted(true)}
+            onReady={markPainted}
             controlRef={engine}
           />
         )}

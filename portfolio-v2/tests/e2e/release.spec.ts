@@ -107,16 +107,31 @@ test("featured project carousel changes projects without duplicate panels", asyn
   await stage.scrollIntoViewIfNeeded();
   const canvas = stage.locator("canvas");
   await expect(canvas).toBeVisible();
+  const firstFrame = (await canvas.screenshot()).toString("base64");
   const caption = stage.locator(".featured-projects__caption > a");
   await expect(caption).toHaveAttribute("href", "/work/jlpt-seat-watcher/");
   await page.getByRole("button", { name: "Next project" }).click();
   await expect(caption).toHaveAttribute("href", "/work/bill-ease/");
+  await expect
+    .poll(async () => (await canvas.screenshot()).toString("base64"), {
+      timeout: 4000,
+    })
+    .not.toBe(firstFrame);
   await expect(stage.locator(".featured-projects__caption")).toHaveCount(1);
   await expect(stage.locator(".featured-projects__controls")).toHaveCount(1);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);
   await stage.scrollIntoViewIfNeeded();
   await expect(caption).toHaveAttribute("href", "/work/bill-ease/");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(canvas).toBeHidden();
+  await expect(stage.locator(".featured-projects__still")).toBeVisible();
+  await expect(stage.locator(".featured-projects__still")).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(canvas).toBeVisible();
 });
 
 test("no JavaScript retains project choices and the native contact fallback", async ({
