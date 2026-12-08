@@ -80,10 +80,9 @@ test("one theme switch persists the explicit Light or Dark choice", async ({
   await page.goto("/");
   const toggle = page.getByRole("switch", { name: "Dark appearance" });
   await expect(toggle).toHaveAttribute("aria-checked", "true");
-  await page
-    .getByRole("button", { name: "System", exact: true })
-    .count()
-    .then((n) => expect(n).toBe(0));
+  await expect(
+    page.getByRole("button", { name: "System", exact: true }),
+  ).toHaveCount(0);
   await toggle.press("Space");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(toggle).toHaveAttribute("aria-checked", "false");
@@ -119,6 +118,9 @@ test("project navigation exposes the matching screenshot and keyboard details", 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const stage = page.locator("#work");
+  await stage.scrollIntoViewIfNeeded();
+  const next = stage.getByRole("button", { name: "Next project" });
+  await expect(next).toBeVisible();
   const first = stage.getByLabel(
     `View project details: ${featuredProjects[0].title}`,
   );
@@ -135,7 +137,6 @@ test("project navigation exposes the matching screenshot and keyboard details", 
   await expect(
     stage.locator(`a[href="/work/${featuredProjects[0].slug}/"]`),
   ).toBeHidden();
-  const next = page.getByRole("button", { name: "Next project" });
   await expect(next).toHaveCount(1);
   await next.click();
   await expect(second).toBeVisible();
@@ -157,6 +158,10 @@ test("tapping a project image opens its details on a touch viewport", async ({
   try {
     const page = await context.newPage();
     await page.goto("/");
+    await page.locator("#work").scrollIntoViewIfNeeded();
+    await expect(
+      page.getByRole("button", { name: "Next project" }),
+    ).toBeVisible();
     const opener = page.getByLabel(
       `View project details: ${featuredProjects[0].title}`,
     );
