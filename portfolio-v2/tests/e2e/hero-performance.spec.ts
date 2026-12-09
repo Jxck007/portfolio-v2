@@ -90,14 +90,30 @@ test("pointer theme wave starts at the switch and reaches the farthest corner", 
   await expect(root).toHaveAttribute("data-theme", "light");
 });
 
-test("DitherVeil renders to the right of the hero copy", async ({ page }) => {
+test("desktop color reveal follows the pointer without altering the original portrait", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#main");
   const art = page.locator(".hero-artwork");
-  await expect(
-    art.locator(".hero-artwork__veil[data-ready] canvas"),
-  ).toBeVisible();
+  const base = art.locator(".hero-artwork__base");
+  const reveal = art.locator("picture");
+  await expect(base).toBeVisible();
+  await expect(art.locator("canvas")).toHaveCount(0);
+  expect(await base.getAttribute("src")).toBe(
+    await reveal.locator("img").getAttribute("src"),
+  );
+  await art.hover({ position: { x: 160, y: 140 } });
+  await expect(art).toHaveAttribute("data-art-hover", "active");
+  await expect
+    .poll(() =>
+      reveal.evaluate((element) => Number(getComputedStyle(element).opacity)),
+    )
+    .toBeGreaterThan(0.85);
+  await page.mouse.move(1, 1);
+  await expect(art).not.toHaveAttribute("data-art-hover", "active");
+  await expect(base).toBeVisible();
   const copy = await page.locator(".hero__statement").boundingBox();
   const image = await art.boundingBox();
   expect(copy).not.toBeNull();
@@ -122,7 +138,7 @@ test("hero artwork is visible without WebGL", async ({ page }) => {
     });
   });
   await page.goto("/#main");
-  await expect(page.locator(".hero-artwork__light")).toBeVisible();
+  await expect(page.locator(".hero-artwork__base")).toBeVisible();
   await expect(page.locator(".hero-artwork canvas")).toHaveCount(0);
 });
 
@@ -150,9 +166,9 @@ test("about has a visible heading and the editorial hero has heavy display weigh
   await page.goto("/#about");
   await expect(page.getByRole("heading", { name: "About me." })).toBeVisible();
   await expect(page.locator("#hero-title")).toHaveCSS("font-weight", "860");
-  await expect(page.locator(".hero-artwork__light")).toHaveAttribute(
+  await expect(page.locator(".hero-artwork__base")).toHaveAttribute(
     "src",
-    /jxck-portrait-light/,
+    /jxck-portrait/,
   );
   const gridDotColor = await page
     .locator(".portfolio-grid")
@@ -285,7 +301,7 @@ test("real touch context runs the hero intro and tap reveal without a GPU", asyn
     await expect(art).not.toHaveAttribute("data-art-touch", "active");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(art.locator("picture")).toBeHidden();
-    await expect(art.locator(".hero-artwork__light")).toBeVisible();
+    await expect(art.locator(".hero-artwork__mobile-light")).toBeVisible();
   } finally {
     await context.close();
   }

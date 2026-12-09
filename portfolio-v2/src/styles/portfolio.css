@@ -159,18 +159,8 @@ button { cursor: pointer; }
 }
 .hero__bottom { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.02fr); align-items:center; gap:clamp(12px,3vw,56px); }
 .hero__bottom .action--primary { margin-top:clamp(22px,3.7vw,44px); }
-.hero-artwork { isolation:isolate; position:relative; min-width:0; width:100%; aspect-ratio:760 / 610; mask-image:radial-gradient(ellipse 63% 60% at 50% 50%,#000 58%,transparent 96%); }
-.hero-artwork img { display:block; width:100%; height:auto; position:absolute; inset:0; }
-.hero-artwork .hero-artwork__dark, :root[data-theme="dark"] .hero-artwork__light { display:none; }
-:root[data-theme="dark"] .hero-artwork__dark { display:block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .hero-artwork__light { display:none; }
-  :root:not([data-theme="light"]) .hero-artwork__dark { display:block; }
-}
-.hero-artwork :is(.hero-artwork__mount,.hero-artwork__veil) { position:absolute; inset:0; }
-.hero-artwork .hero-artwork__veil canvas { opacity:0; }
-.hero-artwork .hero-artwork__veil[data-ready] canvas { opacity:1; }
-.hero-artwork:has(.hero-artwork__veil[data-ready]) img { visibility:hidden; }
+.hero-artwork { isolation:isolate; position:relative; min-width:0; width:100%; }
+.hero-artwork img { display:block; width:100%; height:100%; position:absolute; inset:0; object-fit:contain; pointer-events:none; }
 .hero__identity { margin:0 0 13px; font-size:clamp(13px,1.22vw,17px); font-weight:560; letter-spacing:-.015em; }
 .hero__role { margin:18px 0 0; color:var(--accent-contrast); font-size:clamp(11px,1.16vw,14px); text-transform:uppercase; letter-spacing:.052em; }
 .hero__headline { margin:0; font-size:clamp(30px,4.35vw,72px); font-weight:520; line-height:1.015; letter-spacing:-.055em; }
@@ -182,7 +172,6 @@ button { cursor: pointer; }
 
 .hero .hero-cta { border-radius:0; min-height:44px; font-size:14px; font-weight:640; gap:20px; }
 .hero-cta span { font-size:18px; line-height:1; }
-:root[data-theme="light"] .hero-artwork__light { filter: contrast(1.12) saturate(.8); }
 
 .about { padding-block:clamp(12px,4vw,52px) clamp(48px,7vw,114px); }
 .stack, .work { padding-bottom:clamp(78px,10vw,152px); }
@@ -342,25 +331,50 @@ button { cursor: pointer; }
 }
 
 
-/* Ink on paper: keep the portrait legible without dots competing with its dither. */
-:root[data-theme="light"] .hero-artwork--bust::before {
+/* Keep the original pixels in both layers: no quantization through the face. */
+.hero-artwork--bust::before {
   content:""; position:absolute; inset:0; pointer-events:none;
-  background:radial-gradient(ellipse at 52% 50%, var(--paper) 31%, transparent 70%);
+  background:radial-gradient(ellipse at 53% 46%, var(--paper) 24%, transparent 72%);
 }
-:root[data-theme="light"] .hero-artwork--bust .hero-artwork__light { filter:contrast(1.2); }
-.hero-artwork__touch { display:none; }
-@media (pointer:coarse) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .hero-artwork--bust { touch-action:pan-y pinch-zoom; }
+.hero-artwork__base { filter:saturate(.46) contrast(.96) brightness(1.035); }
+:root[data-theme="dark"] .hero-artwork__base { filter:saturate(.56) brightness(1.08); }
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) .hero-artwork__base { filter:saturate(.56) brightness(1.08); }
+}
+.hero-artwork :is(.hero-artwork__mobile-light,.hero-artwork__mobile-dark), .hero-artwork__touch { display:none; }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   .hero-artwork__touch {
     display:block; position:absolute; inset:0; opacity:0; pointer-events:none;
-    mask-image:radial-gradient(circle clamp(60px,20vw,108px) at var(--reveal-x,50%) var(--reveal-y,45%), #000 24%, transparent 100%);
+    mask-image:radial-gradient(circle clamp(72px,15vw,128px) at var(--reveal-x,50%) var(--reveal-y,45%), #000 26%, transparent 100%);
     mask-repeat:no-repeat;
+    transition:opacity .38s var(--ease-out);
+  }
+  .hero-artwork:is([data-art-hover],[data-art-touch]) .hero-artwork__touch { opacity:1; }
+}
+/* The phone rendering is the previously approved portrait and reveal. */
+@media (pointer:coarse) {
+  .hero-artwork .hero-artwork__base { display:none; }
+  :root[data-theme="dark"] .hero-artwork--bust::before { display:none; }
+  .hero-artwork .hero-artwork__mobile-light {
+    display:block; filter:contrast(1.2);
+  }
+  :root[data-theme="dark"] .hero-artwork .hero-artwork__mobile-light { display:none; }
+  :root[data-theme="dark"] .hero-artwork .hero-artwork__mobile-dark { display:block; }
+}
+@media (pointer:coarse) and (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) .hero-artwork--bust::before,
+  :root:not([data-theme="light"]) .hero-artwork .hero-artwork__mobile-light { display:none; }
+  :root:not([data-theme="light"]) .hero-artwork .hero-artwork__mobile-dark { display:block; }
+}
+@media (pointer:coarse) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .hero-artwork__touch {
+    mask-image:radial-gradient(circle clamp(60px,20vw,108px) at var(--reveal-x,50%) var(--reveal-y,45%), #000 24%, transparent 100%);
     transition:opacity .45s ease;
   }
+  .hero-artwork--bust { touch-action:pan-y pinch-zoom; }
   .hero-artwork[data-art-intro]:not([data-art-touch]) .hero-artwork__touch {
     animation:portrait-pass 1.65s var(--ease-out) both;
   }
-  .hero-artwork[data-art-touch] .hero-artwork__touch { opacity:1; }
   @keyframes portrait-pass {
     0% { opacity:0; mask-position:0 -65px; }
     40% { opacity:.85; }

@@ -3,7 +3,6 @@ import Layout from "../layouts/Layout.astro";
 import { featuredProjects } from "../data/projects";
 import FeaturedProjects from "../components/FeaturedProjects.astro";
 import TechnologyMatrix from "../components/TechnologyMatrix.astro";
-import HeroArtwork from "../components/HeroArtwork";
 import PortfolioBackdrop from "../components/PortfolioBackdrop";
 import ContactSection from "../components/ContactSection.astro";
 import CareerProfile from "../components/CareerProfile.astro";
@@ -65,13 +64,12 @@ const identity = {
           <a class="action action--primary hero-cta" href="#work">Explore work <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-artwork hero-artwork--bust" aria-hidden="true">
-          <img class="hero-artwork__light" src={bustLight} alt="" width="640" height="746" fetchpriority="high" />
-          <img class="hero-artwork__dark" src={bustDark} alt="" width="640" height="746" fetchpriority="high" />
+          <img class="hero-artwork__base" src={bustSource} alt="" width="640" height="746" fetchpriority="high" />
+          <img class="hero-artwork__mobile-light" src={bustLight} alt="" width="640" height="746" loading="lazy" />
+          <img class="hero-artwork__mobile-dark" src={bustDark} alt="" width="640" height="746" loading="lazy" />
           <picture class="hero-artwork__touch">
-            <source media="(pointer: coarse) and (prefers-reduced-motion: no-preference) and (forced-colors: none)" srcset={bustSource} />
-            <img src={bustDark} alt="" width="640" height="746" loading="lazy" decoding="async" />
+            <img src={bustSource} alt="" width="640" height="746" decoding="async" />
           </picture>
-          <HeroArtwork src={bustSource} client:visible />
         </div>
       </div>
     </section>
@@ -110,6 +108,22 @@ const identity = {
     const skip = opening?.querySelector<HTMLButtonElement>("[data-skip-intro]");
     const action = hero?.querySelector<HTMLElement>(".action--primary");
     const media = gsap.matchMedia();
+
+    media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)", () => {
+      const artwork = hero?.querySelector<HTMLElement>(".hero-artwork");
+      const layer = artwork?.querySelector<HTMLElement>(".hero-artwork__touch");
+      if (!artwork || !layer) return;
+      const control = new AbortController();
+      const hide = () => { delete artwork.dataset.artHover; };
+      artwork.addEventListener("pointermove", (event) => {
+        const box = artwork.getBoundingClientRect();
+        layer.style.setProperty("--reveal-x", `${event.clientX - box.left}px`);
+        layer.style.setProperty("--reveal-y", `${event.clientY - box.top}px`);
+        artwork.dataset.artHover = "active";
+      }, { passive: true, signal: control.signal });
+      artwork.addEventListener("pointerleave", hide, { signal: control.signal });
+      return () => { control.abort(); hide(); };
+    });
 
     media.add("(pointer: coarse) and (prefers-reduced-motion: no-preference) and (forced-colors: none)", () => {
       const artwork = hero?.querySelector<HTMLElement>(".hero-artwork");

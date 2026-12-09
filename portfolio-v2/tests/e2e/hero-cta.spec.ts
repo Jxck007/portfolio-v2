@@ -32,7 +32,7 @@ test("touch/reduced motion retains a native Explore work link without a GPU canv
   await expect(page).toHaveURL(/#work$/);
 });
 
-test("touch-first phones keep the dithered bust without starting a WebGL renderer", async ({
+test("touch-first phones keep the approved portrait without starting a WebGL renderer", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -45,7 +45,8 @@ test("touch-first phones keep the dithered bust without starting a WebGL rendere
     const page = await context.newPage();
     await page.goto("/#main");
     const art = page.locator(".hero-artwork");
-    await expect(art.locator(".hero-artwork__light")).toBeVisible();
+    await expect(art.locator(".hero-artwork__mobile-light")).toBeVisible();
+    await expect(art.locator(".hero-artwork__base")).toBeHidden();
     await expect(art.locator("canvas")).toHaveCount(0);
   } finally {
     await context.close();
