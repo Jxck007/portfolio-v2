@@ -25,7 +25,7 @@ export const technologyCategories: TechnologyCategory[] = [
     id: "infrastructure-cloud",
     index: "01",
     title: "Infrastructure & cloud",
-    note: "Owner-reported deployment exposure and tools listed in the supplied resume.",
+    note: "Production EC2 work is distinguished from hands-on learning and resume-listed tools.",
     technologies: [
       {
         name: "Linux",
@@ -46,13 +46,13 @@ export const technologyCategories: TechnologyCategory[] = [
       },
       {
         name: "Kubernetes",
-        note: "Owner-reported internship deployment support.",
-        basis: "resume",
+        note: "Learned during the internship; not used for production deployments.",
+        basis: "learning",
       },
       { name: "Helm", note: "Listed in the supplied resume.", basis: "resume" },
       {
         name: "AWS",
-        note: "Owner-reported internship exposure.",
+        note: "Worked with Amazon EC2 in production during the internship.",
         basis: "resume",
       },
       {
@@ -92,8 +92,8 @@ export const technologyCategories: TechnologyCategory[] = [
       },
       {
         name: "Argo CD",
-        note: "Owner-reported internship GitOps delivery exposure.",
-        basis: "resume",
+        note: "Explored as part of learning GitOps.",
+        basis: "learning",
       },
       {
         name: "Bash",

@@ -5,20 +5,19 @@ const candidate = import.meta.env.PUBLIC_FORMSPREE_ENDPOINT || 'https://formspre
 const formspree = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(candidate) ? candidate : '';
 const ready = Boolean(formspree || siteKey);
 ---
-<form id="contact-form" class="contact-form" method="post" action={formspree || `${import.meta.env.BASE_URL}api/contact`} data-provider={formspree ? "formspree" : "server"} data-ready={ready} aria-label="Send a note" aria-describedby="contact-required">
-  <p id="contact-required" class="contact-form__intro">All fields are required.</p>
+<form id="contact-form" class="contact-form" method="post" action={formspree || `${import.meta.env.BASE_URL}api/contact`} data-provider={formspree ? "formspree" : "server"} data-ready={ready} aria-label="Send a note" aria-describedby="contact-privacy-note">
   <div class="contact-field">
-    <label for="contact-name">Name</label>
+    <label for="contact-name">Name <span class="contact-field__required" aria-hidden="true"></span></label>
     <input id="contact-name" name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your name" aria-describedby="contact-name-error"/>
     <p class="contact-field__error" id="contact-name-error" hidden></p>
   </div>
   <div class="contact-field">
-    <label for="contact-email">Email</label>
+    <label for="contact-email">Email <span class="contact-field__required" aria-hidden="true"></span></label>
     <input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" aria-describedby="contact-email-error"/>
     <p class="contact-field__error" id="contact-email-error" hidden></p>
   </div>
   <div class="contact-field contact-message">
-    <label for="contact-message">Message</label>
+    <label for="contact-message">Message <span class="contact-field__required" aria-hidden="true"></span></label>
     <textarea id="contact-message" name="message" aria-describedby="contact-message-help contact-message-error" required minlength="20" maxlength="4000" rows="4" placeholder="What’s on your mind?"></textarea>
     <p id="contact-message-help" class="contact-field__hint">At least 20 characters.</p>
     <p class="contact-field__error" id="contact-message-error" hidden></p>
@@ -152,20 +151,32 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
       .to(trail, { opacity: 0, x: -3, duration: 0.23 }, 1.14), 1550);
   };
 
+  let firstInvalid: HTMLInputElement | HTMLTextAreaElement | undefined;
   const showValidation = (event: Event) => {
     const field = event.target;
     if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
     const error = document.getElementById(`${field.id}-error`);
     if (!error) return;
     if (event.type === 'input' && error.hidden) return;
-    if (event.type === 'invalid' && !submitting) {
-      if (button.dataset.state !== 'invalid') setState('invalid', 'Check the highlighted fields before sending.');
-      else if (!button.dataset.feedback) flashErrorIcon();
-      if (shake?.playState !== 'running') shakeButton();
+    if (event.type === 'invalid') {
+      // Enhancement owns the message/focus, but native constraints still block submission.
+      // Without this listener, browser validation and native tooltips work normally.
+      event.preventDefault();
+      if (!submitting && !firstInvalid) {
+        firstInvalid = field;
+        if (button.dataset.state !== 'invalid') setState('invalid', 'Check the highlighted fields before sending.');
+        else if (!button.dataset.feedback) flashErrorIcon();
+        if (shake?.playState !== 'running') shakeButton();
+        window.setTimeout(() => {
+          if (firstInvalid && !firstInvalid.validity.valid) firstInvalid.focus();
+          firstInvalid = undefined;
+        }, 0);
+      }
     }
     if (field.validity.valid) {
       field.removeAttribute('aria-invalid');
       error.hidden = true;
+      error.textContent = '';
       if (button.dataset.state === 'invalid' && !form.querySelector(':invalid')) {
         setState('idle', '');
       }
@@ -174,7 +185,7 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
     field.setAttribute('aria-invalid', 'true');
     const messages: Record<string, string> = {
       name: field.validity.valueMissing ? 'Enter your name.' : 'Enter at least 2 characters.',
-      email: field.validity.valueMissing ? 'Enter your email address.' : 'Enter a valid email address.',
+      email: field.validity.valueMissing ? 'Enter your email address.' : 'Use an email address like you@example.com.',
       message: field.validity.valueMissing ? 'Write a message.' : 'Write at least 20 characters.',
     };
     error.textContent = messages[field.name] || field.validationMessage;
@@ -283,11 +294,11 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
 
 <style>
   .contact-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 16px; }
-  .contact-form__intro, .contact-message, .contact-action, .cf-turnstile { grid-column: 1 / -1; }
-  .contact-form__intro, .contact-field__hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-  .contact-form__intro { margin-bottom: -7px; }
+  .contact-message, .contact-action, .cf-turnstile { grid-column: 1 / -1; }
+  .contact-field__hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
   .contact-field { min-width: 0; }
   .contact-field label { display: block; margin-bottom: 7px; color: var(--ink); font-size: 14px; font-weight: 630; }
+  .contact-field__required::before { content: "*"; color: var(--accent-contrast); }
   .contact-field :is(input, textarea) {
     display: block; width: 100%; min-height: 50px; padding: 12px 13px;
     color: var(--ink); background-color: color-mix(in srgb, var(--ink) 3%, transparent);

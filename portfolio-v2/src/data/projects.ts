@@ -14,6 +14,7 @@ export interface Project {
   image: string;
   imageSize?: { width: number; height: number };
   imageAlt: string;
+  visualCaption?: string;
   visualKind: "screenshot" | "architecture";
   status: string;
   liveUrl: string | null;
@@ -118,21 +119,25 @@ export const projects: Project[] = [
       "Invoice export and document delivery cross browser, data and server trust boundaries.",
     choice:
       "React/Vite handles the application; Firebase supports identity and data. Server request verification checks a Firebase ID token plus an active admin record before protected delivery. README documents browser-side PDF/PNG export.",
-    risk: "A public login screen does not validate invoice calculations, email delivery or deployed database rules. README security adjectives are not audit results.",
+    risk: "An offline sample invoice does not validate invoice calculations, email delivery or deployed database rules.",
     verification:
-      "Live URL redirected to /login. README, package scripts, Firestore rules and server authorization source inspected; no login, email or invoice action performed.",
+      "The public deployment requires sign-in. The document preview was captured from the real invoice template using fictional data, without signing in or connecting to Firebase. No email or payment actions were performed.",
     url: "https://github.com/Jxck007/BillEase",
     sources: [
       "README.md",
       "package.json",
       "firestore.rules",
       "server/auth/verifyAdminRequest.ts",
+      "src/components/invoices/TraditionalTaxInvoice.tsx",
       "api/email/send-document.ts",
     ],
     tags: "React · Firebase · Vercel functions · PDF export",
-    image: "/project-visuals/bill-ease.png",
+    image: "/project-visuals/bill-ease-sample-invoice.webp",
+    imageSize: { width: 1280, height: 680 },
     imageAlt:
-      "Actual public login screen; authenticated billing UI not captured.",
+      "BillEase invoice template rendered with sample stationery items, totals and fictional customer details.",
+    visualCaption:
+      "Actual invoice template rendered offline with fictional sample data.",
     visualKind: "screenshot",
     status: "public login reachable",
     liveUrl: "https://bill-ease-gamma.vercel.app/login",
@@ -149,15 +154,17 @@ export const projects: Project[] = [
       "The touch path covers the entire seed-to-flower loop. MediaPipe hand tracking and English or Tamil growth words are optional inputs; sustained sound and a tap offer alternative ways to grow a flower.",
     risk: "Hand tracking varies by device and lighting. Browser speech recognition may be unavailable or handled by the browser vendor. Sound-level input does not recognize words.",
     verification:
-      "The public demo returned HTTP 200 with the title Bloom With Me. The repository documents the complete touch path and permission handling; camera and microphone use were not tested.",
+      "The game was built from the pinned public source and its touch controls were used for the capture. Camera and microphone inputs were not tested.",
     url: "https://github.com/Jxck007/Bloom-With-Me",
     sources: ["README.md", "package.json", "vercel.json"],
     tags: "React · TypeScript · Vite · MediaPipe",
-    image: "/project-visuals/bloom-with-me.svg",
+    image: "/project-visuals/bloom-with-me-play.webp",
     imageAlt:
-      "Technical illustration: seed, sun, rain, then grow, with touch available throughout.",
-    imageSize: { width: 640, height: 300 },
-    visualKind: "architecture",
+      "Bloom With Me seed selection in an illustrated garden, with rose, sunflower, and lavender packets and a touch instruction.",
+    imageSize: { width: 1280, height: 800 },
+    visualCaption:
+      "Seed selection captured locally from the official source in touch-only mode.",
+    visualKind: "screenshot",
     status: "public demo reachable",
     liveUrl: "https://bloom-with-me.vercel.app/",
     evidenceCommit: "bfcdfe6ac33663740927978c7b688358a64cdd8d",
@@ -222,12 +229,13 @@ export const projects: Project[] = [
 ];
 
 /** Keep the homepage lineup intentional without removing published case-study URLs. */
-const featuredSlugs = ["bill-ease", "bloom-with-me", "jlpt-seat-watcher"];
+const featuredSlugs = ["bill-ease", "bloom-with-me", "forge-resume"];
 export const featuredProjects = featuredSlugs.flatMap((slug) =>
   projects.filter((project) => project.slug === slug),
 );
 
 export const publishedProjects = projects.filter(
   (project) =>
-    featuredSlugs.includes(project.slug) || project.slug === "forge-resume",
+    featuredSlugs.includes(project.slug) ||
+    project.slug === "jlpt-seat-watcher",
 );

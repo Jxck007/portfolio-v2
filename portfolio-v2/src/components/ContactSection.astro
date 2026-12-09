@@ -12,7 +12,7 @@ const { linkedIn, resume } = Astro.props;
     <div class="contact-composition">
       <div class="contact__intro">
         <h2 id="contact-title">Good things<br/>start with <span class="accent-text">hello.</span></h2>
-        <p class="contact__context">For DevOps and cloud internships, collaborations, or a good technical conversation.</p>
+        <p class="contact__context">For collaborations or a good conversation.</p>
         <div class="contact-links" aria-label="Public contact links">
           <div class="contact-email">
             <a href="mailto:jdnk007@gmail.com">jdnk007@gmail.com</a>
@@ -27,11 +27,11 @@ const { linkedIn, resume } = Astro.props;
             <a href={resume} download>Resume PDF</a>
           </div>
         </div>
-        <p class="privacy-note">Formspree processes messages for a reply. <a href="/privacy/">Privacy notice</a>.</p>
       </div>
       <div class="contact__form-wrap">
         <ContactForm />
       </div>
+      <p id="contact-privacy-note" class="privacy-note">Formspree processes messages for a reply. <a href="/privacy/">Privacy notice</a>.</p>
     </div>
   </SpotlightCard>
 </section>
@@ -66,16 +66,20 @@ if (copy && navigator.clipboard) {
   .contact-composition {
     display: grid;
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "intro form" "privacy form";
     align-items: start;
-    gap: clamp(28px, 5vw, 82px);
+    column-gap: clamp(28px, 5vw, 82px);
+    row-gap: 16px;
     width: min(calc(100% - var(--gutter) * 2), var(--content));
     margin-inline: auto;
     padding-block: clamp(72px, 10vw, 144px);
   }
   .contact h2 { margin: 0 0 24px; max-width: 13ch; font-weight: 690; font-size: clamp(43px, 6vw, 97px); line-height: 0.97; letter-spacing: -0.075em; text-wrap: balance; }
   .contact__context { max-width: 32ch; margin: 0 0 18px; color: var(--muted); font-size: clamp(15px, 1.5vw, 18px); line-height: 1.55; text-wrap: pretty; }
-  .contact__intro { min-width: 0; }
+  .contact__intro { grid-area: intro; min-width: 0; }
   .contact__form-wrap {
+    grid-area: form;
     container-type: inline-size;
     justify-self: end;
     min-width: 0;
@@ -90,9 +94,15 @@ if (copy && navigator.clipboard) {
   .copy-email { width: 44px; justify-content: center; background: transparent; border: 0; }
   .copy-status { color: var(--muted); font-size: 12px; }
   .copy-status:empty { position: absolute; }
-  .privacy-note { max-width: 34ch; margin: 16px 0 0; line-height: 1.5; }
+  .privacy-note { grid-area: privacy; max-width: 38ch; margin: 0; line-height: 1.5; }
   @media (max-width: 42.5rem) {
-    .contact-composition { grid-template-columns: minmax(0, 1fr); gap: 38px; }
+    .contact-composition {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-template-areas: "intro" "form" "privacy";
+      gap: 38px;
+    }
+    .privacy-note { margin-block-start: -12px; }
     .contact__form-wrap { justify-self: start; width: 100%; }
     .contact h2 { font-size: clamp(43px, 9.4vw, 72px); }
   }

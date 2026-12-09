@@ -19,6 +19,14 @@ const iconByName = {
   Snyk: "snyk",
   PostgreSQL: "postgresql",
   Redis: "redis",
+  Grafana: "grafana",
+  Prometheus: "prometheus",
+  k6: "k6",
+  React: "react",
+  TypeScript: "typescript",
+  Firebase: "firebase",
+  "Node.js": "nodejs",
+  Express: "express",
 } as const;
 type Name = keyof typeof iconByName;
 const evidence = new Map(technologyCategories.flatMap((group) => group.technologies.map((technology) => [technology.name, technology])));
@@ -28,7 +36,7 @@ const toLogos = (names: Name[]) => names.filter((name) => evidence.has(name)).ma
   src: `${import.meta.env.BASE_URL}technology-icons/${iconByName[name]}.svg`,
   icon: iconByName[name],
 }));
-const infrastructure = toLogos(["Linux", "Docker", "Kubernetes", "AWS", "Helm", "OpenTofu", "Cloudflare"]);
-const delivery = toLogos(["Git", "GitHub Actions", "Argo CD", "Bash", "Python", "Trivy", "Snyk", "PostgreSQL", "Redis"]);
+const infrastructure = toLogos(["Linux", "Docker", "Kubernetes", "AWS", "Helm", "OpenTofu", "Cloudflare", "Grafana", "Prometheus", "k6", "PostgreSQL", "Redis"]);
+const delivery = toLogos(["Git", "GitHub Actions", "Argo CD", "Bash", "Python", "Trivy", "Snyk", "React", "TypeScript", "Firebase", "Node.js", "Express"]);
 ---
 <StackMarquee infrastructure={infrastructure} delivery={delivery} client:visible={{ rootMargin: "360px" }} />

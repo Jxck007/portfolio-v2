@@ -266,3 +266,66 @@ test("real touch context runs the hero intro and tap reveal without a GPU", asyn
     await context.close();
   }
 });
+
+test("a thumb can sweep colors across the portrait without locking normal page scroll", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "no-preference",
+  });
+  try {
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    await page.goto("/#main");
+    const art = page.locator(".hero-artwork");
+    await art.scrollIntoViewIfNeeded();
+    await expect(art).toHaveAttribute("data-art-intro", "");
+    const box = await art.boundingBox();
+    if (!box) throw new Error("Portrait has no bounds");
+    const x = Math.round(box.x + box.width * 0.35);
+    const y = Math.round(box.y + box.height * 0.45);
+    const dispatch = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      px?: number,
+      py?: number,
+    ) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints:
+          px === undefined || py === undefined ? [] : [{ x: px, y: py }],
+      });
+    const color = art.locator("picture");
+    await dispatch("touchStart", x, y);
+    await expect(art).toHaveAttribute("data-art-touch", "active");
+    const initialY = await color.evaluate((node) =>
+      parseFloat((node as HTMLElement).style.getPropertyValue("--reveal-y")),
+    );
+    await page.waitForTimeout(185);
+    await dispatch("touchMove", x + 25, y + 65);
+    await expect
+      .poll(() =>
+        color.evaluate((node) =>
+          parseFloat(
+            (node as HTMLElement).style.getPropertyValue("--reveal-y"),
+          ),
+        ),
+      )
+      .toBeGreaterThan(initialY + 45);
+    await dispatch("touchEnd");
+    await expect(art).not.toHaveAttribute("data-art-touch", "active");
+
+    const startScroll = await page.evaluate(() => scrollY);
+    await dispatch("touchStart", x, y);
+    await dispatch("touchMove", x, y - 35);
+    await dispatch("touchMove", x, y - 100);
+    await dispatch("touchEnd");
+    await expect
+      .poll(() => page.evaluate(() => scrollY))
+      .toBeGreaterThan(startScroll + 15);
+  } finally {
+    await context.close();
+  }
+});

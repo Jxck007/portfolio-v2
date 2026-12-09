@@ -123,13 +123,9 @@
   inline-size: 100%;
   block-size: auto;
   display: block;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #35241b1c;
 }
-.project-folder__page > .project-folder__flow {
-  color: #584335;
-  font-size: 0.59rem;
-  line-height: 1.4;
-}
-
 @media (max-width: 670px) {
   .case-files {
     grid-template-columns: minmax(0, 1fr);
@@ -155,13 +151,6 @@
   letter-spacing: -.055em;
 }
 .case-file__technology { max-inline-size: 58ch; margin-block: 0 .65rem; }
-.case-file__flow {
-  color: #35241b;
-  padding: clamp(.9rem, 3vw, 2rem);
-  background: #f5eee1;
-  font: 600 clamp(.9rem, 2vw, 1.4rem)/1.5 ui-monospace, monospace;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .case-files[data-enhanced="true"] {
     --case-stage-size: clamp(31rem, 44vw, 37rem);

@@ -350,6 +350,7 @@ button { cursor: pointer; }
 :root[data-theme="light"] .hero-artwork--bust .hero-artwork__light { filter:contrast(1.2); }
 .hero-artwork__touch { display:none; }
 @media (pointer:coarse) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .hero-artwork--bust { touch-action:pan-y pinch-zoom; }
   .hero-artwork__touch {
     display:block; position:absolute; inset:0; opacity:0; pointer-events:none;
     mask-image:radial-gradient(circle clamp(60px,20vw,108px) at var(--reveal-x,50%) var(--reveal-y,45%), #000 24%, transparent 100%);

@@ -117,25 +117,56 @@ const identity = {
       if (!artwork || !layer) return;
       const control = new AbortController();
       let timer = 0;
+      let gesture: { id: number; x: number; y: number; time: number; dragging: boolean } | undefined;
       const stop = () => {
         clearTimeout(timer);
         delete artwork.dataset.artTouch;
       };
-      const reveal = (event: PointerEvent) => {
-        if (!event.isPrimary || event.pointerType !== "touch") return;
+      const reveal = (touch: Touch) => {
         const rect = artwork.getBoundingClientRect();
-        layer.style.setProperty("--reveal-x", `${event.clientX - rect.left}px`);
-        layer.style.setProperty("--reveal-y", `${event.clientY - rect.top}px`);
+        layer.style.setProperty("--reveal-x", `${touch.clientX - rect.left}px`);
+        layer.style.setProperty("--reveal-y", `${touch.clientY - rect.top}px`);
         delete artwork.dataset.artIntro;
         artwork.dataset.artTouch = "active";
-        clearTimeout(timer);
-        timer = window.setTimeout(stop, 1250);
       };
-      artwork.addEventListener("pointerdown", reveal, { passive: true, signal: control.signal });
-      artwork.addEventListener("pointermove", (event) => {
-        if (artwork.dataset.artTouch === "active" && event.buttons) reveal(event);
-      }, { passive: true, signal: control.signal });
-      artwork.addEventListener("pointercancel", stop, { signal: control.signal });
+      const cancel = () => {
+        gesture = undefined;
+        stop();
+      };
+      const passive = { passive: true, signal: control.signal };
+      artwork.addEventListener("touchstart", (event) => {
+        const touch = event.touches[0];
+        if (event.touches.length !== 1 || !touch) return cancel();
+        clearTimeout(timer);
+        gesture = {
+          id: touch.identifier, x: touch.clientX, y: touch.clientY,
+          time: performance.now(), dragging: false,
+        };
+        reveal(touch);
+      }, passive);
+      artwork.addEventListener("touchmove", (event) => {
+        if (!gesture) return;
+        if (event.touches.length !== 1) return cancel();
+        const touch = event.touches[0];
+        if (!touch || touch.identifier !== gesture.id) return cancel();
+        const dx = Math.abs(touch.clientX - gesture.x);
+        const dy = Math.abs(touch.clientY - gesture.y);
+        if (!gesture.dragging) {
+          if (Math.max(dx, dy) < 7) return;
+          if (dy > dx && performance.now() - gesture.time < 175) return cancel();
+          gesture.dragging = true;
+        }
+        if (!event.cancelable) return cancel();
+        event.preventDefault();
+        reveal(touch);
+      }, { passive: false, signal: control.signal });
+      artwork.addEventListener("touchend", () => {
+        if (!gesture) return;
+        const hold = gesture.dragging ? 280 : 1250;
+        gesture = undefined;
+        timer = window.setTimeout(stop, hold);
+      }, passive);
+      artwork.addEventListener("touchcancel", cancel, passive);
       const observer = new IntersectionObserver(([entry]) => {
         if (!entry?.isIntersecting) return;
         artwork.dataset.artIntro = "";
@@ -146,7 +177,7 @@ const identity = {
         control.abort();
         observer.disconnect();
         delete artwork.dataset.artIntro;
-        stop();
+        cancel();
       };
     });
 

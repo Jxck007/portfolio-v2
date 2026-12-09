@@ -19,7 +19,8 @@ export interface FolderProject {
   title: string;
   detailsId: string;
   type: string;
-  image?: string;
+  image: string;
+  imageSize?: { width: number; height: number };
 }
 
 export default function ProjectFolder({
@@ -121,22 +122,13 @@ export default function ProjectFolder({
           >
             <span>{project.type}</span>
             <strong>{project.title}</strong>
-            {project.image ? (
-              <img
-                src={project.image}
-                alt=""
-                data-project-visual
-                width={640}
-                height={300}
-              />
-            ) : (
-              <span className="project-folder__flow" data-project-visual>
-                Schedule
-                <br />↓ Restore state
-                <br />↓ Check seats
-                <br />↓ Report
-              </span>
-            )}
+            <img
+              src={project.image}
+              alt=""
+              data-project-visual
+              width={project.imageSize?.width ?? 1280}
+              height={project.imageSize?.height ?? 800}
+            />
           </div>
         ))}
       </ControlledFolder>

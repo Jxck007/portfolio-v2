@@ -243,12 +243,13 @@ test("invalid email does not send; 429 keeps the form retryable", async ({
         .some((animation) => animation.id === "contact-feedback-shake"),
     ),
   ).toBe(false);
-  await expect(form.getByLabel("Email")).toHaveAttribute(
+  await expect(form.getByLabel("Email", { exact: true })).toBeFocused();
+  await expect(form.getByLabel("Email", { exact: true })).toHaveAttribute(
     "aria-invalid",
     "true",
   );
   await expect(form.locator("#contact-email-error")).toHaveText(
-    "Enter a valid email address.",
+    "Use an email address like you@example.com.",
   );
   expect(requests).toBe(0);
   await form.getByLabel("Email").fill("test@example.com");
@@ -307,13 +308,25 @@ test("required fields get separate visible errors without sending", async ({
   await page.goto("/#contact");
   const form = page.locator("#contact-form");
   const send = form.getByRole("button", { name: "Send message" });
-  const shakes = await send.evaluate((element) => {
-    (element as HTMLButtonElement).click();
-    return element
+  const result = await send.evaluate((element) => {
+    const button = element as HTMLButtonElement;
+    const form = button.form;
+    if (!form) throw new Error("Missing contact form");
+    const suppressed: boolean[] = [];
+    const trackInvalid = (event: Event) =>
+      suppressed.push(event.defaultPrevented);
+    form.addEventListener("invalid", trackInvalid, true);
+    button.click();
+    form.removeEventListener("invalid", trackInvalid, true);
+    const shakes = element
       .getAnimations()
       .filter((animation) => animation.id === "contact-feedback-shake").length;
+    return { shakes, suppressed };
   });
-  expect(shakes).toBe(1);
+  expect(result.shakes).toBe(1);
+  expect(result.suppressed).toEqual([true, true, true]);
+  await page.clock.runFor(1);
+  await expect(form.getByLabel("Name", { exact: true })).toBeFocused();
   await expect(send.locator(".contact-send__error-icon")).toBeVisible();
   await expect(form.locator("#contact-name-error")).toHaveText(
     "Enter your name.",
@@ -332,4 +345,63 @@ test("required fields get separate visible errors without sending", async ({
   await expect(send.locator(".contact-plane")).toBeVisible();
   await expect(form.locator("#contact-email-error")).toBeVisible();
   expect(requests).toBe(0);
+});
+
+test("contact fields have accessible required labels and privacy follows the mobile form", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#contact");
+  const contact = page.locator("#contact");
+  const form = contact.getByRole("form", { name: "Send a note" });
+  const note = contact.locator("#contact-privacy-note");
+  await expect(contact.locator(".contact__context")).toHaveText(
+    "For collaborations or a good conversation.",
+  );
+  await expect(form.getByText("All fields are required.")).toHaveCount(0);
+  for (const label of ["Name", "Email", "Message"]) {
+    await expect(
+      form.getByRole("textbox", { name: label, exact: true }),
+    ).toHaveAttribute("required", "");
+  }
+  await expect(form.locator("label .contact-field__required")).toHaveCount(3);
+  await expect(
+    note.getByRole("link", { name: "Privacy notice" }),
+  ).toBeVisible();
+  const gap = await contact.evaluate((section) => {
+    const form = section.querySelector("#contact-form");
+    const note = section.querySelector("#contact-privacy-note");
+    if (!form || !note) throw new Error("Missing contact layout");
+    return (
+      note.getBoundingClientRect().top - form.getBoundingClientRect().bottom
+    );
+  });
+  expect(gap).toBeGreaterThan(16);
+});
+
+test("native constraints still block an incomplete form without JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL,
+  });
+  const page = await context.newPage();
+  try {
+    let requests = 0;
+    await page.route(endpoint, async (route) => {
+      requests++;
+      await route.fulfill({ status: 200, json: { ok: true } });
+    });
+    await page.goto("/#contact");
+    const form = page.locator("#contact-form");
+    await expect(form).not.toHaveAttribute("novalidate");
+    await form.getByRole("button", { name: "Send message" }).click();
+    await expect(form.getByLabel("Name", { exact: true })).toBeFocused();
+    await expect(form.locator("#contact-name-error")).toBeHidden();
+    expect(requests).toBe(0);
+  } finally {
+    await context.close();
+  }
 });

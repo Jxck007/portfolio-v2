@@ -9,27 +9,23 @@ interface Props {
 }
 
 const { projects } = Astro.props;
-const thumbnails: Record<string, string> = {
-  "bill-ease": "/project-visuals/bill-ease-flow.svg",
-  "bloom-with-me": "/project-visuals/bloom-with-me.svg",
-};
 const briefs: Record<string, string> = {
   "bill-ease": "A Tamil–English invoicing app with protected document delivery.",
   "bloom-with-me": "A storybook garden game playable by touch, gesture, or voice.",
-  "jlpt-seat-watcher": "A scheduled Python workflow for seat-availability checks.",
+  "forge-resume": "A resume editor with local guest drafts, PDF export, and optional AI assistance.",
 };
 const folderProjects: FolderProject[] = projects.map((project) => ({
   title: project.title,
   detailsId: `case-file-${project.slug}`,
-  type: project.slug === "jlpt-seat-watcher" ? "Automation" : project.slug === "bloom-with-me" ? "Web game" : "Business app",
-  image: thumbnails[project.slug],
+  type: project.slug === "forge-resume" ? "Resume builder" : project.slug === "bloom-with-me" ? "Web game" : "Business app",
+  image: project.image,
+  imageSize: project.imageSize,
 }));
 ---
 
 <div class="case-files" data-case-files>
   <div class="case-files__index">
     {projects.map((project) => {
-      const thumbnail = thumbnails[project.slug];
       return (
         <article class="case-file" aria-labelledby={`case-${project.slug}`}>
           <h3 id={`case-${project.slug}`}>{project.title}</h3>
@@ -42,11 +38,7 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
             </summary>
             <div class="case-file__details">
               <div class="case-file__visual" data-case-visual>
-                {thumbnail ? (
-                  <img src={thumbnail} alt={project.slug === "bill-ease" ? "Source-derived diagram: add invoice details, export as a PDF, then verify identity for protected delivery." : project.imageAlt} width={640} height={300} loading="eager" decoding="async" />
-                ) : (
-                  <div class="case-file__flow">Schedule<br />↓ Restore state<br />↓ Check seats<br />↓ Report</div>
-                )}
+                <img src={project.image} alt={project.imageAlt} width={project.imageSize?.width ?? 1280} height={project.imageSize?.height ?? 800} loading="eager" decoding="async" />
               </div>
               <div class="case-file__copy">
               <h4>{project.title}</h4>

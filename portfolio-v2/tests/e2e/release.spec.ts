@@ -143,17 +143,17 @@ test("project case files show all three titles and direct reduced-motion links",
   await expect(stage.getByRole("button", { name: "Next project" })).toHaveCount(
     0,
   );
-  const firstEntry = stage.getByRole("article", { name: "JLPT Seat Watcher" });
+  const firstEntry = stage.getByRole("article", { name: "Forge Resume" });
   if (!((await firstEntry.locator("details").getAttribute("open")) === "")) {
     await firstEntry.locator("summary").click();
   }
   await expect(stage.locator("details[open]")).toHaveCount(1);
   const first = stage.getByRole("link", {
-    name: /Read case study: JLPT Seat Watcher/,
+    name: /Read case study: Forge Resume/,
   });
   await first.focus();
   await first.press("Enter");
-  await expect(page).toHaveURL(/\/work\/jlpt-seat-watcher\/$/);
+  await expect(page).toHaveURL(/\/work\/forge-resume\/$/);
 });
 
 test("the project folder opens, restores keyboard focus and routes a case file", async ({
@@ -224,9 +224,10 @@ test("the project folder opens, restores keyboard focus and routes a case file",
     "background-color",
     "rgba(0, 0, 0, 0)",
   );
-  await expect(
-    page.locator("#case-file-jlpt-seat-watcher"),
-  ).not.toHaveAttribute("open", "");
+  await expect(page.locator("#case-file-forge-resume")).not.toHaveAttribute(
+    "open",
+    "",
+  );
   await expect(
     detail.getByRole("link", { name: /Read case study/ }),
   ).toBeVisible();
@@ -256,7 +257,9 @@ test("project rows activate across their width and restore the open folder selec
   const bloom = page.getByRole("button", {
     name: "Open project details: Bloom With Me",
   });
-  const jlpt = page.getByRole("button", { name: /Open project details: JLPT/ });
+  const forge = page.getByRole("button", {
+    name: /Open project details: Forge/,
+  });
   const folder = page.getByRole("button", { name: "Case files folder" });
   await expect(selected).toHaveAttribute("open", "");
   await expect(stage.locator(".project-folder")).toBeHidden();
@@ -268,7 +271,7 @@ test("project rows activate across their width and restore the open folder selec
   await expect(bill).toBeFocused();
   await expect(bill).toHaveCSS("rotate", "-5deg");
   await expect(bloom).toHaveCSS("rotate", "none");
-  await expect(jlpt).toHaveCSS("rotate", "5deg");
+  await expect(forge).toHaveCSS("rotate", "5deg");
   await bloom.click();
   await expect(page.locator("#case-file-bloom-with-me")).toHaveAttribute(
     "open",
@@ -296,6 +299,19 @@ test("project folder opens with touch and offers all three case studies", async 
     await folder.tap();
     const items = page.getByRole("button", { name: /Open project details:/ });
     await expect(items).toHaveCount(3);
+    await expect(items.locator("img")).toHaveCount(3);
+    await expect
+      .poll(() =>
+        items
+          .locator("img")
+          .evaluateAll(
+            (images) =>
+              images.filter(
+                (image) => (image as HTMLImageElement).naturalWidth >= 1000,
+              ).length,
+          ),
+      )
+      .toBe(3);
     const stage = page.locator(".case-files");
     expect((await stage.boundingBox())?.height).toBeLessThan(340);
     const bloom = page.getByRole("button", {
@@ -310,16 +326,17 @@ test("project folder opens with touch and offers all three case studies", async 
     await bloom.tap();
     const detail = page.locator("#case-file-bloom-with-me");
     await expect(detail).toHaveAttribute("open", "");
-    await expect(
-      page.locator("#case-file-jlpt-seat-watcher"),
-    ).not.toHaveAttribute("open", "");
+    await expect(page.locator("#case-file-forge-resume")).not.toHaveAttribute(
+      "open",
+      "",
+    );
     await expect(
       detail.getByRole("link", { name: /Read case study/ }),
     ).toBeVisible();
     await detail.locator(".case-file__technology").tap();
     await expect(detail).toHaveAttribute("open", "");
-    const jlpt = page.getByRole("button", {
-      name: /Open project details: JLPT/,
+    const forge = page.getByRole("button", {
+      name: /Open project details: Forge/,
     });
     await expect(stage.locator(".project-folder")).toBeHidden();
     await expect(stage.locator(".project-folder")).toHaveAttribute("inert", "");
@@ -327,8 +344,8 @@ test("project folder opens with touch and offers all three case studies", async 
     await page.getByLabel("Close project details: Bloom With Me").tap();
     await expect(bloom).toHaveAttribute("aria-current", "true");
     await expect(bloom).toBeFocused();
-    await jlpt.tap();
-    await expect(page.locator("#case-file-jlpt-seat-watcher")).toHaveAttribute(
+    await forge.tap();
+    await expect(page.locator("#case-file-forge-resume")).toHaveAttribute(
       "open",
       "",
     );
@@ -336,7 +353,7 @@ test("project folder opens with touch and offers all three case studies", async 
     await stage.tap({ position: { x: 4, y: 4 } });
     await expect(stage.locator("details[open]")).toHaveCount(0);
     await expect(folder).toHaveAttribute("aria-expanded", "true");
-    await expect(jlpt).toHaveAttribute("aria-current", "true");
+    await expect(forge).toHaveAttribute("aria-current", "true");
     expect((await stage.boundingBox())?.height).toBeLessThan(340);
   } finally {
     await context.close();
