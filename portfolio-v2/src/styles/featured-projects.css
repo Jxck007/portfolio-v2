@@ -46,16 +46,15 @@
   margin-block-start: 1.2rem;
   overflow-wrap: anywhere;
 }
-.case-file__details > p:first-child {
+.case-file__copy > p:first-child {
   max-inline-size: 55ch;
   margin-block: 0 0.65rem;
 }
-.case-file__details > img {
+.case-file__visual > img {
   display: block;
   inline-size: min(100%, 28rem);
   block-size: auto;
-  margin-block-start: 1rem;
-  border: 1px solid var(--line);
+  margin-block-end: 1rem;
 }
 .case-file__stack { color: var(--muted); font-size: 0.75rem; }
 
@@ -152,6 +151,12 @@
   letter-spacing: -.055em;
 }
 .case-file__technology { max-inline-size: 58ch; margin-block: 0 .65rem; }
+.case-file__flow {
+  color: #35241b;
+  padding: clamp(.9rem, 3vw, 2rem);
+  background: #f5eee1;
+  font: 600 clamp(.9rem, 2vw, 1.4rem)/1.5 ui-monospace, monospace;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .case-files[data-enhanced="true"] {
@@ -185,57 +190,70 @@
     visibility: hidden;
     border-color: transparent;
   }
+  .case-files[data-enhanced="true"] .project-folder {
+    transition: filter 230ms ease, opacity 230ms ease;
+  }
   .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .project-folder {
-    opacity: .16;
+    opacity: .28;
+    filter: blur(6px);
+  }
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) [data-case-source] [data-project-visual] {
+    visibility: hidden;
   }
   .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .folder-root {
     pointer-events: none;
   }
   .case-files[data-enhanced="true"] .case-file:has(.case-file__disclosure[open]) { position: static; }
   .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details {
-    --sheet-inset: clamp(0.4rem, 3.5vw, 2.25rem);
+    --zoom-gutter: clamp(.65rem, 4vw, 3rem);
     position: absolute;
     z-index: 2;
-    inset: var(--sheet-inset) max(var(--sheet-inset), calc((100% - 36rem) / 2));
+    inset: .4rem max(var(--zoom-gutter), calc((100% - 54rem) / 2));
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(1.2rem, 3vw, 3.2rem);
+    align-items: center;
     visibility: visible;
-    overflow: auto;
-    overscroll-behavior: contain;
-    box-sizing: border-box;
     margin: 0;
-    padding: clamp(1.15rem, 3.4vw, 2.6rem);
-    padding-block-end: clamp(.9rem, 2vw, 1.9rem);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--paper);
-    box-shadow: 0 1rem 2.8rem #0001;
-    transform-origin: 50% 50%;
-    animation: case-sheet-arrive 220ms var(--ease-out) both;
+    padding-block: 2.8rem .8rem;
+    pointer-events: none;
   }
-  .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details img {
-    inline-size: min(100%, 17rem);
-    margin-block: .8rem 0;
+  .case-files[data-enhanced="true"] .case-file__visual > * {
+    transform-origin: top left;
+    position: relative;
+    z-index: 1;
   }
+  .case-files[data-enhanced="true"] .case-file__visual > img {
+    inline-size: 100%;
+    margin: 0;
+  }
+
+  .case-files[data-enhanced="true"] .case-file__copy a { pointer-events: auto; }
   .case-files[data-enhanced="true"] .case-file__disclosure[open] summary {
     z-index: 3;
-    inset: clamp(.4rem, 3.5vw, 2.25rem) max(clamp(.4rem, 3.5vw, 2.25rem), calc((100% - 36rem) / 2)) auto auto;
+    inset: .4rem max(clamp(.65rem, 4vw, 3rem), calc((100% - 54rem) / 2)) auto auto;
     visibility: visible;
-    margin: .22rem;
     background: var(--paper);
   }
   @keyframes case-folder-center {
     from { transform: var(--case-folder-offset); }
     to { transform: translate(0, 0); }
   }
-  @keyframes case-sheet-arrive {
-    from { opacity: 0; transform: scale(.96); }
-    to { opacity: 1; transform: scale(1); }
-  }
+
 }
 @media (max-width: 670px) and (prefers-reduced-motion: no-preference) {
   .case-files[data-enhanced="true"] {
     --case-stage-size: 32rem;
     --case-folder-offset: translateY(-22%);
     grid-template-rows: minmax(16rem, auto) minmax(0, 1fr);
+  }
+  .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    align-items: start;
+    padding-block-start: 3.5rem;
+    gap: .9rem;
   }
   .case-files[data-enhanced="true"] .project-folder { grid-column: 1; grid-row: 1; }
   .case-files[data-enhanced="true"] .case-files__index { grid-column: 1; grid-row: 2; }

@@ -151,3 +151,57 @@ test("404 alerts arrive with a slower stagger and leave navigation out", async (
     page.getByRole("switch", { name: "Dark appearance" }),
   ).toBeVisible();
 });
+
+test("intro spaces the visible JXCK glyphs evenly and lights them in order", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 846, height: 591 });
+  await page.emulateMedia({
+    reducedMotion: "no-preference",
+    colorScheme: "dark",
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-opening]")).toBeVisible();
+  const gaps = await page.locator(".hero__wordmark").evaluate(async (mark) => {
+    await document.fonts.ready;
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return [];
+    const style = getComputedStyle(mark);
+    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const fontSize = Number.parseFloat(style.fontSize);
+    const edges = Array.from(mark.querySelectorAll(".hero__glyph"), (glyph) => {
+      const box = glyph.getBoundingClientRect();
+      const metric = ctx.measureText(
+        glyph.querySelector(".hero__glint")?.textContent?.trim() ?? "",
+      );
+      return [
+        box.left - metric.actualBoundingBoxLeft,
+        box.left + metric.actualBoundingBoxRight,
+      ];
+    });
+    return edges.slice(1).map(([left], i) => (left - edges[i][1]) / fontSize);
+  });
+  expect(gaps).toHaveLength(3);
+  for (const gap of gaps) expect(gap).toBeGreaterThan(0.038);
+  expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.023);
+  const cues = await page.locator(".hero__glint").evaluateAll((letters) =>
+    letters.map((letter) => {
+      const timing = letter.getAnimations()[0]?.effect?.getTiming();
+      return {
+        letter: letter.textContent?.trim(),
+        start: timing?.delay ?? -1,
+        duration: Number(timing?.duration),
+      };
+    }),
+  );
+  expect(cues.map((cue) => cue.letter)).toEqual(["J", "X", "C", "K"]);
+  for (const [index, cue] of cues.entries()) {
+    expect(cue.start).toBeGreaterThanOrEqual(500);
+    expect(cue.duration).toBeGreaterThanOrEqual(250);
+    if (index > 0)
+      expect(cue.start).toBeGreaterThan(
+        cues[index - 1].start + cues[index - 1].duration,
+      );
+  }
+  await expect(page.locator("[data-opening]")).toBeHidden();
+});

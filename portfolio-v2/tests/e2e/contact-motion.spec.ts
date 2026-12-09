@@ -21,7 +21,7 @@ for (const viewport of [
   { width: 1280, height: 720 },
   { width: 390, height: 844 },
 ]) {
-  test(`fast acceptance crosses the contact section before Sent at ${viewport.width}px`, async ({
+  test(`Send folds, flies and draws a tick inside the button at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -34,24 +34,53 @@ for (const viewport of [
     await send.scrollIntoViewIfNeeded();
     const motion = await send.evaluate(async (element) => {
       const button = element as HTMLButtonElement;
-      const contact = button.closest(".contact-composition");
-      if (!contact) throw new Error("Missing contact composition");
-      const { left, width } = contact.getBoundingClientRect();
+      const plane = button.querySelector(".contact-plane");
+      const sent = button.querySelector(".contact-send__sent");
+      const tick = button.querySelector(".contact-send__tick path");
+      if (!plane || !sent || !tick) throw new Error("Missing button layers");
+      const { width, height } = button.getBoundingClientRect();
       const positions: number[] = [];
       const stage: string[] = [];
+      const checkOffsets: number[] = [];
       let prematureSuccess = false;
-      const deadline = performance.now() + 4_000;
+      let outsideButton = false;
+      let resized = false;
+      let sentAfterCheck = false;
+      const deadline = performance.now() + 6_000;
       const record = () => {
         const state = button.dataset.state ?? "";
+        const buttonBox = button.getBoundingClientRect();
+        const sentVisible = getComputedStyle(sent).display !== "none";
+        const confirmed = document
+          .querySelector("#contact-feedback")
+          ?.textContent?.startsWith("Sent!");
         if (!stage.includes(state)) stage.push(state);
-        const plane = document.querySelector(".contact-flight-plane");
-        if (plane) {
-          positions.push(plane.getBoundingClientRect().x);
-          prematureSuccess ||= Boolean(
-            document
-              .querySelector("#contact-feedback")
-              ?.textContent?.startsWith("Sent!"),
-          );
+        prematureSuccess ||=
+          state !== "success" &&
+          state !== "idle" &&
+          (sentVisible || Boolean(confirmed));
+        resized ||=
+          Math.abs(buttonBox.width - width) > 0.1 ||
+          Math.abs(buttonBox.height - height) > 0.1;
+        if (
+          state === "flying" &&
+          Number(getComputedStyle(plane).opacity) > 0.15
+        ) {
+          const box = plane.getBoundingClientRect();
+          positions.push(box.left - buttonBox.left);
+          outsideButton ||=
+            box.left < buttonBox.left - 1 ||
+            box.right > buttonBox.right + 1 ||
+            box.top < buttonBox.top - 1 ||
+            box.bottom > buttonBox.bottom + 1;
+        }
+        if (state === "checking")
+          checkOffsets.push(Number(tick.getAttribute("stroke-dashoffset")));
+        if (state === "success") {
+          sentAfterCheck ||=
+            sentVisible &&
+            Boolean(confirmed) &&
+            Number(tick.getAttribute("stroke-dashoffset")) < 0.05;
         }
         return state;
       };
@@ -60,25 +89,57 @@ for (const viewport of [
       record();
       await new Promise<void>((resolve) => {
         const frame = () => {
-          if (record() === "success" || performance.now() > deadline) resolve();
+          if (
+            (record() === "idle" && stage.includes("success")) ||
+            performance.now() > deadline
+          )
+            resolve();
           else requestAnimationFrame(frame);
         };
         requestAnimationFrame(frame);
       });
-      return { positions, stage, prematureSuccess, left, width };
+      return {
+        positions,
+        stage,
+        checkOffsets,
+        prematureSuccess,
+        outsideButton,
+        resized,
+        sentAfterCheck,
+        width,
+      };
     });
-    expect(motion.stage).toContain("sending");
-    expect(motion.stage).toContain("flying");
-    expect(motion.positions[0]).toBeLessThan(motion.left + motion.width * 0.2);
-    expect(motion.positions.at(-1)).toBeGreaterThan(
-      motion.left + motion.width * 0.8,
+    expect(motion.stage).toEqual(
+      expect.arrayContaining([
+        "sending",
+        "flying",
+        "checking",
+        "success",
+        "idle",
+      ]),
     );
+    expect(motion.stage.indexOf("flying")).toBeLessThan(
+      motion.stage.indexOf("checking"),
+    );
+    expect(motion.stage.indexOf("checking")).toBeLessThan(
+      motion.stage.indexOf("success"),
+    );
+    expect(motion.positions[0]).toBeLessThan(motion.width * 0.2);
+    expect(motion.positions.at(-1)).toBeGreaterThan(motion.width * 0.65);
+    expect(
+      motion.checkOffsets.some((offset) => offset >= 0.15 && offset <= 0.85),
+    ).toBe(true);
     expect(motion.prematureSuccess).toBe(false);
-    await expect(send).toHaveAttribute("data-state", "success");
+    expect(motion.outsideButton).toBe(false);
+    expect(motion.resized).toBe(false);
+    expect(motion.sentAfterCheck).toBe(true);
+    await expect(send).toHaveAttribute("data-state", "idle");
+    await expect(send.locator(".contact-send__label")).toBeVisible();
+    await expect(send.locator(".contact-send__sent")).toBeHidden();
+    await expect(status).toHaveAttribute("data-presentation", "sr");
     await expect(status).toHaveText(
       "Sent! Your message was accepted for delivery.",
     );
-    await expect(page.locator(".contact-flight-plane")).toHaveCount(0);
     await expect(message).toHaveValue("");
     expect(requests).toBe(1);
   });

@@ -47,9 +47,9 @@ const identity = {
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__opening" data-opening hidden>
         <div class="hero__wordmark" aria-hidden="true">
-        {Array.from("JXCK").map((glyph, i) => (
+        {Array.from("JXCK").map((glyph) => (
           <span class="hero__mask">
-            <span class="hero__glyph" class:list={{ "hero__glyph--accent": i === 2 }}>
+            <span class="hero__glyph">
               {glyph}<span class="hero__glint">{glyph}</span>
             </span>
           </span>
@@ -147,10 +147,9 @@ const identity = {
       };
       const timeline = gsap.timeline({onComplete: () => finish()});
       timeline
-        .from(glyphs, {yPercent:109, xPercent:-3, duration:1.02, stagger:0.095, ease:"power4.out"}, 0)
-        .fromTo(glints, {clipPath:"inset(0 100% 0 0)", opacity:0.78}, {clipPath:"inset(0 0% 0 0)", opacity:0, ease:"power2.out", duration:0.64, stagger:0.075}, 0.52)
-        .to(opening, {clipPath:"inset(0 0 100% 0)", duration:0.66, ease:"power3.inOut"}, 1.35)
-        .from(details, {y:16, opacity:0, duration:0.53, stagger:0.05, ease:"power2.out"}, 1.43);
+        .from(glyphs, {yPercent:109, duration:0.86, stagger:0.085, ease:"power4.out"}, 0)
+        .to(opening, {clipPath:"inset(0 0 100% 0)", duration:0.62, ease:"power3.inOut"}, 1.89)
+        .from(details, {y:16, opacity:0, duration:0.48, stagger:0.045, ease:"power2.out"}, 1.96);
 
       skip.addEventListener("click", () => finish(true), options);
       action?.addEventListener("focus", () => finish(), options);

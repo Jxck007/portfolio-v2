@@ -62,7 +62,7 @@ export default function ProjectFolder({
           const details = project && document.getElementById(project.detailsId);
           if (!(details instanceof HTMLDetailsElement)) return;
           details.open = true;
-          details.querySelector("summary")?.focus();
+          details.querySelector("summary")?.focus({ preventScroll: true });
         }}
       >
         {projects.map((project) => (
@@ -74,9 +74,15 @@ export default function ProjectFolder({
             <span>{project.type}</span>
             <strong>{project.title}</strong>
             {project.image ? (
-              <img src={project.image} alt="" width={640} height={300} />
+              <img
+                src={project.image}
+                alt=""
+                data-project-visual
+                width={640}
+                height={300}
+              />
             ) : (
-              <span className="project-folder__flow">
+              <span className="project-folder__flow" data-project-visual>
                 Schedule
                 <br />↓ Restore state
                 <br />↓ Check seats

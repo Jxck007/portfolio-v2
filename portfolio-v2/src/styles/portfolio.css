@@ -124,15 +124,27 @@ button { cursor: pointer; }
 .hero { position:relative; display:grid; align-content:center; min-height:clamp(470px,70svh,740px); padding-block:clamp(56px,10vh,140px); }
 .hero__opening { position:fixed; inset:0; z-index:32; display:grid; place-items:center; background:var(--paper); }
 .hero__opening[hidden] { display:none; }
-.hero__wordmark { display:flex; align-items:baseline; justify-content:center; isolation:isolate; font-size:clamp(84px,min(31.1vw,42vh),470px); font-weight:860; line-height:.94; letter-spacing:-.086em; user-select:none; }
-.hero__mask { display:inline-flex; overflow:clip; padding-inline:.045em .095em; margin-inline:-.026em -.092em; }
-.hero__mask:nth-child(2) { margin-left:-.024em; }
-.hero__mask:nth-child(3) { margin-left:-.004em; }
-.hero__mask:last-child { margin-right:-.028em; }
+.hero__wordmark { display:flex; align-items:baseline; justify-content:center; isolation:isolate; font-size:clamp(80px,min(30.5vw,42vh),470px); font-weight:860; line-height:.94; letter-spacing:0; user-select:none; }
+.hero__mask { display:inline-flex; flex:none; clip-path:inset(0 -.087em); }
+/* Geist’s measured side bearings at 860: leave ~.052em of visible space in each pair. */
+.hero__mask:nth-child(1) { margin-inline-end:.005em; }
+.hero__mask:nth-child(2) { margin-inline-end:.029em; }
+.hero__mask:nth-child(3) { margin-inline-end:-.038em; }
 .hero__glyph { position:relative; display:block; }
-.hero__glyph--accent { color:var(--accent); }
-.hero__glint { position:absolute; inset:0; color:var(--accent); opacity:0; pointer-events:none; }
-.hero__glyph--accent .hero__glint { color:var(--ink); }
+.hero__glint { position:absolute; inset:0; color:var(--accent-contrast); opacity:0; pointer-events:none; text-shadow:0 0 .065em color-mix(in srgb,var(--accent) 62%,transparent); }
+@media (prefers-reduced-motion:no-preference) {
+  .hero__opening:not([hidden]) .hero__glint {
+    animation: opening-glint 285ms ease-out var(--glint-delay) both;
+  }
+  .hero__mask:nth-child(1) { --glint-delay: .59s; }
+  .hero__mask:nth-child(2) { --glint-delay: .90s; }
+  .hero__mask:nth-child(3) { --glint-delay: 1.21s; }
+  .hero__mask:nth-child(4) { --glint-delay: 1.52s; }
+  @keyframes opening-glint {
+    0%, 100% { opacity:0; }
+    27%, 55% { opacity:1; }
+  }
+}
 .hero__bottom { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.02fr); align-items:center; gap:clamp(12px,3vw,56px); }
 .hero__bottom .action--primary { margin-top:clamp(22px,3.7vw,44px); }
 .hero-artwork { isolation:isolate; position:relative; min-width:0; width:100%; aspect-ratio:760 / 610; mask-image:radial-gradient(ellipse 63% 60% at 50% 50%,#000 58%,transparent 96%); }
@@ -205,7 +217,7 @@ button { cursor: pointer; }
   .site-header { min-height:64px; }
   .site-nav { gap:clamp(13px,4.4vw,25px); }
   .hero { min-height:clamp(430px,68svh,550px); padding-block:54px 68px; }
-  .hero__wordmark { font-size:clamp(84px,34vw,215px); }
+  .hero__wordmark { font-size:clamp(80px,30.5vw,215px); }
   .hero__bottom { grid-template-columns:minmax(0,1fr); gap:12px; }
   .hero-artwork { max-width:485px; justify-self:center; }
   .hero__headline { font-size:clamp(33px,9vw,54px); line-height:.98; }

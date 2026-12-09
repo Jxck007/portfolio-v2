@@ -38,9 +38,19 @@ for (const accepted of [true, false]) {
         ? "Sent! Your message was accepted for delivery."
         : "Please complete the spam check.",
     );
-    await expect(
-      page.getByRole("button", { name: "Send message" }),
-    ).toBeEnabled();
+    const button = page.getByRole("button", { name: "Send message" });
+    await expect(page.locator("#contact-feedback")).toHaveAttribute(
+      "data-presentation",
+      accepted ? "sr" : "visible",
+    );
+    if (accepted) {
+      await expect(button.locator(".contact-send__sent")).toBeVisible();
+      await expect(button.locator(".contact-send__tick path")).toHaveCSS(
+        "stroke-dashoffset",
+        "0px",
+      );
+    }
+    await expect(button).toBeEnabled();
     await expect(page.getByLabel("Message", { exact: true })).toHaveValue(
       accepted
         ? ""

@@ -16,3 +16,12 @@ the hero uses a heavier display weight, and the summary has an “About me” ti
 Direct homepage reloads replay the roughly two-second opening, while deep links
 and reduced motion still skip it. The true 404 now includes the shared appearance
 switch and slower one-shot dialog arrivals without restoring navigation or a game.
+
+## V2.9 interaction refinements
+
+The project artwork now grows from the tapped folder tile into the expanded
+layout; the background folder softens and becomes inactive, and native disclosure
+still covers reduced motion and no JavaScript. The contact button contains its
+own fold, flight, checkmark and temporary Sent state. Provider acceptance still
+gates success. The opening uses measured Geist side bearings for JXCK and four
+non-overlapping letter glows.

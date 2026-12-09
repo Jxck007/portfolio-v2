@@ -183,9 +183,44 @@ test("the project folder opens, restores keyboard focus and routes a case file",
   await expect(folder).toBeFocused();
   await expect(folder).toHaveAttribute("aria-expanded", "false");
   await folder.press("Space");
+  await bloom.locator("img").evaluate((image) => {
+    const visual = image.ownerDocument.querySelector<HTMLElement>(
+      "#case-file-bloom-with-me [data-case-visual] > img",
+    );
+    if (!visual) throw new Error("Missing the enlarged project image");
+    const animate = visual.animate.bind(visual);
+    visual.animate = (...args) => {
+      const before = image.getBoundingClientRect();
+      const result = animate(...args);
+      result.currentTime = 0;
+      const start = visual.getBoundingClientRect();
+      const delta = Math.max(
+        Math.abs(before.left - start.left),
+        Math.abs(before.top - start.top),
+        Math.abs(before.width - start.width),
+        Math.abs(before.height - start.height),
+      );
+      visual.dataset.zoomOriginDelta = String(delta);
+      return result;
+    };
+  });
   await bloom.press("Enter");
   const detail = page.locator("#case-file-bloom-with-me");
   await expect(detail).toHaveAttribute("open", "");
+  const enlarged = detail.locator("[data-case-visual] > img");
+  await expect(enlarged).toHaveAttribute(
+    "data-zoom-origin-delta",
+    /^0(?:\.|$)/,
+  );
+  await expect(stage.locator(".project-folder")).toHaveCSS(
+    "filter",
+    "blur(6px)",
+  );
+  await expect(stage.locator(".project-folder")).toHaveAttribute("inert", "");
+  await expect(detail.locator(".case-file__details")).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
   await expect(
     page.locator("#case-file-jlpt-seat-watcher"),
   ).not.toHaveAttribute("open", "");

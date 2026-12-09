@@ -41,6 +41,14 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
               <span class="case-file__mark" aria-hidden="true">+</span>
             </summary>
             <div class="case-file__details">
+              <div class="case-file__visual" data-case-visual>
+                {thumbnail ? (
+                  <img src={thumbnail} alt={project.slug === "bill-ease" ? "Source-derived diagram: add invoice details, export as a PDF, then verify identity for protected delivery." : project.imageAlt} width={640} height={300} loading="eager" decoding="async" />
+                ) : (
+                  <div class="case-file__flow">Schedule<br />↓ Restore state<br />↓ Check seats<br />↓ Report</div>
+                )}
+              </div>
+              <div class="case-file__copy">
               <p class="case-file__eyebrow">Case file</p>
               <h4>{project.title}</h4>
               <p class="case-file__technology">{project.choice}</p>
@@ -53,9 +61,7 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
               {project.slug === "bloom-with-me" && project.liveUrl && (
                 <a class="case-file__link" href={project.liveUrl}>Try the garden</a>
               )}
-              {thumbnail && (
-                <img src={thumbnail} alt={project.slug === "bill-ease" ? "Source-derived diagram: add invoice details, export as a PDF, then verify identity for protected delivery." : project.imageAlt} width={640} height={300} loading="lazy" decoding="async" />
-              )}
+              </div>
             </div>
           </details>
         </article>
@@ -71,6 +77,9 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
   for (const stage of document.querySelectorAll<HTMLElement>("[data-case-files]")) {
     stage.dataset.enhanced = "true";
     let lastFolderItem: HTMLElement | undefined;
+    let sourceElement: Element | null | undefined;
+    let zoom: Animation | undefined;
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     const folder = stage.querySelector<HTMLElement>(".project-folder");
     const syncFolder = () => {
       if (folder) folder.inert = stage.querySelector(".case-file__disclosure[open]") !== null;
@@ -79,7 +88,10 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
       const target = event.target;
       if (target instanceof HTMLElement) {
         const item = target.closest<HTMLElement>("[data-folder-item]");
-        if (item) lastFolderItem = item;
+        if (item) {
+          lastFolderItem = item;
+          sourceElement = item.querySelector("[data-project-visual]");
+        }
       }
     };
     stage.addEventListener("click", rememberFolderItem, true);
@@ -91,6 +103,7 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
       event.preventDefault();
       event.stopPropagation();
       const folderItem = lastFolderItem;
+      folderItem?.removeAttribute("data-case-source");
       lastFolderItem = undefined;
       selected.open = false;
       syncFolder();
@@ -104,12 +117,31 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
       const details = event.target;
       syncFolder();
       if (details.open) {
+        zoom?.cancel();
+        const source = sourceElement?.getBoundingClientRect();
+        if (source && motion.matches) {
+          const visual = details.querySelector<HTMLElement>("[data-case-visual] > *");
+          const end = visual?.getBoundingClientRect();
+          if (visual && end && end.width && end.height && source.width && source.height) {
+            zoom = visual.animate([
+              { transform: `translate(${source.x - end.x}px, ${source.y - end.y}px) scale(${source.width / end.width}, ${source.height / end.height})` },
+              { transform: "none" },
+            ], { duration: 390, easing: "cubic-bezier(.19, 1, .22, 1)" });
+            lastFolderItem?.setAttribute("data-case-source", "");
+            details.querySelector(".case-file__copy")?.animate([
+              { opacity: 0, transform: "translateY(5px)" },
+              { opacity: 1, transform: "none" },
+            ], { delay: 155, duration: 235, easing: "ease-out", fill: "backwards" });
+          }
+        }
+        sourceElement = undefined;
         // The native group also works before hydration and with scripts disabled.
         for (const previous of stage.querySelectorAll<HTMLDetailsElement>("details[open]")) {
           if (previous !== details) previous.open = false;
         }
-      } else if (lastFolderItem && details.querySelector("summary") === document.activeElement) {
+      } else if (!stage.querySelector("details[open]") && lastFolderItem && details.querySelector("summary") === document.activeElement) {
         const folderItem = lastFolderItem;
+        folderItem.removeAttribute("data-case-source");
         lastFolderItem = undefined;
         if (folderItem.getAttribute("role") === "button") folderItem.focus({ preventScroll: true });
         else stage.querySelector<HTMLButtonElement>(".folder-control")?.focus({ preventScroll: true });
