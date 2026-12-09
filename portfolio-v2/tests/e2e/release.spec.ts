@@ -481,7 +481,12 @@ test("hero action is in the keyboard sequence without animation", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const primary = page.getByRole("link", { name: "Explore work" });
-  for (let tab = 0; tab < 10; tab++) {
+  const headerLinks = await page
+    .locator(".site-header")
+    .getByRole("link")
+    .count();
+  // Header links plus Skip to content, the theme switch and the hero action.
+  for (let tab = 0; tab < headerLinks + 3; tab++) {
     await page.keyboard.press("Tab");
     if (await primary.evaluate((link) => link === document.activeElement))
       break;
