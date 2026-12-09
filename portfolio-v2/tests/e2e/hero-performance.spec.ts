@@ -184,6 +184,10 @@ test("intro spaces the visible JXCK glyphs evenly and lights them in order", asy
   expect(gaps).toHaveLength(3);
   for (const gap of gaps) expect(gap).toBeGreaterThan(0.038);
   expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.023);
+  const glyphs = page.locator(".hero__glyph");
+  await expect(glyphs.nth(2)).toHaveCSS("color", "rgb(255, 171, 136)");
+  await expect(glyphs.nth(0)).toHaveCSS("color", "rgb(213, 210, 203)");
+  await expect(glyphs.nth(3)).toHaveCSS("color", "rgb(213, 210, 203)");
   const cues = await page.locator(".hero__glint").evaluateAll((letters) =>
     letters.map((letter) => {
       const animation = letter.getAnimations()[0];

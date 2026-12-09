@@ -18,7 +18,7 @@ const credentials = [
 ---
 
 <div class="career-profile">
-  <section class="career-profile__experience" aria-labelledby="experience-title" data-reveal>
+  <section class="career-profile__experience" id="experience" aria-labelledby="experience-title" data-reveal>
     <h2 id="experience-title">Experience<span class="accent-text">.</span></h2>
     <div class="career-profile__entry">
       <div>
@@ -34,13 +34,13 @@ const credentials = [
   </section>
 
   <div class="career-profile__credentials" data-reveal>
-    <section aria-labelledby="education-title">
+    <section id="education" aria-labelledby="education-title">
       <h2 id="education-title">Education<span class="accent-text">.</span></h2>
       <h3>B.E. Computer Science and Engineering</h3>
       <p class="career-profile__org">Rajalakshmi Institute of Technology, Chennai</p>
       <p class="career-profile__date">Started <time datetime="2024">2024</time> · Expected graduation <time datetime="2028">2028</time></p>
     </section>
-    <section aria-labelledby="certifications-title">
+    <section id="certifications" aria-labelledby="certifications-title">
       <h2 id="certifications-title">Certifications<span class="accent-text">.</span></h2>
       <ul class="career-profile__certs">
         {credentials.map(({title, issuer, date, datetime, url}) => (

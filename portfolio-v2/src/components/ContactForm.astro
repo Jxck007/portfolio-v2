@@ -38,6 +38,9 @@ const ready = Boolean(formspree || siteKey);
           <path class="plane-lettermarks" d="M10 11h10m-10 4h10m-10 4h6"/>
         </svg>
       </span>
+      <svg class="contact-send__error-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </svg>
     </button>
     <p id="contact-feedback" class="contact-feedback" role="status" aria-live="polite" aria-atomic="true">{ready ? '' : 'Use the email or LinkedIn links to get in touch while the form is unavailable.'}</p>
   </div>
@@ -67,10 +70,24 @@ const check = "M6 15 L9 18 L12 21 L24 9 L24 9";
 let submitting = false;
 
 if (form && button && status && plane && figure && sentLabel && body && crease && trail && lettermarks) {
+  let shake: Animation | undefined;
+  const waitForBeat = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+  const shakeButton = () => {
+    if (motion.matches || document.hidden) return;
+    shake?.cancel();
+    shake = button.animate([
+      { transform: 'translateX(0)' },
+      { transform: 'translateX(-4px)' },
+      { transform: 'translateX(3px)' },
+      { transform: 'translateX(-2px)' },
+      { transform: 'translateX(0)' },
+    ], { duration: 290, easing: 'ease-out' });
+    shake.id = 'contact-feedback-shake';
+  };
   const setState = (name: string, announcement?: string) => {
     button.dataset.state = name;
     if (announcement !== undefined) {
-      status.dataset.presentation = name === 'error' ? 'visible' : 'sr';
+      status.dataset.presentation = name === 'error' || name === 'invalid' ? 'visible' : 'sr';
       status.textContent = announcement;
     }
   };
@@ -128,10 +145,16 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
     const error = document.getElementById(`${field.id}-error`);
     if (!error) return;
     if (event.type === 'input' && error.hidden) return;
-    if (event.type === 'invalid' && !submitting && status.dataset.presentation === 'sr') status.textContent = '';
+    if (event.type === 'invalid' && !submitting) {
+      if (button.dataset.state !== 'invalid') setState('invalid', 'Check the highlighted fields before sending.');
+      if (shake?.playState !== 'running') shakeButton();
+    }
     if (field.validity.valid) {
       field.removeAttribute('aria-invalid');
       error.hidden = true;
+      if (button.dataset.state === 'invalid' && !form.querySelector(':invalid')) {
+        setState('idle', '');
+      }
       return;
     }
     field.setAttribute('aria-invalid', 'true');
@@ -152,9 +175,11 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
     const data = new FormData(form);
     if (data.get('_gotcha') || data.get('website')) {
       setState('error', 'Message could not be accepted. Use the email link if the problem persists.');
+      shakeButton();
       return;
     }
     submitting = true;
+    shake?.cancel();
     button.setAttribute('aria-disabled', 'true');
     const controller = new AbortController();
     const requestTimeout = window.setTimeout(() => controller.abort(), timeoutMs);
@@ -202,35 +227,36 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
       if (animated && !motion.matches && !document.hidden) {
         setState('flying');
         await flyInsideButton();
-        if (!motion.matches && !document.hidden) {
-          setState('checking');
-          // The same moving outline becomes the tick at the end of its climb.
-          await animate(gsap.timeline({ paused: true })
-            .to([crease, trail], { opacity: 0, duration: 0.13 }, 0)
-            .to(plane, { rotation: 0, scale: 1, duration: 0.23, ease: 'power2.out' }, 0)
-            .to(body, { attr: { d: check, 'stroke-width': 2.2 }, duration: 0.25, ease: 'power2.inOut' }, 0), 340);
-        }
       }
-      gsap.set(plane, { x: 0, y: -10, opacity: 1, rotation: 0, scale: 1 });
+      // Give the centered check its own beat before replacing it with text.
+      const buttonBox = button.getBoundingClientRect();
+      const figureBox = figure.getBoundingClientRect();
+      const centerX = buttonBox.left + buttonBox.width / 2 - (figureBox.left + figureBox.width / 2);
+      const transition = animated && !motion.matches && !document.hidden;
+      setState('checking');
+      if (transition) {
+        await animate(gsap.timeline({ paused: true })
+          .to([crease, trail], { opacity: 0, duration: 0.13 }, 0)
+          .to(plane, { x: centerX, y: 0, rotation: 0, scale: 1, duration: 0.26, ease: 'power2.out' }, 0)
+          .to(body, { attr: { d: check, 'stroke-width': 2.2 }, duration: 0.26, ease: 'power2.inOut' }, 0), 360);
+      }
+      gsap.set(plane, { x: centerX, y: 0, opacity: 1, rotation: 0, scale: 1 });
       gsap.set([crease, trail, lettermarks], { opacity: 0 });
       gsap.set(body, { attr: { d: check, 'stroke-width': 2.2 } });
+      await waitForBeat(460);
       if (animated && !motion.matches && !document.hidden) {
         gsap.set(sentLabel, { opacity: 0, y: 4, scale: 0.94 });
         setState('success', result.message);
         await animate(gsap.timeline({ paused: true })
-          .to(sentLabel, { opacity: 1, y: 0, scale: 1, duration: 0.21, ease: 'back.out(1.35)' }), 300);
+          .to(sentLabel, { opacity: 1, y: 0, scale: 1, duration: 0.23, ease: 'back.out(1.3)' }), 320);
       } else {
         setState('success', result.message);
       }
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 1450));
+      await waitForBeat(1450);
       setState('idle');
     } else {
       setState('error', result.message);
-      if (animated && !motion.matches && !document.hidden) {
-        await animate(gsap.timeline({ paused: true }).to(plane, {
-          rotation: 9, y: 3, duration: 0.16, ease: 'power2.out',
-        }).to(plane, { rotation: 0, y: 0, duration: 0.24, ease: 'power3.out' }), 480);
-      }
+      shakeButton();
     }
     resetPlane();
     button.removeAttribute('aria-disabled');
@@ -278,10 +304,16 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
     position: absolute; top: calc(50% - 13.5px); right: 14px;
     width: 27px; height: 27px; pointer-events: none;
   }
-  .contact-send__pending, .contact-send__sent { display: none; }
+  .contact-send__pending, .contact-send__sent, .contact-send__error-icon { display: none; }
   .contact-send:is([data-state="sending"], [data-state="awaiting"]) .contact-send__pending { display: block; }
-  .contact-send:not([data-state="idle"], [data-state="error"]) .contact-send__label { display: none; }
-  .contact-send[data-state="success"] .contact-send__sent { display: block; transform-origin: left center; }
+  .contact-send:not([data-state="idle"], [data-state="invalid"], [data-state="error"]) .contact-send__label { display: none; }
+  .contact-send:is([data-state="invalid"], [data-state="error"], [data-state="success"]) .contact-send__figure { visibility: hidden; }
+  .contact-send:is([data-state="invalid"], [data-state="error"]) .contact-send__error-icon { display: block; }
+  .contact-send__error-icon {
+    position: absolute; top: calc(50% - 10px); right: 16px; width: 20px; height: 20px;
+    pointer-events: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+  }
+  .contact-send[data-state="success"] .contact-send__sent { display: block; width: 100%; text-align: center; transform-origin: center; }
   .plane-trail { stroke-width: 1; }
   .contact-plane { display: block; width: 100%; height: 100%; overflow: visible; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
   .plane-trail, .plane-lettermarks { opacity: 0; }
@@ -289,7 +321,7 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
   .contact-feedback[data-presentation="sr"] {
     height: 20px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
   }
-  .contact-action:has([data-state="error"]) .contact-feedback { color: var(--accent-contrast); }
+  .contact-action:has(:is([data-state="error"], [data-state="invalid"])) .contact-feedback { color: var(--accent-contrast); }
   @container (min-width: 27rem) {
     .contact-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }

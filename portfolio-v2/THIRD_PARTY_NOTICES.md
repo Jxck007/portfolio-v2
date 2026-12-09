@@ -39,6 +39,6 @@ Technology identity SVGs: Devicon, revision 32fe1d3b3f36ad11f90ab94f7db59738139c
 
 - **React Bits DotGrid (JavaScript + CSS):** owner-supplied component source matching the [official Dot Grid component](https://reactbits.dev/backgrounds/dot-grid); copyright David Haz, MIT + Commons Clause (notice in `src/components/vendor/react-bits/LICENSE.md`). Used as a subdued interactive background, with static CSS fallback and no standalone sale.
 
-- **React Bits TechText (JavaScript + CSS):** owner-supplied source for the [Tech Text component](https://reactbits.dev/text-animations/tech-text), Copyright David Haz, MIT + Commons Clause; see the notice alongside the vendor code. Integrated only into the interactive homepage masthead with a static accessible fallback, not as a standalone distribution.
+- **React Bits TechText (JavaScript + CSS):** owner-supplied source for the [Tech Text component](https://reactbits.dev/text-animations/tech-text), Copyright David Haz, MIT + Commons Clause; see the notice alongside the vendor code. Retained as a licensed source reference; V2.9.2 uses a CSS-only masthead loop.
 
-- **React Bits SpecularButton (JavaScript + CSS):** owner-supplied source, Copyright David Haz, MIT + Commons Clause; see the notice alongside the vendor code. The portfolio adapts it to the small Explore work anchor, retaining its native jump target and a static reduced-motion, touch and no-WebGL fallback.
+- **React Bits SpecularButton (JavaScript + CSS):** owner-supplied source, Copyright David Haz, MIT + Commons Clause; see the notice alongside the vendor code. Retained as a licensed source reference; V2.9.2 uses a sharp-edged native anchor.

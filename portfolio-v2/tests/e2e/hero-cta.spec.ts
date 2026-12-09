@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the compact Specular Explore work link renders and reaches Projects", async ({
+test("the compact square Explore work link reaches Projects", async ({
   page,
 }) => {
   await page.emulateMedia({
@@ -9,9 +9,9 @@ test("the compact Specular Explore work link renders and reaches Projects", asyn
   });
   await page.goto("/#main");
   const link = page.getByRole("link", { name: "Explore work" });
-  await expect(link).toHaveClass(/specular-button--sm/);
+  await expect(link).toHaveCSS("border-radius", "0px");
   await expect(link).toHaveAttribute("href", "#work");
-  await expect(link.locator("canvas[data-specular-ready]")).toBeVisible();
+  await expect(link.locator("canvas")).toHaveCount(0);
   expect((await link.boundingBox())?.height).toBeLessThanOrEqual(48);
   expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await link.click();

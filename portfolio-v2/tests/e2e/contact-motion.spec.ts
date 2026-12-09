@@ -48,6 +48,11 @@ for (const viewport of [
       let outsideButton = false;
       let resized = false;
       let sentAfterCheck = false;
+      let centeredCheckSince = 0;
+      let sentSince = 0;
+      let centeredCheckHold = 0;
+      let sentHold = 0;
+      let everOverlapped = false;
       const deadline = performance.now() + 6_000;
       const record = () => {
         const state = button.dataset.state ?? "";
@@ -79,13 +84,30 @@ for (const viewport of [
             box.top < buttonBox.top - 1 ||
             box.bottom > buttonBox.bottom + 1;
         }
-        if (state === "checking") morphPaths.push(shape.getAttribute("d"));
-        if (state === "success") {
-          sentAfterCheck ||=
-            sentVisible &&
-            Boolean(confirmed) &&
-            shape.getAttribute("d") === checkPath;
+        const now = performance.now();
+        const iconVisible = getComputedStyle(plane).visibility === "visible";
+        if (state === "checking") {
+          const box = plane.getBoundingClientRect();
+          morphPaths.push(shape.getAttribute("d"));
+          const centerOffset = Math.abs(
+            box.left + box.width / 2 - buttonBox.left - buttonBox.width / 2,
+          );
+          if (
+            iconVisible &&
+            centerOffset < 1 &&
+            shape.getAttribute("d") === checkPath
+          ) {
+            if (!centeredCheckSince) centeredCheckSince = now;
+            centeredCheckHold = now - centeredCheckSince;
+          }
         }
+        if (state === "success") {
+          if (!sentSince) sentSince = now;
+          sentHold = now - sentSince;
+          sentAfterCheck ||=
+            sentVisible && Boolean(confirmed) && centeredCheckSince > 0;
+        }
+        everOverlapped ||= sentVisible && iconVisible;
         return state;
       };
       button.click();
@@ -112,6 +134,9 @@ for (const viewport of [
         outsideButton,
         resized,
         sentAfterCheck,
+        centeredCheckHold,
+        sentHold,
+        everOverlapped,
         width,
       };
     });
@@ -149,6 +174,9 @@ for (const viewport of [
     expect(motion.outsideButton).toBe(false);
     expect(motion.resized).toBe(false);
     expect(motion.sentAfterCheck).toBe(true);
+    expect(motion.centeredCheckHold).toBeGreaterThan(300);
+    expect(motion.sentHold).toBeGreaterThan(1050);
+    expect(motion.everOverlapped).toBe(false);
     await expect(send).toHaveAttribute("data-state", "idle");
     await expect(send.locator(".contact-send__label")).toBeVisible();
     await expect(send.locator(".contact-send__sent")).toBeHidden();
@@ -198,7 +226,15 @@ test("invalid email does not send; 429 keeps the form retryable", async ({
   const { form, send, status, message } = await openContact(page);
   await form.getByLabel("Email").fill("invalid");
   await send.click();
-  await expect(send).toHaveAttribute("data-state", "idle");
+  await expect(send).toHaveAttribute("data-state", "invalid");
+  await expect(send.locator(".contact-send__error-icon")).toBeVisible();
+  expect(
+    await send.evaluate((button) =>
+      button
+        .getAnimations()
+        .some((animation) => animation.id === "contact-feedback-shake"),
+    ),
+  ).toBe(false);
   await expect(form.getByLabel("Email")).toHaveAttribute(
     "aria-invalid",
     "true",
@@ -213,8 +249,10 @@ test("invalid email does not send; 429 keeps the form retryable", async ({
     "true",
   );
   await expect(form.locator("#contact-email-error")).toBeHidden();
+  await expect(send).toHaveAttribute("data-state", "idle");
   await send.click();
   await expect(send).toHaveAttribute("data-state", "error");
+  await expect(send.locator(".contact-send__error-icon")).toBeVisible();
   await expect(status).toContainText("Too many attempts");
   await expect(send).toBeEnabled();
   await expect(message).toHaveValue(draft);
@@ -258,7 +296,15 @@ test("required fields get separate visible errors without sending", async ({
   });
   await page.goto("/#contact");
   const form = page.locator("#contact-form");
-  await form.getByRole("button", { name: "Send message" }).click();
+  const send = form.getByRole("button", { name: "Send message" });
+  const shakes = await send.evaluate((element) => {
+    (element as HTMLButtonElement).click();
+    return element
+      .getAnimations()
+      .filter((animation) => animation.id === "contact-feedback-shake").length;
+  });
+  expect(shakes).toBe(1);
+  await expect(send.locator(".contact-send__error-icon")).toBeVisible();
   await expect(form.locator("#contact-name-error")).toHaveText(
     "Enter your name.",
   );

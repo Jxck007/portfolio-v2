@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("TechText enhances the masthead mark on hover without replacing its home link", async ({
+test("masthead letters have four independent, non-overlapping phases that loop without hover", async ({
   page,
 }) => {
   await page.emulateMedia({
@@ -8,32 +8,27 @@ test("TechText enhances the masthead mark on hover without replacing its home li
     reducedMotion: "no-preference",
   });
   await page.goto("/#main");
-  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   const home = page.getByRole("link", { name: "JXCK home" });
-  const canvas = home.locator("[data-tech-ready] canvas");
-  await expect(canvas).toBeVisible();
   await expect(home).toHaveAttribute("href", "/");
-  const ink = () =>
-    canvas.evaluate((element: HTMLCanvasElement) => {
-      const ctx = element.getContext("2d");
-      if (!ctx) return 0;
-      const samples = ctx.getImageData(
-        0,
-        0,
-        element.width,
-        element.height,
-      ).data;
-      let digest = 0;
-      for (let i = 0; i < samples.length; i += 4)
-        digest = (digest * 31 + samples[i] + samples[i + 3]) >>> 0;
-      return digest;
-    });
-  const before = await ink();
-  expect(before).not.toBe(0);
-  await canvas.hover({ position: { x: 12, y: 22 } });
-  await expect.poll(ink).not.toBe(before);
-  await home.focus();
-  await expect(home).toBeFocused();
+  const phases = await home.locator(".wordmark__glyph").evaluateAll((letters) =>
+    letters.map((letter) => {
+      const style = getComputedStyle(letter, "::after");
+      const box = letter.getBoundingClientRect();
+      return {
+        name: style.animationName,
+        iterations: style.animationIterationCount,
+        delay: parseFloat(style.animationDelay) * 1000,
+        left: box.left,
+        right: box.right,
+      };
+    }),
+  );
+  expect(phases.map((phase) => phase.delay)).toEqual([0, 290, 580, 870]);
+  for (const [index, phase] of phases.entries()) {
+    expect(phase.name).toBe("nav-glint");
+    expect(phase.iterations).toBe("infinite");
+    if (index > 0) expect(phase.left).toBeGreaterThan(phases[index - 1].right);
+  }
 });
 
 test("reduced motion retains the plain masthead wordmark", async ({ page }) => {
@@ -43,4 +38,33 @@ test("reduced motion retains the plain masthead wordmark", async ({ page }) => {
   await expect(home.locator(".wordmark__fallback")).toHaveText("JXCK.");
   await expect(home.locator(".wordmark__fallback")).toBeVisible();
   await expect(home.locator("canvas")).toHaveCount(0);
+  expect(
+    await home
+      .locator(".wordmark__glyph")
+      .first()
+      .evaluate((glyph) => getComputedStyle(glyph, "::after").animationName),
+  ).toBe("none");
+});
+
+test("all seven section links are usable at 320px and reach real sections", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  const links = nav.getByRole("link");
+  await expect(links).toHaveCount(7);
+  for (const link of await links.all()) {
+    const href = await link.getAttribute("href");
+    const hash = href?.split("#")[1];
+    expect(hash).toBeTruthy();
+    await expect(page.locator(`section[id="${hash}"]`)).toBeAttached();
+    await expect(link).toBeVisible();
+    const box = await link.boundingBox();
+    expect((box?.x ?? -1) + (box?.width ?? 320)).toBeLessThanOrEqual(320);
+  }
+  await nav.getByRole("link", { name: "Experience" }).click();
+  await expect(page).toHaveURL(/#experience$/);
+  await expect(page.locator("#experience")).toBeInViewport();
 });

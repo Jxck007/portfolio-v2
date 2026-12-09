@@ -49,6 +49,9 @@ for (const accepted of [true, false]) {
         "d",
         "M6 15 L9 18 L12 21 L24 9 L24 9",
       );
+      await expect(button.locator(".contact-plane")).toBeHidden();
+    } else {
+      await expect(button.locator(".contact-send__error-icon")).toBeVisible();
     }
     await expect(button).toBeEnabled();
     await expect(page.getByLabel("Message", { exact: true })).toHaveValue(
@@ -62,7 +65,6 @@ test("Formspree simulated network failure preserves the inquiry", async ({
   page,
 }) => {
   await page.route(endpoint, (route) => route.abort());
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page
     .getByLabel("Name", { exact: true })
@@ -71,7 +73,34 @@ test("Formspree simulated network failure preserves the inquiry", async ({
   await page
     .getByLabel("Message", { exact: true })
     .fill("Simulated network failure; no email is sent.");
-  await page.getByRole("button", { name: "Send message" }).click();
+  const send = page.getByRole("button", { name: "Send message" });
+  const shakes = await send.evaluate((element) => {
+    const button = element as HTMLButtonElement;
+    return new Promise<number>((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (button.dataset.state !== "error") return;
+        observer.disconnect();
+        window.clearTimeout(timer);
+        resolve(
+          button
+            .getAnimations()
+            .filter((animation) => animation.id === "contact-feedback-shake")
+            .length,
+        );
+      });
+      const timer = window.setTimeout(() => {
+        observer.disconnect();
+        resolve(0);
+      }, 3000);
+      observer.observe(button, {
+        attributes: true,
+        attributeFilter: ["data-state"],
+      });
+      button.click();
+    });
+  });
+  expect(shakes).toBe(1);
+  await expect(send.locator(".contact-send__error-icon")).toBeVisible();
   await expect(page.locator("#contact-feedback")).toContainText(
     "Connection failed",
   );

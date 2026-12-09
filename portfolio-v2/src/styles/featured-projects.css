@@ -48,9 +48,13 @@
   color: var(--accent-contrast);
   font: 400 1.3rem/1 ui-monospace, monospace;
 }
+.case-files:has(.case-file__disclosure[open]) .case-file:not(:has(.case-file__disclosure[open])),
+.case-files:has(.case-file__disclosure[open]) .case-file > :is(h3, .case-file__summary) {
+  display: none;
+}
 .case-file__disclosure[open] .case-file__mark { transform: rotate(45deg); }
 .case-file__details {
-  margin-block-start: 1.2rem;
+  margin-block-start: 3.35rem;
   overflow-wrap: anywhere;
 }
 .case-file__copy > p:first-child {
@@ -191,12 +195,11 @@
     visibility: hidden;
     border-color: transparent;
   }
-  .case-files[data-enhanced="true"] .project-folder {
-    transition: filter 230ms ease, opacity 230ms ease;
-  }
-  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .folder-layer:not(.folder-item) {
-    opacity: .6;
-    filter: blur(3px);
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .project-folder {
+    /* Keep the hidden tile geometry for the zoom and don't unmount the folder. */
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
   }
   .project-folder .folder-root[data-open] [data-folder-item="0"] {
     rotate: -5deg;
@@ -209,15 +212,12 @@
     outline: 2px solid var(--accent-contrast);
     outline-offset: 2px;
   }
-  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .project-folder__caption {
-    visibility: hidden;
-  }
   .case-files[data-enhanced="true"] .case-file:has(.case-file__disclosure[open]) { position: static; }
   .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details {
     --zoom-gutter: clamp(.65rem, 4vw, 3rem);
     position: absolute;
     z-index: 2;
-    inset: 15rem max(var(--zoom-gutter), calc((100% - 54rem) / 2)) .65rem;
+    inset: 3.5rem max(var(--zoom-gutter), calc((100% - 54rem) / 2)) .65rem;
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: clamp(1.2rem, 3vw, 3.2rem);
@@ -261,9 +261,6 @@
     position:absolute;
     inset:0;
   }
-  .case-files[data-enhanced="true"] .case-file__disclosure[open] summary {
-    inset-block-start:9.7rem;
-  }
   .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details {
     grid-template-columns:minmax(0,1fr);
     align-items:start;
@@ -274,18 +271,14 @@
 }
 
 @media (max-width:900px) and (prefers-reduced-motion:no-preference) {
-  /* Keep the open folder fixed at the top, but let wrapped details size the section. */
+  /* On narrower screens, wrapped details size the section naturally. */
   .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) {
     align-items:start;
   }
   .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .case-files__index {
     position:static;
     grid-area:1 / 1 / -1 / -1;
-    padding:var(--case-folder-clearance,15rem) clamp(.65rem,4vw,3rem) 1.5rem;
-  }
-  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .case-file:not(:has(.case-file__disclosure[open])),
-  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .case-file > :is(h3,.case-file__summary) {
-    display:none;
+    padding:3.5rem clamp(.65rem,4vw,3rem) 1.5rem;
   }
   .case-files[data-enhanced="true"] .case-file:has(.case-file__disclosure[open]) {
     padding:0;
@@ -294,10 +287,4 @@
   .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details {
     position:static;
   }
-}
-@media (max-width:670px) and (prefers-reduced-motion:no-preference) {
-  .case-files[data-enhanced="true"] { --case-folder-clearance:13rem; }
-}
-@media (min-width:671px) and (max-width:900px) and (prefers-reduced-motion:no-preference) {
-  .case-files[data-enhanced="true"] { --case-folder-clearance:17.5rem; }
 }

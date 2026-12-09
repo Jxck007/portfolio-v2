@@ -212,12 +212,11 @@ test("the project folder opens, restores keyboard focus and routes a case file",
     "data-zoom-origin-delta",
     /^0(?:\.|$)/,
   );
-  await expect(stage.locator(".folder-back")).toHaveCSS("filter", "blur(3px)");
-  await expect(stage.locator(".project-folder")).not.toHaveAttribute(
-    "inert",
-    "",
-  );
-  await expect(bloom).toHaveAttribute("aria-current", "true");
+  await expect(stage.locator(".project-folder")).toBeHidden();
+  await expect(stage.locator(".project-folder")).toHaveAttribute("inert", "");
+  await expect(
+    stage.getByRole("button", { name: /Open project details:/ }),
+  ).toHaveCount(0);
   await expect(detail.locator(".case-file__details")).toHaveCSS(
     "background-color",
     "rgba(0, 0, 0, 0)",
@@ -257,20 +256,23 @@ test("project rows activate across their width and restore the open folder selec
   const jlpt = page.getByRole("button", { name: /Open project details: JLPT/ });
   const folder = page.getByRole("button", { name: "Case files folder" });
   await expect(selected).toHaveAttribute("open", "");
+  await expect(stage.locator(".project-folder")).toBeHidden();
+  await expect(stage.locator("details[open]")).toHaveCount(1);
+  await stage.click({ position: { x: 4, y: 4 } });
+  await expect(stage.locator("details[open]")).toHaveCount(0);
   await expect(folder).toHaveAttribute("aria-expanded", "true");
   await expect(bill).toHaveAttribute("aria-current", "true");
+  await expect(bill).toBeFocused();
   await expect(bill).toHaveCSS("rotate", "-5deg");
   await expect(bloom).toHaveCSS("rotate", "none");
   await expect(jlpt).toHaveCSS("rotate", "5deg");
   await bloom.click();
-  await expect(selected).not.toHaveAttribute("open", "");
   await expect(page.locator("#case-file-bloom-with-me")).toHaveAttribute(
     "open",
     "",
   );
-  await expect(stage.locator("details[open]")).toHaveCount(1);
-  await stage.click({ position: { x: 4, y: 4 } });
-  await expect(stage.locator("details[open]")).toHaveCount(0);
+  await expect(stage.locator(".project-folder")).toBeHidden();
+  await page.getByLabel("Close project details: Bloom With Me").click();
   await expect(folder).toHaveAttribute("aria-expanded", "true");
   await expect(bloom).toHaveAttribute("aria-current", "true");
   await expect(bloom).toBeFocused();
@@ -316,22 +318,20 @@ test("project folder opens with touch and offers all three case studies", async 
     const jlpt = page.getByRole("button", {
       name: /Open project details: JLPT/,
     });
-    const close = detail.locator("summary");
-    const [closeBox, tileBox] = await Promise.all([
-      close.boundingBox(),
-      jlpt.boundingBox(),
-    ]);
-    expect(closeBox?.y ?? 0).toBeGreaterThan(
-      (tileBox?.y ?? 0) + (tileBox?.height ?? 0),
-    );
+    await expect(stage.locator(".project-folder")).toBeHidden();
+    await expect(stage.locator(".project-folder")).toHaveAttribute("inert", "");
+    await expect(items).toHaveCount(0);
+    await page.getByLabel("Close project details: Bloom With Me").tap();
+    await expect(bloom).toHaveAttribute("aria-current", "true");
+    await expect(bloom).toBeFocused();
     await jlpt.tap();
-    await expect(detail).not.toHaveAttribute("open", "");
     await expect(page.locator("#case-file-jlpt-seat-watcher")).toHaveAttribute(
       "open",
       "",
     );
-    await page.locator(".case-files").tap({ position: { x: 4, y: 4 } });
-    await expect(page.locator(".case-files details[open]")).toHaveCount(0);
+    await expect(stage.locator(".project-folder")).toBeHidden();
+    await stage.tap({ position: { x: 4, y: 4 } });
+    await expect(stage.locator("details[open]")).toHaveCount(0);
     await expect(folder).toHaveAttribute("aria-expanded", "true");
     await expect(jlpt).toHaveAttribute("aria-current", "true");
     expect((await stage.boundingBox())?.height).toBeLessThan(340);
@@ -353,6 +353,17 @@ test("no JavaScript retains project choices and the native contact fallback", as
   await expect(page.locator("#work article")).toHaveCount(
     featuredProjects.length,
   );
+  const project = page.locator("#case-file-bill-ease");
+  await project.locator("summary").click();
+  await expect(project).toHaveAttribute("open", "");
+  await expect(
+    project.getByRole("link", { name: "Read case study: BillEase" }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".case-file").filter({ hasText: "Bloom With Me" }),
+  ).toBeHidden();
+  await project.locator("summary").click();
+  await expect(project).not.toHaveAttribute("open", "");
   await expect(
     page.getByRole("switch", { name: "Dark appearance" }),
   ).toBeHidden();

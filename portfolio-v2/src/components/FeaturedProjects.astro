@@ -82,8 +82,10 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
     const folder = stage.querySelector<HTMLElement>(".project-folder");
     const active = () => stage.querySelector<HTMLDetailsElement>(".case-file__disclosure[open]");
     const remembered = () => folder?.querySelector<HTMLElement>("[aria-current='true']");
+    const syncFolder = () => { if (folder) folder.inert = Boolean(active()); };
     const close = (selected: HTMLDetailsElement, restore = true) => {
       selected.open = false;
+      syncFolder();
       zoom?.cancel();
       if (!restore) return;
       const item = remembered();
@@ -100,7 +102,16 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
       lastFolderItem = item;
       sourceElement = item.querySelector("[data-project-visual]");
     };
-    stage.addEventListener("click", rememberFolderItem, true);
+    stage.addEventListener("click", (event) => {
+      const selected = active();
+      const target = event.target;
+      if (selected && target instanceof Element && target.closest("summary") === selected.querySelector("summary")) {
+        event.preventDefault();
+        close(selected);
+        return;
+      }
+      rememberFolderItem(event);
+    }, true);
     stage.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") rememberFolderItem(event);
     }, true);
@@ -116,19 +127,17 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
       const target = event.target;
       if (!selected || !(target instanceof Element)) return;
       // Completed pointer clicks let touch scroll and drags continue normally.
-      if (selected.contains(target) || folder?.contains(target) && target.closest("[data-folder-item]")) return;
-      if (folder?.contains(target) && target.closest(".folder-control")) {
-        event.preventDefault();
-        event.stopPropagation();
-        close(selected);
-        return;
-      }
+      if (selected.contains(target)) return;
       if (target.closest(".case-file__disclosure summary")) return;
       close(selected, !target.closest("a, button, input, textarea, select, summary, [tabindex], [role='button']"));
     }, true);
     stage.addEventListener("toggle", (event) => {
       if (!(event.target instanceof HTMLDetailsElement)) return;
       const details = event.target;
+      syncFolder();
+      const summary = details.querySelector("summary");
+      const title = details.querySelector("h4")?.textContent?.trim();
+      if (title) summary?.setAttribute("aria-label", `${details.open ? "Close project details" : "Project details"}: ${title}`);
       if (details.open) {
         const selectedItem = folder?.querySelector<HTMLElement>(`[data-project-id="${details.id}"]`)?.closest<HTMLElement>("[data-folder-item]");
         if (selectedItem !== lastFolderItem) {

@@ -30,7 +30,7 @@ export default function PortfolioBackdrop() {
     <div className="portfolio-grid__mount">
       {animate && (
         <DotGrid
-          baseColor={dark ? "#C1AB8D" : "#69442E"}
+          baseColor={dark ? "#C1AB8D" : "#514A41"}
           activeColor={dark ? "#FF936A" : "#AD3F1A"}
           dotSize={1.85}
           gap={25}
@@ -41,7 +41,7 @@ export default function PortfolioBackdrop() {
           stretch={0.22}
           glow={0.2}
           fade={0}
-          opacity={dark ? 0.22 : 0.34}
+          opacity={dark ? 0.22 : 0.27}
           intro={false}
           clickShock={false}
           dpr={1}

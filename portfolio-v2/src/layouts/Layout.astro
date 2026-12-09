@@ -1,13 +1,12 @@
 ---
 import '@fontsource-variable/geist';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import NavWordmark from '../components/NavWordmark.jsx';
 import '../styles/portfolio.css';
 const {title='Jegadeesh Nandakumar (JXCK) — DevOps & Cloud Infrastructure', description='Jegadeesh Nandakumar (JXCK), Computer Science engineering student focused on DevOps, cloud infrastructure and automation.', jsonLd, indexable=true, minimal=false, portfolioHome=false}=Astro.props;
 // Publish absolute metadata only when the deployment supplies a verified site URL.
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const links = [[portfolioHome ? 'Projects' : 'Work', 'work'], ['Contact', 'contact']];
-const favicon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#F4F0E7"/><path d="M40 14v25c0 12-18 15-22 3" fill="none" stroke="#191916" stroke-width="7"/><path d="M48 14v36" stroke="#F15B2A" stroke-width="5"/></svg>');
+const links = [['About', 'about'], ['Experience', 'experience'], ['Education', 'education'], ['Certifications', 'certifications'], ['Stack', 'stack'], [portfolioHome ? 'Projects' : 'Work', 'work'], ['Contact', 'contact']];
+const favicon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#F2EEE7"/><path d="M40 14v25c0 12-18 15-22 3" fill="none" stroke="#191916" stroke-width="7"/><path d="M48 14v36" stroke="#F15B2A" stroke-width="5"/></svg>');
 const preview = process.env.VERCEL_ENV === 'preview';
 ---
 <!doctype html>
@@ -20,7 +19,7 @@ const preview = process.env.VERCEL_ENV === 'preview';
     <meta name="site-kind" content="software"/>
     <meta name="robots" content={preview || !indexable ? 'noindex,nofollow' : 'index,follow'}/>
     <meta name="color-scheme" content="light dark"/>
-    <meta name="theme-color" content="#F4F0E7"/>
+    <meta name="theme-color" content="#F2EEE7"/>
     <title>{title}</title>
     {canonical && <link rel="canonical" href={canonical}/>}
     <meta property="og:type" content="website"/>
@@ -47,7 +46,7 @@ const preview = process.env.VERCEL_ENV === 'preview';
         try { theme = safe(localStorage.getItem(key)); } catch {}
         const apply = () => {
           root.dataset.theme = theme;
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#191916' : '#F4F0E7');
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#191916' : '#F2EEE7');
           document.querySelector('[data-theme-toggle]')?.setAttribute('aria-checked', String(theme === 'dark'));
         };
         apply();
@@ -108,12 +107,13 @@ const preview = process.env.VERCEL_ENV === 'preview';
     <header class="site-header">
       <a class="wordmark" href={import.meta.env.BASE_URL} aria-label={portfolioHome ? "JXCK home" : "J. Home, Jegadeesh Nandakumar"}>
         {portfolioHome ? <>
-          <span class="wordmark__fallback" aria-hidden="true">JXCK<span class="wordmark__accent">.</span></span>
-          <NavWordmark client:idle />
+          <span class="wordmark__fallback" aria-hidden="true">{Array.from("JXCK").map((letter) => <span class="wordmark__glyph" data-letter={letter}>{letter}</span>)}<span class="wordmark__accent">.</span></span>
         </> : "J."}
       </a>
       <nav class="site-nav" aria-label="Main navigation">
-        {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
+        <div class="site-nav__links">
+          {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
+        </div>
         <ThemeToggle />
       </nav>
     </header></>}
