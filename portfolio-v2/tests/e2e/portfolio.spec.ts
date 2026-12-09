@@ -37,6 +37,14 @@ test("project evidence remains discoverable without JavaScript", async ({
       await expect(
         page.locator(`#work a[href="/work/${project.slug}/"]`),
       ).toBeVisible();
+      await expect(page.locator("#work details[open]")).toHaveCount(1);
+      for (const other of featuredProjects.filter(
+        ({ slug }) => slug !== project.slug,
+      )) {
+        await expect(page.locator(`#case-${other.slug}`)).toBeHidden();
+      }
+      await panel.locator("summary").click();
+      await expect(page.locator("#work details[open]")).toHaveCount(0);
     }
     await expect(
       page.getByRole("switch", { name: "Dark appearance" }),
