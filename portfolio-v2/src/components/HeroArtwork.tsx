@@ -36,7 +36,7 @@ export default function HeroArtwork({ src }: { src: string }) {
           fit="contain"
           className={`hero-artwork__veil${night ? "" : " hero-artwork__veil--paper-print"}`}
           pattern="noise"
-          pixelSize={night ? 2 : 4}
+          pixelSize={2}
           palette="duotone"
           levels={2}
           inkColor="#191916"

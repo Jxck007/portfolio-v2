@@ -90,7 +90,7 @@ test("pointer theme wave starts at the switch and reaches the farthest corner", 
   await expect(root).toHaveAttribute("data-theme", "light");
 });
 
-test("light desktop starts with ink dots and fills them with real color on hover", async ({
+test("light desktop uses the same fine pixel cells and reveals real color on hover", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -111,9 +111,8 @@ test("light desktop starts with ink dots and fills them with real color on hover
   });
   await page.goto("/#main");
   const art = page.locator(".hero-artwork");
-  const dither = art.locator(
-    ".hero-artwork__veil--paper-print[data-ready] canvas",
-  );
+  const dither = art.locator(".hero-artwork__veil[data-ready] canvas");
+  await expect(art.locator(".hero-artwork__veil")).toHaveClass(/--paper-print/);
   await expect(dither).toBeVisible({ timeout: 10000 });
   const sample = () =>
     dither.evaluate((element) => {
@@ -133,26 +132,17 @@ test("light desktop starts with ink dots and fills them with real color on hover
         bytes,
       );
       let opaque = 0;
-      let longestInkRun = 0;
-      let inkRun = 0;
       let color = 0;
       for (let i = 0; i < bytes.length; i += 4) {
-        if ((i / 4) % width === 0) inkRun = 0;
-        if (bytes[i + 3] > 235) {
-          opaque++;
-          longestInkRun = Math.max(longestInkRun, ++inkRun);
-        } else {
-          inkRun = 0;
-        }
+        if (bytes[i + 3] > 235) opaque++;
         color +=
           Math.max(bytes[i], bytes[i + 1], bytes[i + 2]) -
           Math.min(bytes[i], bytes[i + 1], bytes[i + 2]);
       }
-      return { opaque, color, longestInkRun, pixels: width * height };
+      return { opaque, color, pixels: width * height };
     });
   const base = await sample();
   expect(base.opaque).toBeGreaterThan(base.pixels * 0.08);
-  expect(base.longestInkRun).toBeLessThanOrEqual(3);
   expect(base.opaque).toBeLessThan(base.pixels * 0.78);
   await art.hover({ position: { x: 160, y: 220 } });
   await expect
@@ -173,6 +163,12 @@ test("light desktop starts with ink dots and fills them with real color on hover
   expect(image?.x ?? 0).toBeGreaterThanOrEqual(
     (copy?.x ?? 0) + (copy?.width ?? 0),
   );
+  await page.locator("[data-theme-toggle]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(art.locator(".hero-artwork__veil")).not.toHaveClass(
+    /--paper-print/,
+  );
+  await expect.poll(async () => (await sample()).opaque).toBe(base.opaque);
 });
 
 test("dark desktop restores the drawn pixel dither and changes pixels under a real hover", async ({

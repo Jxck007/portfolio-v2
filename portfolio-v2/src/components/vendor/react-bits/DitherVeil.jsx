@@ -344,11 +344,8 @@ void main() {
   } else {
     vec3 c = mix(uMatte, textureLod(tImage, sampleUv, uLod).rgb, framed);
     float t = uPattern == 1 ? blueNoise(cell) : (uPattern == 2 ? engraving(cell) : bayer(cell));
-    // Paper mode lays darker ink into the shadows instead of drawing a highlight
-    // negative. Only the dither changes; the hover reveal still uses true color.
-    float shade = 1.0 - dot(c, vec3(0.2126, 0.7152, 0.0722));
-    vec3 printed = vec3(0.10 + 0.82 * pow(clamp(shade, 0.0, 1.0), 1.22));
-    level = quantize(mix(toned(c), printed, uPaperPrint), t);
+    // Both themes use the same dot mask and reveal; only the ink changes.
+    level = quantize(toned(c), t);
   }
 
   vec3 color = mix(uInk, mix(uInk, mix(uPaper, uInk, uPaperPrint), level), max(framed, uKey));
@@ -373,12 +370,7 @@ void main() {
   // behind it. In dithered areas, zero-level cells let the host backdrop through.
   float silhouette = texture(tImage, photoUv).a * within(photoUv);
   float mixPhoto = step(low + uRim, shown);
-  // Light-mode ink dots stop short of each cell edge, even in solid shadows.
-  // The reveal still replaces whole cells with the photo.
-  float dotRadius = 0.33;
-  float distanceToCenter = length(px - center) / uCell;
-  float circle = 1.0 - smoothstep(dotRadius - 0.055, dotRadius + 0.055, distanceToCenter);
-  float dots = smoothstep(0.0, 0.45, level.r) * mix(1.0, circle, uPaperPrint);
+  float dots = smoothstep(0.0, 0.45, level.r);
   float alpha = mix(1.0, silhouette * mix(dots, 1.0, mixPhoto) * appear, uCutout);
   fragColor = vec4(mix(uInk, color, appear), alpha);
 }
