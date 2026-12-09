@@ -37,23 +37,47 @@ test("pointer theme wave starts at the switch and reaches the farthest corner", 
   const root = page.locator("html");
   const toggle = page.getByRole("switch", { name: "Dark appearance" });
   await expect(toggle).toHaveAttribute("aria-checked", "true");
+  const originPromise = page.evaluate(
+    () =>
+      new Promise<{
+        x: number;
+        y: number;
+        radius: number;
+        expectedX: number;
+        expectedY: number;
+        width: number;
+        height: number;
+        active: boolean;
+      }>((resolve) => {
+        // The CSS variables are deliberately cleared when the wave finishes.
+        // Sample them in the same click, after the switch handler bubbles.
+        window.addEventListener(
+          "click",
+          () => {
+            const root = document.documentElement;
+            const rect = document
+              .querySelector("[data-theme-toggle]")
+              ?.getBoundingClientRect();
+            resolve({
+              x: Number.parseFloat(root.style.getPropertyValue("--ripple-x")),
+              y: Number.parseFloat(root.style.getPropertyValue("--ripple-y")),
+              radius: Number.parseFloat(
+                root.style.getPropertyValue("--ripple-radius"),
+              ),
+              expectedX: rect ? rect.x + rect.width / 2 : 0,
+              expectedY: rect ? rect.y + rect.height / 2 : 0,
+              width: innerWidth,
+              height: innerHeight,
+              active: root.classList.contains("theme-ripple"),
+            });
+          },
+          { once: true },
+        );
+      }),
+  );
   await toggle.click();
-  await expect(root).toHaveClass(/theme-ripple/);
-  const origin = await page.evaluate(() => {
-    const root = document.documentElement;
-    const rect = document
-      .querySelector("[data-theme-toggle]")
-      ?.getBoundingClientRect();
-    return {
-      x: Number.parseFloat(root.style.getPropertyValue("--ripple-x")),
-      y: Number.parseFloat(root.style.getPropertyValue("--ripple-y")),
-      radius: Number.parseFloat(root.style.getPropertyValue("--ripple-radius")),
-      expectedX: rect ? rect.x + rect.width / 2 : 0,
-      expectedY: rect ? rect.y + rect.height / 2 : 0,
-      width: innerWidth,
-      height: innerHeight,
-    };
-  });
+  const origin = await originPromise;
+  expect(origin.active).toBe(true);
   expect(origin.x).toBeCloseTo(origin.expectedX);
   expect(origin.y).toBeCloseTo(origin.expectedY);
   expect(origin.radius).toBeGreaterThanOrEqual(
