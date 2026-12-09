@@ -11,9 +11,10 @@ test("reduced motion skips the opening without hiding hero content", async ({
   await expect(hero.locator("canvas")).toHaveCount(0);
   await expect(hero.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Explore work" })).toBeVisible();
-  await expect(hero.locator(".hero__identity")).toHaveText(
-    "Jegadeesh Nandakumar",
-  );
+  await expect(hero.getByText("Jegadeesh Nandakumar")).toHaveCount(0);
+  await expect(
+    page.locator("#about").getByText("Jegadeesh Nandakumar", { exact: true }),
+  ).toBeVisible();
 });
 
 test("the large wordmark leaves the page after the opening", async ({
@@ -242,7 +243,7 @@ test("about has a visible heading and the editorial hero has heavy display weigh
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/#about");
   await expect(page.getByRole("heading", { name: "About me." })).toBeVisible();
-  await expect(page.locator("#hero-title")).toHaveCSS("font-weight", "860");
+  await expect(page.locator("#hero-title")).toHaveCSS("font-weight", "900");
   await expect(page.locator(".hero-artwork__base")).toHaveAttribute(
     "src",
     /jxck-portrait/,
@@ -251,6 +252,29 @@ test("about has a visible heading and the editorial hero has heavy display weigh
     .locator(".portfolio-grid")
     .evaluate((grid) => getComputedStyle(grid, "::before").backgroundImage);
   expect(gridDotColor).toMatch(/0\.29|29%/);
+});
+
+test("desktop navigation underlines only on hover or keyboard focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1227, height: 637 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const about = page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "About", exact: true });
+  const scale = () =>
+    about.evaluate(
+      (link) => new DOMMatrix(getComputedStyle(link, "::after").transform).a,
+    );
+  await expect.poll(scale).toBe(0);
+  await about.hover();
+  await expect.poll(scale).toBe(1);
+  await page.mouse.move(2, 100);
+  await expect.poll(scale).toBe(0);
+  await page.keyboard.press("Tab");
+  await about.focus();
+  await expect.poll(scale).toBe(1);
 });
 
 test("404 alerts arrive with a slower stagger and leave navigation out", async ({

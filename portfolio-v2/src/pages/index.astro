@@ -59,7 +59,6 @@ const identity = {
       </div>
       <div class="hero__bottom">
         <div class="hero__statement">
-          <p class="hero__identity">Jegadeesh Nandakumar</p>
           <h1 class="hero__headline" id="hero-title">Building systems<br/>that <span class="accent-text">ship.</span></h1>
           <p class="hero__role">DevOps · Cloud Infrastructure · Automation</p>
           <a class="action action--primary hero-cta" href="#work">Explore work <span aria-hidden="true">↓</span></a>
@@ -79,7 +78,7 @@ const identity = {
     <section id="about" class="about" aria-labelledby="about-title">
       <div class="intro-line" data-reveal>
         <h2 id="about-title" class="about__heading">About me<span class="accent-text">.</span></h2>
-        <p class="about__lead">I’m a computer science and engineering student. I like making deployments repeatable and giving teams enough visibility to catch problems before users do.</p>
+        <p class="about__lead">I’m <strong>Jegadeesh Nandakumar</strong>, a computer science and engineering student. I like making deployments repeatable and giving teams enough visibility to catch problems before users do.</p>
       </div>
     </section>
 
@@ -204,7 +203,7 @@ const identity = {
 
       const glyphs = hero.querySelectorAll(".hero__glyph");
       const glints = hero.querySelectorAll(".hero__glint");
-      const details = hero.querySelectorAll(".hero__identity, .hero__headline, .hero__role, .action--primary");
+      const details = hero.querySelectorAll(".hero__headline, .hero__role, .action--primary");
       opening.hidden = false;
       const controls = new AbortController();
       const options = {signal: controls.signal};
