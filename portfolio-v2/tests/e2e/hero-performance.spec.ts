@@ -1,18 +1,67 @@
 import { expect, test } from "@playwright/test";
 
-test("reduced motion keeps the first frame readable and mounts no hero WebGL", async ({
+test("reduced motion skips the opening without hiding hero content", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const hero = page.locator(".hero");
-  await expect(hero.locator(".hero__wordmark")).toBeVisible();
+  await expect(hero.locator(".hero__wordmark")).toBeHidden();
   await expect(hero.locator("canvas")).toHaveCount(0);
-  await expect(hero.getByRole("button", { name: "Skip intro" })).toBeHidden();
+  await expect(hero.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Explore work" })).toBeVisible();
-  await expect(hero.locator(".hero__glyph").first()).toHaveCSS(
-    "transform",
-    "none",
+  await expect(hero.locator(".hero__identity")).toHaveText(
+    "Jegadeesh Nandakumar",
   );
+});
+
+test("the large wordmark leaves the page after the opening", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("[data-opening]")).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".hero__wordmark")).toBeHidden();
+});
+
+test("pointer theme wave starts at the switch and reaches the farthest corner", async ({
+  page,
+}) => {
+  await page.emulateMedia({
+    colorScheme: "dark",
+    reducedMotion: "no-preference",
+  });
+  await page.goto("/#about");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  const root = page.locator("html");
+  const toggle = page.getByRole("switch", { name: "Dark appearance" });
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await toggle.click();
+  await expect(root).toHaveClass(/theme-ripple/);
+  const origin = await page.evaluate(() => {
+    const root = document.documentElement;
+    const rect = document
+      .querySelector("[data-theme-toggle]")
+      ?.getBoundingClientRect();
+    return {
+      x: Number.parseFloat(root.style.getPropertyValue("--ripple-x")),
+      y: Number.parseFloat(root.style.getPropertyValue("--ripple-y")),
+      radius: Number.parseFloat(root.style.getPropertyValue("--ripple-radius")),
+      expectedX: rect ? rect.x + rect.width / 2 : 0,
+      expectedY: rect ? rect.y + rect.height / 2 : 0,
+      width: innerWidth,
+      height: innerHeight,
+    };
+  });
+  expect(origin.x).toBeCloseTo(origin.expectedX);
+  expect(origin.y).toBeCloseTo(origin.expectedY);
+  expect(origin.radius).toBeGreaterThanOrEqual(
+    Math.hypot(
+      Math.max(origin.x, origin.width - origin.x),
+      Math.max(origin.y, origin.height - origin.y),
+    ),
+  );
+  await expect(root).not.toHaveClass(/theme-ripple/);
+  await expect(root).toHaveAttribute("data-theme", "light");
 });

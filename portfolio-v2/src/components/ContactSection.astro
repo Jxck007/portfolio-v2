@@ -7,12 +7,11 @@ const { linkedIn, resume } = Astro.props;
 ---
 <section id="contact" class="contact" aria-labelledby="contact-title">
   <SpotlightCard client:visible className="contact-spotlight" spotlightColor="#F15B2A"
-    intensity={0.15} spotlightSize={420} softness={0.85} shape="circle" borderGlow={0}
-    proximity={60} smoothing={0.4} grain={0} ambient={false} flare>
+    intensity={0.08} spotlightSize={300} softness={0.85} shape="circle" borderGlow={0}
+    proximity={0} smoothing={0.4} grain={0} ambient={false} flare={false}>
     <div class="contact-composition">
       <div class="contact__intro">
-        <p class="eyebrow">04 / Contact</p>
-        <h2 id="contact-title">Let's build<br/><span class="accent-text">something useful.</span></h2>
+        <h2 id="contact-title">Good things<br/>start with <span class="accent-text">hello.</span></h2>
         <div class="contact-links" aria-label="Public contact links">
           <div class="contact-email">
             <a href="mailto:jdnk007@gmail.com">jdnk007@gmail.com</a>
@@ -54,14 +53,17 @@ if (copy && navigator.clipboard) {
 </script>
 
 <style>
-  .contact { display: block; width: min(calc(100% - var(--gutter) * 2), var(--content)); margin-inline: auto; padding-block: clamp(64px, 10vw, 144px); }
+  .contact { display: block; width: 100%; }
   .contact :global(.contact-spotlight) { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; overflow: visible; }
-  .contact :global(.contact-spotlight .spotlight-card__light) { inset: 0; }
+  /* The light paints across the section, not a rectangle around the form. */
+  .contact :global(.contact-spotlight .spotlight-card__light) {
+    mask-image: linear-gradient(to bottom, transparent, #000 96px, #000 calc(100% - 96px), transparent);
+  }
   .contact :global(.contact-spotlight .spotlight-card__border),
   .contact :global(.contact-spotlight .spotlight-card__edge) { display: none; }
   .contact :global(astro-island) { display: contents; }
-  .contact-composition { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: clamp(38px, 8vw, 136px); align-items: start; }
-  .contact h2 { margin: 16px 0 24px; max-width: 12ch; font-weight: 690; font-size: clamp(43px, 6vw, 97px); line-height: 0.97; letter-spacing: -0.075em; text-wrap: balance; }
+  .contact-composition { width: min(calc(100% - var(--gutter) * 2), var(--content)); margin-inline: auto; padding-block: clamp(72px, 10vw, 144px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: clamp(38px, 8vw, 136px); align-items: start; }
+  .contact h2 { margin: 0 0 24px; max-width: 13ch; font-weight: 690; font-size: clamp(43px, 6vw, 97px); line-height: 0.97; letter-spacing: -0.075em; text-wrap: balance; }
   .contact__form-wrap { min-width: 0; }
   .contact-email, .contact-social { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
   .contact-email { gap: 0 6px; }
@@ -76,8 +78,5 @@ if (copy && navigator.clipboard) {
   @media (max-width: 850px) {
     .contact-composition { grid-template-columns: minmax(0, 1fr); gap: 34px; }
     .contact h2 { font-size: clamp(43px, 9.4vw, 72px); }
-  }
-  @media (pointer: coarse) {
-    .contact :global(.contact-spotlight .spotlight-card__light) { inset: 0; transform: none; }
   }
 </style>

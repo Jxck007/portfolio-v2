@@ -69,20 +69,27 @@ export default function StackMarquee({ infrastructure, delivery }: StackProps) {
   const medium = useMedia("(max-width: 64em)", false);
   const pointerFine = useMedia("(hover: hover) and (pointer: fine)", false);
   const [paused, setPaused] = useState(false);
-  const [held, setHeld] = useState(false);
-  const [name, setName] = useState("");
+  const [hoveredName, setHoveredName] = useState("");
+  const [focusedName, setFocusedName] = useState("");
+  const [selectedName, setSelectedName] = useState("");
+  const name = focusedName || hoveredName || selectedName;
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
   useEffect(() => () => clearTimeout(holdTimer.current), []);
 
   const reveal = useCallback((title: string, source: Source) => {
-    setName(title);
-    if (source === "select") {
-      clearTimeout(holdTimer.current);
-      setHeld(true);
-      holdTimer.current = setTimeout(() => setHeld(false), 2200);
+    if (source === "hover") {
+      setHoveredName(title);
+      return;
     }
+    if (source === "focus") {
+      setFocusedName(title);
+      return;
+    }
+    clearTimeout(holdTimer.current);
+    setSelectedName(title);
+    holdTimer.current = setTimeout(() => setSelectedName(""), 1800);
   }, []);
 
   return (
@@ -90,7 +97,9 @@ export default function StackMarquee({ infrastructure, delivery }: StackProps) {
       {ready && !reduced ? (
         <>
           <div className="stack-marquee__controls">
-            <span className="stack-marquee__caption">{name}</span>
+            <span className="stack-marquee__caption" aria-hidden="true">
+              {name}
+            </span>
             <button
               type="button"
               onClick={() => setPaused((value) => !value)}
@@ -103,7 +112,7 @@ export default function StackMarquee({ infrastructure, delivery }: StackProps) {
             logos={infrastructure}
             renderItem={logoIcon}
             onLogoReveal={reveal}
-            paused={paused || held}
+            paused={paused || Boolean(selectedName)}
             layout="line"
             direction="left"
             speed={small ? 23 : 40}
@@ -123,7 +132,7 @@ export default function StackMarquee({ infrastructure, delivery }: StackProps) {
             logos={delivery}
             renderItem={logoIcon}
             onLogoReveal={reveal}
-            paused={paused || held}
+            paused={paused || Boolean(selectedName)}
             layout="line"
             direction="right"
             speed={small ? 19 : 33}

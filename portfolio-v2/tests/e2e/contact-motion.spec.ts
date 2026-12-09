@@ -104,7 +104,7 @@ test("Spotlight follows visible contact interactions without intercepting input"
     .poll(async () =>
       Number(await glow.evaluate((el) => getComputedStyle(el).opacity)),
     )
-    .toBeGreaterThan(0.1);
+    .toBeGreaterThan(0.025);
   await input.click();
   await expect(input).toBeFocused();
   await page.evaluate(() => {

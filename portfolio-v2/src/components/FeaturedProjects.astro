@@ -1,0 +1,62 @@
+---
+import type { Project } from "../data/projects";
+import "../styles/featured-projects.css";
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+const pipeline = [
+  { label: "Schedule", detail: "GitHub Actions" },
+  { label: "Restore", detail: "Cached state" },
+  { label: "Check", detail: "Seat availability" },
+  { label: "Report", detail: "Dashboard data" },
+];
+---
+
+<div class="case-files">
+  {projects.map((project) => {
+    const isWatcher = project.slug === "jlpt-seat-watcher";
+    return (
+      <article class="case-file" aria-labelledby={`case-${project.slug}`}>
+        <div class="case-file__copy">
+          <p class="case-file__category">{isWatcher ? "Infrastructure automation" : "Serverless application"}</p>
+          <h3 id={`case-${project.slug}`}>{project.title}</h3>
+          <p class="case-file__summary">
+            {isWatcher
+              ? "A scheduled Python workflow that checks seat availability without losing state between runs."
+              : "A résumé editor that separates local guest work, private cloud data, and quota-limited AI requests."}
+          </p>
+          <p class="case-file__stack">{project.tags}</p>
+          <a class="case-file__link" href={`/work/${project.slug}/`} aria-label={`Read case study: ${project.title}`}>
+            Read case study
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12 12 4M5 4h7v7" /></svg>
+          </a>
+        </div>
+        {isWatcher ? (
+          <figure class="case-file__figure case-file__figure--workflow">
+            <figcaption>How the monitor is configured</figcaption>
+            <ol class="case-file__pipeline" role="list">
+              {pipeline.map(({ label, detail }) => (
+                <li><span>{label}</span><small>{detail}</small></li>
+              ))}
+            </ol>
+          </figure>
+        ) : (
+          <figure class="case-file__figure case-file__figure--screen">
+            <img
+              src={project.image}
+              alt={project.imageAlt}
+              width={project.imageSize?.width ?? 1280}
+              height={project.imageSize?.height ?? 800}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>Guest editor · sample data</figcaption>
+          </figure>
+        )}
+      </article>
+    );
+  })}
+</div>

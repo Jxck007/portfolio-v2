@@ -41,7 +41,7 @@ for (const palette of ["light", "dark"] as const) {
       await expect(
         page.getByRole("switch", { name: "Dark appearance" }),
       ).toHaveCount(1);
-      await expect(page.locator("#work summary")).toHaveCount(
+      await expect(page.locator("#work article")).toHaveCount(
         featuredProjects.length,
       );
       await expect(page.locator(".hero canvas")).toHaveCount(0);
@@ -111,43 +111,36 @@ test("opening is brief, skippable and settles into the actual hero", async ({
   await expect(skip).toBeHidden();
 });
 
-test("project navigation exposes the matching screenshot and keyboard details", async ({
+test("project case files show both titles, workflow and direct case study links", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/#work");
   const stage = page.locator("#work");
-  await stage.scrollIntoViewIfNeeded();
-  const next = stage.getByRole("button", { name: "Next project" });
-  await expect(next).toBeVisible();
-  const first = stage.getByLabel(
-    `View project details: ${featuredProjects[0].title}`,
+  for (const project of featuredProjects) {
+    const entry = stage.getByRole("article", { name: project.title });
+    await expect(
+      entry.getByRole("heading", { name: project.title }),
+    ).toBeVisible();
+    await expect(
+      entry.getByRole("link", { name: /Read case study/ }),
+    ).toHaveAttribute("href", `/work/${project.slug}/`);
+  }
+  await expect(stage.getByText("How the monitor is configured")).toBeVisible();
+  await expect(stage.locator("img[src*='jlpt-seat-watcher']")).toHaveCount(0);
+  await expect(stage.getByRole("button", { name: "Next project" })).toHaveCount(
+    0,
   );
-  const second = stage.getByLabel(
-    `View project details: ${featuredProjects[1].title}`,
-  );
+  const first = stage.getByRole("link", {
+    name: /Read case study: JLPT Seat Watcher/,
+  });
   await first.focus();
   await first.press("Enter");
-  await expect(
-    stage.locator(`a[href="/work/${featuredProjects[0].slug}/"]`),
-  ).toBeVisible();
-  await first.press("Escape");
-  await expect(first).toBeFocused();
-  await expect(
-    stage.locator(`a[href="/work/${featuredProjects[0].slug}/"]`),
-  ).toBeHidden();
-  await expect(next).toHaveCount(1);
-  await next.click();
-  await expect(second).toBeVisible();
-  await second.click();
-  await expect(
-    stage.locator(`a[href="/work/${featuredProjects[1].slug}/"]`),
-  ).toBeVisible();
-  await expect(stage.locator("img:visible")).toHaveCount(1);
+  await expect(page).toHaveURL(/\/work\/jlpt-seat-watcher\/$/);
 });
 
-test("tapping a project image opens its details on a touch viewport", async ({
+test("project case study opens directly from a touch viewport", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -157,21 +150,19 @@ test("tapping a project image opens its details on a touch viewport", async ({
   });
   try {
     const page = await context.newPage();
-    await page.goto("/");
-    await page.locator("#work").scrollIntoViewIfNeeded();
-    await expect(
-      page.getByRole("button", { name: "Next project" }),
-    ).toBeVisible();
-    const opener = page.getByLabel(
-      `View project details: ${featuredProjects[0].title}`,
-    );
-    await opener.tap();
-    const link = page.locator(
-      `#work a[href="/work/${featuredProjects[0].slug}/"]`,
-    );
-    await expect(link).toBeVisible();
-    await page.getByRole("button", { name: "Close project details" }).tap();
-    await expect(link).toBeHidden();
+    await page.goto("/#work");
+    const entry = page
+      .locator("#work")
+      .getByRole("article", { name: "Forge Resume" });
+    const image = entry.getByRole("img", { name: /Forge Resume guest editor/ });
+    await expect(image).toBeVisible();
+    await expect
+      .poll(() =>
+        image.evaluate((node) => (node as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    await entry.getByRole("link", { name: /Read case study/ }).tap();
+    await expect(page).toHaveURL(/\/work\/forge-resume\/$/);
   } finally {
     await context.close();
   }
@@ -187,7 +178,7 @@ test("no JavaScript retains project choices and the native contact fallback", as
   });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.locator("#work summary")).toHaveCount(
+  await expect(page.locator("#work article")).toHaveCount(
     featuredProjects.length,
   );
   await expect(

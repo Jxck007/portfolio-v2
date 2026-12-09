@@ -41,7 +41,7 @@ const preview = process.env.VERCEL_ENV === 'preview';
         const preferred = () => window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         const safe = value => value === 'light' || value === 'dark' ? value : preferred();
         let theme = preferred();
-        let settling;
+        let transitioning = false;
         try { theme = safe(localStorage.getItem(key)); } catch {}
         const apply = () => {
           root.dataset.theme = theme;
@@ -59,13 +59,43 @@ const preview = process.env.VERCEL_ENV === 'preview';
           apply();
           const toggle = document.querySelector('[data-theme-toggle]');
           toggle?.removeAttribute('hidden');
-          toggle?.addEventListener('click', () => {
-            theme = theme === 'dark' ? 'light' : 'dark';
-            try { localStorage.setItem(key, theme); } catch {}
-            root.classList.add('theme-changing');
-            window.clearTimeout(settling);
-            settling = window.setTimeout(() => root.classList.remove('theme-changing'), 250);
-            apply();
+          toggle?.addEventListener('click', event => {
+            if (transitioning) return;
+            const change = () => {
+              theme = theme === 'dark' ? 'light' : 'dark';
+              try { localStorage.setItem(key, theme); } catch {}
+              apply();
+            };
+            if (!document.startViewTransition || event.detail === 0 ||
+                matchMedia('(prefers-reduced-motion: reduce)').matches ||
+                matchMedia('(forced-colors: active)').matches) {
+              change();
+              return;
+            }
+
+            const box = toggle.getBoundingClientRect();
+            const x = box.left + box.width / 2;
+            const y = box.top + box.height / 2;
+            const radius = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 4;
+            root.style.setProperty('--ripple-x', `${x}px`);
+            root.style.setProperty('--ripple-y', `${y}px`);
+            root.style.setProperty('--ripple-radius', `${radius}px`);
+            root.classList.add('theme-ripple');
+            transitioning = true;
+            const clean = () => {
+              transitioning = false;
+              root.classList.remove('theme-ripple');
+              for (const prop of ['--ripple-x', '--ripple-y', '--ripple-radius']) root.style.removeProperty(prop);
+            };
+            try {
+              const transition = document.startViewTransition(change);
+              transition.ready.catch(() => {});
+              transition.updateCallbackDone.catch(() => {});
+              void transition.finished.then(clean, clean);
+            } catch {
+              clean();
+              change();
+            }
           });
         }, {once:true});
       })();

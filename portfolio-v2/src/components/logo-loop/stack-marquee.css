@@ -41,7 +41,7 @@
 
 .stack-marquee__controls {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 1rem;
   min-block-size: 44px;
@@ -64,6 +64,7 @@
 }
 
 .stack-marquee__caption {
+  margin-inline-end: auto;
   color: var(--ink);
 }
 

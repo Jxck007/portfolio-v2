@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { featuredProjects } from "../data/projects";
-import FeaturedCarousel from "../components/FeaturedCarousel";
+import FeaturedProjects from "../components/FeaturedProjects.astro";
 import TechnologyMatrix from "../components/TechnologyMatrix.astro";
 import ContactSection from "../components/ContactSection.astro";
 import "../styles/motion.css";
@@ -29,7 +29,8 @@ const identity = {
 >
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__wordmark" data-wordmark aria-hidden="true">
+      <div class="hero__opening" data-opening hidden>
+        <div class="hero__wordmark" aria-hidden="true">
         {Array.from("JXCK").map((glyph, i) => (
           <span class="hero__mask">
             <span class="hero__glyph" class:list={{ "hero__glyph--accent": i === 2 }}>
@@ -37,28 +38,29 @@ const identity = {
             </span>
           </span>
         ))}
+        </div>
+        <button class="hero__skip" type="button" data-skip-intro>Skip intro</button>
       </div>
+      {/* Owner artwork will be a separate hero layer; no substitute is shown. */}
       <div class="hero__bottom">
         <div class="hero__statement">
-          <p class="hero__identity">Jegadeesh Nandakumar <span aria-hidden="true">/</span> JXCK</p>
+          <p class="hero__identity">Jegadeesh Nandakumar</p>
           <h1 class="hero__headline" id="hero-title">Thinking in systems.<br/>Building forward.</h1>
           <p class="hero__role">DevOps · Cloud Infrastructure · Automation</p>
         </div>
         <a class="action action--primary" href="#work">Explore work <span aria-hidden="true">↓</span></a>
       </div>
-      <button class="hero__skip" type="button" data-skip-intro hidden>Skip intro</button>
     </section>
 
     <section id="about" class="about" aria-labelledby="about-title">
       <div class="intro-line">
-        <h2 id="about-title" class="eyebrow">01 / About</h2>
+        <h2 id="about-title" class="visually-hidden">About</h2>
         <p class="about__lead">I’m a computer science engineering student with three months of DevOps internship experience across Kubernetes, AWS, GitOps, observability and load testing.</p>
       </div>
     </section>
 
     <section id="stack" class="stack" aria-labelledby="stack-title">
       <div class="section-heading stack-heading">
-        <p class="eyebrow">02 / Tooling</p>
         <h2 id="stack-title">Built around <span class="accent-text">delivery.</span></h2>
       </div>
       <TechnologyMatrix />
@@ -66,10 +68,9 @@ const identity = {
 
     <section id="work" class="work" aria-labelledby="work-title">
       <div class="section-heading section-heading--work">
-        <p class="eyebrow">03 / Projects</p>
         <h2 id="work-title">Selected <span class="accent-text">work.</span></h2>
       </div>
-      <FeaturedCarousel projects={featuredProjects} client:visible />
+      <FeaturedProjects projects={featuredProjects} />
     </section>
 
     <ContactSection linkedIn={linkedIn} resume={resume} />
@@ -79,16 +80,17 @@ const identity = {
     import gsap from "gsap";
 
     const hero = document.querySelector<HTMLElement>(".hero");
-    const skip = document.querySelector<HTMLButtonElement>("[data-skip-intro]");
+    const opening = hero?.querySelector<HTMLElement>("[data-opening]");
+    const skip = opening?.querySelector<HTMLButtonElement>("[data-skip-intro]");
     const action = hero?.querySelector<HTMLElement>(".action--primary");
     const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      if (!hero || !skip || location.hash || scrollY > 80) return;
+      if (!hero || !opening || !skip || location.hash || scrollY > 80) return;
       let seen = false;
       try {
-        seen = sessionStorage.getItem("jxck-intro-v24") === "seen";
-        if (!seen) sessionStorage.setItem("jxck-intro-v24", "seen");
+        seen = sessionStorage.getItem("jxck-intro-v25") === "seen";
+        if (!seen) sessionStorage.setItem("jxck-intro-v25", "seen");
       } catch { return; }
       if (seen || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency < 3)) return;
 
@@ -96,7 +98,7 @@ const identity = {
       const glints = hero.querySelectorAll(".hero__glint");
       const details = hero.querySelectorAll(".hero__identity, .hero__headline, .hero__role, .action--primary");
       if (document.fonts.status !== "loaded" && performance.now() > 850) return;
-      skip.hidden = false;
+      opening.hidden = false;
       const controls = new AbortController();
       const options = {signal: controls.signal};
       let done = false;
@@ -105,8 +107,8 @@ const identity = {
         done = true;
         const focusedSkip = document.activeElement === skip;
         timeline.kill();
-        gsap.set([...glyphs, ...glints, ...details], {clearProps:"transform,opacity,visibility,clipPath"});
-        skip.hidden = true;
+        gsap.set([opening, ...glyphs, ...glints, ...details], {clearProps:"transform,opacity,visibility,clipPath"});
+        opening.hidden = true;
         controls.abort();
         if (moveFocus || focusedSkip) action?.focus({preventScroll:true});
       };
@@ -114,13 +116,14 @@ const identity = {
       timeline
         .from(glyphs, {yPercent:109, xPercent:-3, duration:0.72, stagger:0.065, ease:"power4.out"}, 0)
         .fromTo(glints, {clipPath:"inset(0 100% 0 0)", opacity:0.78}, {clipPath:"inset(0 0% 0 0)", opacity:0, ease:"power2.out", duration:0.42, stagger:0.055}, 0.35)
-        .from(details, {y:12, opacity:0, duration:0.43, stagger:0.055, ease:"power2.out"}, 0.68);
+        .to(opening, {clipPath:"inset(0 0 100% 0)", duration:0.50, ease:"power3.inOut"}, 0.82)
+        .from(details, {y:16, opacity:0, duration:0.42, stagger:0.04, ease:"power2.out"}, 0.90);
 
       skip.addEventListener("click", () => finish(true), options);
       action?.addEventListener("focus", () => finish(), options);
       window.addEventListener("hashchange", () => finish(), options);
       window.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") finish();
+        if (event.key === "Escape" || event.key === "Tab") finish();
       }, options);
       return () => finish();
     });

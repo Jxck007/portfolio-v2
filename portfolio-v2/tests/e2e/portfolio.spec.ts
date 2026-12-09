@@ -16,18 +16,7 @@ test("the homepage keeps one visible typographic hero and a single primary actio
   await expect(hero).toContainText("Building forward.");
   await expect(hero.getByRole("link", { name: "Explore work" })).toHaveCount(1);
   await expect(hero.locator("canvas")).toHaveCount(0);
-  const glyphs = await hero.locator(".hero__glyph").evaluateAll((items) =>
-    items.map((glyph) => {
-      const { left, right, height } = glyph.getBoundingClientRect();
-      return { left, right, height };
-    }),
-  );
-  expect(glyphs).toHaveLength(4);
-  for (let i = 1; i < glyphs.length; i++) {
-    expect(glyphs[i].left - glyphs[i - 1].right).toBeLessThan(
-      glyphs[i].height * 0.08,
-    );
-  }
+  await expect(hero.locator(".hero__wordmark")).toBeHidden();
 });
 
 test("project evidence remains discoverable without JavaScript", async ({
@@ -38,7 +27,9 @@ test("project evidence remains discoverable without JavaScript", async ({
     const page = await context.newPage();
     await page.goto("/");
     for (const project of featuredProjects) {
-      await page.getByLabel(`View project details: ${project.title}`).click();
+      await expect(
+        page.locator("#work").getByRole("heading", { name: project.title }),
+      ).toBeVisible();
       await expect(
         page.locator(`#work a[href="/work/${project.slug}/"]`),
       ).toBeVisible();
@@ -66,7 +57,8 @@ test("logo tracks expose names and one shared motion control", async ({
   await expect(delivery).toBeVisible();
   const pause = page.getByRole("button", { name: "Pause logo motion" });
   await expect(pause).toHaveCount(1);
-  await pause.click();
+  await expect(page.locator(".stack-marquee__caption")).toBeEmpty();
+  await pause.press("Space");
   const resume = page.getByRole("button", { name: "Resume logo motion" });
   await expect(resume).toBeVisible();
   const linux = infrastructure.getByRole("button", {
@@ -74,8 +66,11 @@ test("logo tracks expose names and one shared motion control", async ({
     exact: true,
   });
   await expect(linux).toHaveCount(1);
+  await page.keyboard.press("Tab");
   await linux.focus();
   await expect(page.locator(".stack-marquee__caption")).toContainText("Linux");
+  await resume.focus();
+  await expect(page.locator(".stack-marquee__caption")).toBeEmpty();
   await resume.click();
   await expect(pause).toBeVisible();
 });

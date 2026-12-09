@@ -1028,9 +1028,10 @@ export const LogoLoop = memo(
                     role="listitem"
                     data-color={item.hoverColor ? '' : undefined}
                     data-logo-name={onLogoReveal ? item.title : undefined}
-                    onPointerEnter={onLogoReveal ? event => {
-                      if (event.pointerType === 'mouse') onLogoReveal(item.title, 'hover');
+                    onPointerMove={onLogoReveal ? event => {
+                      if (event.pointerType === 'mouse' && !event.buttons) onLogoReveal(item.title, 'hover');
                     } : undefined}
+                    onPointerLeave={onLogoReveal ? () => onLogoReveal('', 'hover') : undefined}
                     style={item.hoverColor ? { '--logoloop-item-color': item.hoverColor } : undefined}
                   >
                     {item.href ? (
@@ -1051,7 +1052,10 @@ export const LogoLoop = memo(
                           className="logoloop__content"
                           type="button"
                           aria-label={name}
-                          onFocus={() => onLogoReveal(item.title, 'focus')}
+                          onFocus={event => {
+                            if (event.currentTarget.matches(':focus-visible')) onLogoReveal(item.title, 'focus');
+                          }}
+                          onBlur={() => onLogoReveal('', 'focus')}
                           onClick={() => onLogoReveal(item.title, 'select')}
                         >
                           {inner}
