@@ -49,7 +49,6 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
                 )}
               </div>
               <div class="case-file__copy">
-              <p class="case-file__eyebrow">Case file</p>
               <h4>{project.title}</h4>
               <p class="case-file__technology">{project.choice}</p>
               <p class="case-file__stack">{project.tags}</p>
@@ -81,42 +80,68 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
     let zoom: Animation | undefined;
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     const folder = stage.querySelector<HTMLElement>(".project-folder");
-    const syncFolder = () => {
-      if (folder) folder.inert = stage.querySelector(".case-file__disclosure[open]") !== null;
+    const active = () => stage.querySelector<HTMLDetailsElement>(".case-file__disclosure[open]");
+    const remembered = () => folder?.querySelector<HTMLElement>("[aria-current='true']");
+    const close = (selected: HTMLDetailsElement, restore = true) => {
+      selected.open = false;
+      zoom?.cancel();
+      if (!restore) return;
+      const item = remembered();
+      if (item?.getAttribute("role") === "button") item.focus({ preventScroll: true });
+      else selected.querySelector("summary")?.focus({ preventScroll: true });
     };
     const rememberFolderItem = (event: Event) => {
       const target = event.target;
-      if (target instanceof HTMLElement) {
-        const item = target.closest<HTMLElement>("[data-folder-item]");
-        if (item) {
-          lastFolderItem = item;
-          sourceElement = item.querySelector("[data-project-visual]");
-        }
-      }
+      if (!(target instanceof Element)) return;
+      const item = target.closest<HTMLElement>("[data-folder-item][role='button']");
+      if (!item) return;
+      remembered()?.removeAttribute("aria-current");
+      item.setAttribute("aria-current", "true");
+      lastFolderItem = item;
+      sourceElement = item.querySelector("[data-project-visual]");
     };
     stage.addEventListener("click", rememberFolderItem, true);
     stage.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") rememberFolderItem(event);
-      if (event.key !== "Escape") return;
-      const selected = stage.querySelector<HTMLDetailsElement>(".case-file__disclosure[open]");
-      if (!selected) return;
+    }, true);
+    document.addEventListener("keydown", (event) => {
+      const selected = active();
+      if (event.defaultPrevented || event.key !== "Escape" || !selected) return;
       event.preventDefault();
       event.stopPropagation();
-      const folderItem = lastFolderItem;
-      folderItem?.removeAttribute("data-case-source");
-      lastFolderItem = undefined;
-      selected.open = false;
-      syncFolder();
-      const folderButton = stage.querySelector<HTMLButtonElement>(".folder-control");
-      if (folderItem?.getAttribute("role") === "button") folderItem.focus({ preventScroll: true });
-      else if (folderItem && folderButton) folderButton.focus({ preventScroll: true });
-      else selected.querySelector("summary")?.focus({ preventScroll: true });
+      close(selected);
+    }, true);
+    document.addEventListener("click", (event) => {
+      const selected = active();
+      const target = event.target;
+      if (!selected || !(target instanceof Element)) return;
+      // Completed pointer clicks let touch scroll and drags continue normally.
+      if (selected.contains(target) || folder?.contains(target) && target.closest("[data-folder-item]")) return;
+      if (folder?.contains(target) && target.closest(".folder-control")) {
+        event.preventDefault();
+        event.stopPropagation();
+        close(selected);
+        return;
+      }
+      if (target.closest(".case-file__disclosure summary")) return;
+      close(selected, !target.closest("a, button, input, textarea, select, summary, [tabindex], [role='button']"));
     }, true);
     stage.addEventListener("toggle", (event) => {
       if (!(event.target instanceof HTMLDetailsElement)) return;
       const details = event.target;
-      syncFolder();
       if (details.open) {
+        const selectedItem = folder?.querySelector<HTMLElement>(`[data-project-id="${details.id}"]`)?.closest<HTMLElement>("[data-folder-item]");
+        if (selectedItem !== lastFolderItem) {
+          remembered()?.removeAttribute("aria-current");
+          selectedItem?.setAttribute("aria-current", "true");
+        }
+        lastFolderItem = undefined;
+        if (motion.matches && folder) {
+          folder.dataset.caseFolderCurrent = details.id;
+          if (!folder.querySelector(".folder-root[data-open]")) {
+            folder.dispatchEvent(new Event("case-folder-open", { bubbles: true }));
+          }
+        }
         zoom?.cancel();
         const source = sourceElement?.getBoundingClientRect();
         if (source && motion.matches) {
@@ -127,7 +152,6 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
               { transform: `translate(${source.x - end.x}px, ${source.y - end.y}px) scale(${source.width / end.width}, ${source.height / end.height})` },
               { transform: "none" },
             ], { duration: 390, easing: "cubic-bezier(.19, 1, .22, 1)" });
-            lastFolderItem?.setAttribute("data-case-source", "");
             details.querySelector(".case-file__copy")?.animate([
               { opacity: 0, transform: "translateY(5px)" },
               { opacity: 1, transform: "none" },
@@ -139,12 +163,9 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
         for (const previous of stage.querySelectorAll<HTMLDetailsElement>("details[open]")) {
           if (previous !== details) previous.open = false;
         }
-      } else if (!stage.querySelector("details[open]") && lastFolderItem && details.querySelector("summary") === document.activeElement) {
-        const folderItem = lastFolderItem;
-        folderItem.removeAttribute("data-case-source");
-        lastFolderItem = undefined;
-        if (folderItem.getAttribute("role") === "button") folderItem.focus({ preventScroll: true });
-        else stage.querySelector<HTMLButtonElement>(".folder-control")?.focus({ preventScroll: true });
+      } else if (!active() && details.querySelector("summary") === document.activeElement) {
+        const item = remembered();
+        if (item?.getAttribute("role") === "button") item.focus({ preventScroll: true });
       }
     }, true);
   }

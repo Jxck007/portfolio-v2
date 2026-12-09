@@ -25,3 +25,17 @@ still covers reduced motion and no JavaScript. The contact button contains its
 own fold, flight, checkmark and temporary Sent state. Provider acceptance still
 gates success. The opening uses measured Geist side bearings for JXCK and four
 non-overlapping letter glows.
+
+## V2.9.1 interaction polish
+
+A quick neutral highlight now sweeps across J, X, C and K individually. The
+opening retains the even letter spacing and still honors Skip and reduced motion.
+Project rows are full tap targets. The open folder fans its outer tiles into an
+arc, continues to accept project selection with details displayed, and remembers
+the last choice when an outside click or Escape closes the detail.
+
+The send icon lifts from inside the lower-left corner, flies through the button
+and banks up into the checkmark; the server must accept before “Sent!” appears.
+Native validation also has inline field-specific messages. React Bits TechText
+enhances just the homepage nav mark on hover-capable devices, with no idle sweep
+and a plain wordmark for reduced motion, touch, no script or unavailable canvas.

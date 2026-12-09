@@ -186,18 +186,36 @@ test("intro spaces the visible JXCK glyphs evenly and lights them in order", asy
   expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.023);
   const cues = await page.locator(".hero__glint").evaluateAll((letters) =>
     letters.map((letter) => {
-      const timing = letter.getAnimations()[0]?.effect?.getTiming();
+      const animation = letter.getAnimations()[0];
+      const timing = animation?.effect?.getTiming();
+      const clipped = getComputedStyle(letter).backgroundClip === "text";
+      let hasTravel = false;
+      if (animation && typeof timing?.delay === "number") {
+        const originalTime = animation.currentTime;
+        animation.pause();
+        animation.currentTime = timing.delay + 50;
+        const start = getComputedStyle(letter).backgroundPosition;
+        animation.currentTime = timing.delay + 180;
+        hasTravel = start !== getComputedStyle(letter).backgroundPosition;
+        animation.currentTime = originalTime;
+        animation.play();
+      }
       return {
         letter: letter.textContent?.trim(),
         start: timing?.delay ?? -1,
         duration: Number(timing?.duration),
+        clipped,
+        hasTravel,
       };
     }),
   );
   expect(cues.map((cue) => cue.letter)).toEqual(["J", "X", "C", "K"]);
   for (const [index, cue] of cues.entries()) {
     expect(cue.start).toBeGreaterThanOrEqual(500);
-    expect(cue.duration).toBeGreaterThanOrEqual(250);
+    expect(cue.duration).toBeLessThan(275);
+    expect(cue.duration).toBeGreaterThan(140);
+    expect(cue.clipped).toBe(true);
+    expect(cue.hasTravel).toBe(true);
     if (index > 0)
       expect(cue.start).toBeGreaterThan(
         cues[index - 1].start + cues[index - 1].duration,

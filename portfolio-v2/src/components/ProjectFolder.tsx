@@ -1,5 +1,19 @@
-import { useEffect, useState } from "react";
+import {
+  type ComponentProps,
+  type ComponentType,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Folder from "./vendor/folder/Folder.jsx";
+
+// The upstream implementation supports a controlled open state.
+const ControlledFolder = Folder as ComponentType<
+  ComponentProps<typeof Folder> & {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+  }
+>;
 
 export interface FolderProject {
   title: string;
@@ -13,6 +27,8 @@ export default function ProjectFolder({
 }: {
   projects: FolderProject[];
 }) {
+  const interactive = useRef<HTMLDivElement>(null);
+  const [opened, setOpened] = useState(false);
   const [ready, setReady] = useState(false);
   const [compact, setCompact] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("dark");
@@ -36,11 +52,41 @@ export default function ProjectFolder({
     };
   }, []);
 
+  useEffect(() => {
+    if (!ready) return;
+    const root = interactive.current?.closest<HTMLElement>(".project-folder");
+    if (!root) return;
+    const open = () => setOpened(true);
+    const current =
+      root.dataset.caseFolderCurrent ??
+      root.closest("[data-case-files]")?.querySelector("details[open]")?.id;
+    if (current) {
+      root
+        .querySelector(`[data-project-id="${current}"]`)
+        ?.closest("[data-folder-item]")
+        ?.setAttribute("aria-current", "true");
+      open();
+    }
+    root.addEventListener("case-folder-open", open);
+    return () => root.removeEventListener("case-folder-open", open);
+  }, [ready]);
+
   if (!ready) return <div className="project-folder__placeholder" />;
 
   return (
-    <div className="project-folder__interactive">
-      <Folder
+    <div className="project-folder__interactive" ref={interactive}>
+      <ControlledFolder
+        open={opened}
+        onOpenChange={(next) => {
+          if (
+            !next &&
+            interactive.current
+              ?.closest("[data-case-files]")
+              ?.querySelector("details[open]")
+          )
+            return;
+          setOpened(next);
+        }}
         label="Case files"
         mode="flap"
         variant="matte"
@@ -61,6 +107,7 @@ export default function ProjectFolder({
           const project = projects[index];
           const details = project && document.getElementById(project.detailsId);
           if (!(details instanceof HTMLDetailsElement)) return;
+          if (details.open) return;
           details.open = true;
           details.querySelector("summary")?.focus({ preventScroll: true });
         }}
@@ -69,6 +116,7 @@ export default function ProjectFolder({
           <div
             className="project-folder__page"
             key={project.detailsId}
+            data-project-id={project.detailsId}
             data-project-label={`Open project details: ${project.title}`}
           >
             <span>{project.type}</span>
@@ -91,7 +139,7 @@ export default function ProjectFolder({
             )}
           </div>
         ))}
-      </Folder>
+      </ControlledFolder>
       <span className="project-folder__caption">Explore the case files</span>
     </div>
   );

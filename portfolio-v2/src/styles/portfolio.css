@@ -125,24 +125,34 @@ button { cursor: pointer; }
 .hero__opening { position:fixed; inset:0; z-index:32; display:grid; place-items:center; background:var(--paper); }
 .hero__opening[hidden] { display:none; }
 .hero__wordmark { display:flex; align-items:baseline; justify-content:center; isolation:isolate; font-size:clamp(80px,min(30.5vw,42vh),470px); font-weight:860; line-height:.94; letter-spacing:0; user-select:none; }
+:root[data-theme="dark"] .hero__wordmark { color:#d5d2cb; }
 .hero__mask { display:inline-flex; flex:none; clip-path:inset(0 -.087em); }
 /* Geist’s measured side bearings at 860: leave ~.052em of visible space in each pair. */
 .hero__mask:nth-child(1) { margin-inline-end:.005em; }
 .hero__mask:nth-child(2) { margin-inline-end:.029em; }
 .hero__mask:nth-child(3) { margin-inline-end:-.038em; }
 .hero__glyph { position:relative; display:block; }
-.hero__glint { position:absolute; inset:0; color:var(--accent-contrast); opacity:0; pointer-events:none; text-shadow:0 0 .065em color-mix(in srgb,var(--accent) 62%,transparent); }
+.hero__glint {
+  position:absolute;
+  inset:0;
+  color:transparent;
+  background:linear-gradient(108deg,transparent 42%,#fffef8b3 48%,#fffef8 51%,#fffef88c 54%,transparent 60%) 100% 50% / 290% 100% no-repeat;
+  background-clip:text;
+  opacity:0;
+  pointer-events:none;
+}
 @media (prefers-reduced-motion:no-preference) {
   .hero__opening:not([hidden]) .hero__glint {
-    animation: opening-glint 285ms ease-out var(--glint-delay) both;
+    animation: opening-glint 245ms linear var(--glint-delay) both;
   }
   .hero__mask:nth-child(1) { --glint-delay: .59s; }
-  .hero__mask:nth-child(2) { --glint-delay: .90s; }
-  .hero__mask:nth-child(3) { --glint-delay: 1.21s; }
-  .hero__mask:nth-child(4) { --glint-delay: 1.52s; }
+  .hero__mask:nth-child(2) { --glint-delay: .87s; }
+  .hero__mask:nth-child(3) { --glint-delay: 1.15s; }
+  .hero__mask:nth-child(4) { --glint-delay: 1.43s; }
   @keyframes opening-glint {
-    0%, 100% { opacity:0; }
-    27%, 55% { opacity:1; }
+    0% { background-position:100% 50%; opacity:0; }
+    20%, 78% { opacity:1; }
+    100% { background-position:0% 50%; opacity:0; }
   }
 }
 .hero__bottom { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.02fr); align-items:center; gap:clamp(12px,3vw,56px); }
@@ -167,6 +177,27 @@ button { cursor: pointer; }
 .hero .action--primary { flex:none; }
 .action--primary { display:inline-flex; align-items:center; justify-content:space-between; gap:24px; min-height:50px; padding:0 17px; background:var(--ink); color:var(--paper); text-decoration:none; transition:background-color 180ms ease-out,color 180ms ease-out,transform 180ms ease-out; }
 .action--primary:hover { background:var(--accent); color:#191916; transform:translateY(-2px); }
+
+.hero .hero-specular.action--primary {
+  color:var(--ink);
+  background:color-mix(in srgb,var(--raised) 70%,transparent);
+  border:1px solid var(--line);
+  min-height:44px;
+  padding-inline:13px;
+  border-radius:10px;
+  gap:12px;
+  font-size:14px;
+  font-weight:590;
+}
+.hero .hero-specular.action--primary:hover {
+  background:var(--raised);
+  color:var(--ink);
+  transform:none;
+}
+.hero .hero-specular.action--primary:focus-visible {
+  outline:3px solid var(--accent-contrast);
+  outline-offset:4px;
+}
 
 .about { padding-block:clamp(12px,4vw,52px) clamp(48px,7vw,114px); }
 .stack, .work { padding-bottom:clamp(78px,10vw,152px); }
@@ -274,7 +305,14 @@ button { cursor: pointer; }
 .portfolio-grid:has([data-grid-ready])::before { display:none; }
 .portfolio-grid__mount { position:absolute; inset:0; }
 .portfolio-home .site-header { border-bottom:1px solid color-mix(in srgb, var(--line) 68%, transparent); }
-.portfolio-home .wordmark { font-size:24px; letter-spacing:-.065em; }
+.portfolio-home .wordmark { position:relative; min-inline-size:84px; font-size:24px; letter-spacing:-.065em; }
+.wordmark__graphic { position:absolute; inset-block:0; inset-inline-start:-4px; inline-size:87px; }
+.wordmark__graphic .tech-text:not([data-tech-ready]) { visibility:hidden; }
+.wordmark:has([data-tech-ready]) .wordmark__fallback { visibility:hidden; }
+@media (forced-colors: active) {
+  .wordmark__graphic { display:none; }
+  .wordmark:has([data-tech-ready]) .wordmark__fallback { visibility:visible; }
+}
 .wordmark__accent { color:var(--accent-contrast); }
 .portfolio-home .hero__headline {
   font-weight:860;

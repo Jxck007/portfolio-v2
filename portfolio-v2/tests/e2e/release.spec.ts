@@ -212,11 +212,12 @@ test("the project folder opens, restores keyboard focus and routes a case file",
     "data-zoom-origin-delta",
     /^0(?:\.|$)/,
   );
-  await expect(stage.locator(".project-folder")).toHaveCSS(
-    "filter",
-    "blur(6px)",
+  await expect(stage.locator(".folder-back")).toHaveCSS("filter", "blur(3px)");
+  await expect(stage.locator(".project-folder")).not.toHaveAttribute(
+    "inert",
+    "",
   );
-  await expect(stage.locator(".project-folder")).toHaveAttribute("inert", "");
+  await expect(bloom).toHaveAttribute("aria-current", "true");
   await expect(detail.locator(".case-file__details")).toHaveCSS(
     "background-color",
     "rgba(0, 0, 0, 0)",
@@ -238,6 +239,43 @@ test("the project folder opens, restores keyboard focus and routes a case file",
   await expect(bloom).toBeFocused();
 });
 
+test("project rows activate across their width and restore the open folder selection", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#work");
+  const stage = page.locator(".case-files");
+  const row = stage.locator(".case-file").first();
+  await row.click({ position: { x: 30, y: 34 } });
+  const selected = page.locator("#case-file-bill-ease");
+  const bill = page.getByRole("button", {
+    name: "Open project details: BillEase",
+  });
+  const bloom = page.getByRole("button", {
+    name: "Open project details: Bloom With Me",
+  });
+  const jlpt = page.getByRole("button", { name: /Open project details: JLPT/ });
+  const folder = page.getByRole("button", { name: "Case files folder" });
+  await expect(selected).toHaveAttribute("open", "");
+  await expect(folder).toHaveAttribute("aria-expanded", "true");
+  await expect(bill).toHaveAttribute("aria-current", "true");
+  await expect(bill).toHaveCSS("rotate", "-5deg");
+  await expect(bloom).toHaveCSS("rotate", "none");
+  await expect(jlpt).toHaveCSS("rotate", "5deg");
+  await bloom.click();
+  await expect(selected).not.toHaveAttribute("open", "");
+  await expect(page.locator("#case-file-bloom-with-me")).toHaveAttribute(
+    "open",
+    "",
+  );
+  await expect(stage.locator("details[open]")).toHaveCount(1);
+  await stage.click({ position: { x: 4, y: 4 } });
+  await expect(stage.locator("details[open]")).toHaveCount(0);
+  await expect(folder).toHaveAttribute("aria-expanded", "true");
+  await expect(bloom).toHaveAttribute("aria-current", "true");
+  await expect(bloom).toBeFocused();
+});
+
 test("project folder opens with touch and offers all three case studies", async ({
   browser,
 }) => {
@@ -253,6 +291,8 @@ test("project folder opens with touch and offers all three case studies", async 
     await folder.tap();
     const items = page.getByRole("button", { name: /Open project details:/ });
     await expect(items).toHaveCount(3);
+    const stage = page.locator(".case-files");
+    expect((await stage.boundingBox())?.height).toBeLessThan(340);
     const bloom = page.getByRole("button", {
       name: "Open project details: Bloom With Me",
     });
@@ -271,6 +311,30 @@ test("project folder opens with touch and offers all three case studies", async 
     await expect(
       detail.getByRole("link", { name: /Read case study/ }),
     ).toBeVisible();
+    await detail.locator(".case-file__technology").tap();
+    await expect(detail).toHaveAttribute("open", "");
+    const jlpt = page.getByRole("button", {
+      name: /Open project details: JLPT/,
+    });
+    const close = detail.locator("summary");
+    const [closeBox, tileBox] = await Promise.all([
+      close.boundingBox(),
+      jlpt.boundingBox(),
+    ]);
+    expect(closeBox?.y ?? 0).toBeGreaterThan(
+      (tileBox?.y ?? 0) + (tileBox?.height ?? 0),
+    );
+    await jlpt.tap();
+    await expect(detail).not.toHaveAttribute("open", "");
+    await expect(page.locator("#case-file-jlpt-seat-watcher")).toHaveAttribute(
+      "open",
+      "",
+    );
+    await page.locator(".case-files").tap({ position: { x: 4, y: 4 } });
+    await expect(page.locator(".case-files details[open]")).toHaveCount(0);
+    await expect(folder).toHaveAttribute("aria-expanded", "true");
+    await expect(jlpt).toHaveAttribute("aria-current", "true");
+    expect((await stage.boundingBox())?.height).toBeLessThan(340);
   } finally {
     await context.close();
   }
@@ -429,4 +493,31 @@ test("JLPT case study links to workflow evidence, not a live demo", async ({
     "href",
     /Jxck007\/JLPT-Seat-Watcher\/blob\/[a-f0-9]{40}\/\.github\/workflows\/monitor.yml$/,
   );
+});
+
+test("tablet project copy and critical links fit below the interactive folder", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#work");
+  await page.getByRole("button", { name: "Case files folder" }).click();
+  await page
+    .getByRole("button", { name: "Open project details: BillEase" })
+    .click();
+  const detail = page.locator("#case-file-bill-ease");
+  await expect(detail).toHaveAttribute("open", "");
+  const content = detail.locator(".case-file__copy");
+  const [copy, stage] = await Promise.all([
+    content.boundingBox(),
+    page.locator(".case-files").boundingBox(),
+  ]);
+  expect(copy).not.toBeNull();
+  expect(stage).not.toBeNull();
+  expect((copy?.y ?? 0) + (copy?.height ?? 0)).toBeLessThanOrEqual(
+    (stage?.y ?? 0) + (stage?.height ?? 0),
+  );
+  await expect(
+    detail.getByRole("link", { name: "Read case study: BillEase" }),
+  ).toBeVisible();
 });

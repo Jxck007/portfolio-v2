@@ -21,7 +21,7 @@ for (const viewport of [
   { width: 1280, height: 720 },
   { width: 390, height: 844 },
 ]) {
-  test(`Send folds, flies and draws a tick inside the button at ${viewport.width}px`, async ({
+  test(`Send lifts, cruises, banks and becomes a tick inside the button at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -36,12 +36,14 @@ for (const viewport of [
       const button = element as HTMLButtonElement;
       const plane = button.querySelector(".contact-plane");
       const sent = button.querySelector(".contact-send__sent");
-      const tick = button.querySelector(".contact-send__tick path");
-      if (!plane || !sent || !tick) throw new Error("Missing button layers");
+      const shape = button.querySelector(".plane-body");
+      const checkPath = "M6 15 L9 18 L12 21 L24 9 L24 9";
+      const planePath = "M3 12 L27 4 L20 25 L13 17 L3 12";
+      if (!plane || !sent || !shape) throw new Error("Missing button layers");
       const { width, height } = button.getBoundingClientRect();
-      const positions: number[] = [];
+      const positions: Array<{ x: number; y: number }> = [];
       const stage: string[] = [];
-      const checkOffsets: number[] = [];
+      const morphPaths: Array<string | null> = [];
       let prematureSuccess = false;
       let outsideButton = false;
       let resized = false;
@@ -67,20 +69,22 @@ for (const viewport of [
           Number(getComputedStyle(plane).opacity) > 0.15
         ) {
           const box = plane.getBoundingClientRect();
-          positions.push(box.left - buttonBox.left);
+          positions.push({
+            x: box.left - buttonBox.left,
+            y: (box.top + box.height / 2 - buttonBox.top) / buttonBox.height,
+          });
           outsideButton ||=
             box.left < buttonBox.left - 1 ||
             box.right > buttonBox.right + 1 ||
             box.top < buttonBox.top - 1 ||
             box.bottom > buttonBox.bottom + 1;
         }
-        if (state === "checking")
-          checkOffsets.push(Number(tick.getAttribute("stroke-dashoffset")));
+        if (state === "checking") morphPaths.push(shape.getAttribute("d"));
         if (state === "success") {
           sentAfterCheck ||=
             sentVisible &&
             Boolean(confirmed) &&
-            Number(tick.getAttribute("stroke-dashoffset")) < 0.05;
+            shape.getAttribute("d") === checkPath;
         }
         return state;
       };
@@ -101,7 +105,9 @@ for (const viewport of [
       return {
         positions,
         stage,
-        checkOffsets,
+        morphPaths,
+        checkPath,
+        planePath,
         prematureSuccess,
         outsideButton,
         resized,
@@ -124,10 +130,20 @@ for (const viewport of [
     expect(motion.stage.indexOf("checking")).toBeLessThan(
       motion.stage.indexOf("success"),
     );
-    expect(motion.positions[0]).toBeLessThan(motion.width * 0.2);
-    expect(motion.positions.at(-1)).toBeGreaterThan(motion.width * 0.65);
+    const first = motion.positions[0];
+    const middle = motion.positions.find(({ x }) => x > motion.width * 0.42);
+    const last = motion.positions.at(-1);
+    expect(first?.x).toBeLessThan(motion.width * 0.2);
+    expect(first?.y).toBeGreaterThan(0.62);
+    expect(middle?.y).toBeGreaterThan(0.44);
+    expect(middle?.y).toBeLessThan(0.56);
+    expect(last?.x).toBeGreaterThan(motion.width * 0.65);
+    expect(last?.y).toBeLessThan(0.4);
     expect(
-      motion.checkOffsets.some((offset) => offset >= 0.15 && offset <= 0.85),
+      motion.morphPaths.some(
+        (path) =>
+          path && path !== motion.checkPath && path !== motion.planePath,
+      ),
     ).toBe(true);
     expect(motion.prematureSuccess).toBe(false);
     expect(motion.outsideButton).toBe(false);
@@ -183,8 +199,20 @@ test("invalid email does not send; 429 keeps the form retryable", async ({
   await form.getByLabel("Email").fill("invalid");
   await send.click();
   await expect(send).toHaveAttribute("data-state", "idle");
+  await expect(form.getByLabel("Email")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(form.locator("#contact-email-error")).toHaveText(
+    "Enter a valid email address.",
+  );
   expect(requests).toBe(0);
   await form.getByLabel("Email").fill("test@example.com");
+  await expect(form.getByLabel("Email")).not.toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(form.locator("#contact-email-error")).toBeHidden();
   await send.click();
   await expect(send).toHaveAttribute("data-state", "error");
   await expect(status).toContainText("Too many attempts");
@@ -218,4 +246,28 @@ test("Spotlight follows visible contact interactions without intercepting input"
     window.scrollTo({ top: 0, behavior: "instant" });
   });
   await expect(glow).toHaveCSS("opacity", "0");
+});
+
+test("required fields get separate visible errors without sending", async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route(endpoint, async (route) => {
+    requests++;
+    await route.fulfill({ status: 200, json: { ok: true } });
+  });
+  await page.goto("/#contact");
+  const form = page.locator("#contact-form");
+  await form.getByRole("button", { name: "Send message" }).click();
+  await expect(form.locator("#contact-name-error")).toHaveText(
+    "Enter your name.",
+  );
+  await expect(form.locator("#contact-email-error")).toHaveText(
+    "Enter your email address.",
+  );
+  await expect(form.locator("#contact-message-error")).toHaveText(
+    "Write a message.",
+  );
+  await expect(form.locator(".contact-send__sent")).toBeHidden();
+  expect(requests).toBe(0);
 });

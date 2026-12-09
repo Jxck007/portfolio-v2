@@ -4,6 +4,7 @@ import { featuredProjects } from "../data/projects";
 import FeaturedProjects from "../components/FeaturedProjects.astro";
 import TechnologyMatrix from "../components/TechnologyMatrix.astro";
 import HeroArtwork from "../components/HeroArtwork";
+import ExploreWork from "../components/ExploreWork.jsx";
 import PortfolioBackdrop from "../components/PortfolioBackdrop";
 import ContactSection from "../components/ContactSection.astro";
 import CareerProfile from "../components/CareerProfile.astro";
@@ -62,7 +63,7 @@ const identity = {
           <p class="hero__identity">Jegadeesh Nandakumar</p>
           <h1 class="hero__headline" id="hero-title">Building systems<br/>that <span class="accent-text">ship.</span></h1>
           <p class="hero__role">DevOps · Cloud Infrastructure · Automation</p>
-          <a class="action action--primary" href="#work">Explore work <span aria-hidden="true">↓</span></a>
+          <ExploreWork client:idle />
         </div>
         <div class="hero-artwork hero-artwork--bust" aria-hidden="true">
           <img class="hero-artwork__light" src={bustLight} alt="" width="510" height="590" fetchpriority="high" />

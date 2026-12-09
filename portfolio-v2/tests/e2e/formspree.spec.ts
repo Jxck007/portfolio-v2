@@ -45,9 +45,9 @@ for (const accepted of [true, false]) {
     );
     if (accepted) {
       await expect(button.locator(".contact-send__sent")).toBeVisible();
-      await expect(button.locator(".contact-send__tick path")).toHaveCSS(
-        "stroke-dashoffset",
-        "0px",
+      await expect(button.locator(".plane-body")).toHaveAttribute(
+        "d",
+        "M6 15 L9 18 L12 21 L24 9 L24 9",
       );
     }
     await expect(button).toBeEnabled();
@@ -78,4 +78,45 @@ test("Formspree simulated network failure preserves the inquiry", async ({
   await expect(page.getByLabel("Message", { exact: true })).toHaveValue(
     "Simulated network failure; no email is sent.",
   );
+});
+
+test("Formspree timeout is explicit and keeps the draft", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let routeSeen = () => {};
+  const request = new Promise<void>((resolve) => {
+    routeSeen = resolve;
+  });
+  await page.route(endpoint, async (route) => {
+    routeSeen();
+    await held;
+    await route.abort().catch(() => {});
+  });
+  try {
+    await page.goto("/#contact");
+    const form = page.locator("#contact-form");
+    const draft = "Simulated timeout; this draft should stay intact.";
+    await form.getByLabel("Name", { exact: true }).fill("Portfolio check");
+    await form.getByLabel("Email", { exact: true }).fill("test@example.com");
+    await form.getByLabel("Message", { exact: true }).fill(draft);
+    const send = form.getByRole("button", { name: "Send message" });
+    await send.click();
+    await request;
+    await page.clock.fastForward(12_100);
+    await expect(form.getByRole("status")).toContainText(
+      "No confirmation arrived in time",
+    );
+    await expect(send).toHaveAttribute("data-state", "error");
+    await expect(send).toBeEnabled();
+    await expect(form.getByLabel("Message", { exact: true })).toHaveValue(
+      draft,
+    );
+    await expect(send.locator(".contact-send__sent")).toBeHidden();
+  } finally {
+    release();
+  }
 });

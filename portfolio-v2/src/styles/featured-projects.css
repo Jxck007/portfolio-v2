@@ -35,6 +35,13 @@
   cursor: pointer;
   list-style: none;
 }
+.case-file__disclosure:not([open]) summary {
+  inset: 0;
+  justify-items: end;
+  padding-inline-end: 0.75rem;
+}
+.case-file__disclosure:not([open]) summary:hover { background: transparent; }
+.case-file:has(summary:hover) h3 { color: var(--accent-contrast); }
 .case-file__disclosure summary::-webkit-details-marker { display: none; }
 .case-file__disclosure summary:hover { background: var(--raised); }
 .case-file__mark {
@@ -137,13 +144,6 @@
 }
 
 /* The collage stays on one canvas. Opening a sheet does not reflow the page. */
-.case-file__eyebrow {
-  margin: 0 0 .45rem;
-  color: var(--accent-contrast);
-  font: 650 .72rem/1.2 ui-monospace, monospace;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
 .case-file__details h4 {
   margin: 0 0 .68rem;
   font-size: clamp(1.5rem, 3.4vw, 2.8rem);
@@ -160,7 +160,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .case-files[data-enhanced="true"] {
-    --case-stage-size: clamp(23rem, 37vw, 32rem);
+    --case-stage-size: clamp(31rem, 44vw, 37rem);
     --case-folder-offset: translateX(27%);
     position: relative;
     isolation: isolate;
@@ -180,7 +180,8 @@
     grid-area: auto;
     inset: 0;
     display: grid;
-    align-content: center;
+    align-content: start;
+    padding-block-start: .7rem;
     pointer-events: none;
     animation: case-folder-center 240ms var(--ease-out) both;
   }
@@ -193,33 +194,42 @@
   .case-files[data-enhanced="true"] .project-folder {
     transition: filter 230ms ease, opacity 230ms ease;
   }
-  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .project-folder {
-    opacity: .28;
-    filter: blur(6px);
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .folder-layer:not(.folder-item) {
+    opacity: .6;
+    filter: blur(3px);
   }
-  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) [data-case-source] [data-project-visual] {
+  .project-folder .folder-root[data-open] [data-folder-item="0"] {
+    rotate: -5deg;
+    translate: 0 18px;
+  }
+  .project-folder .folder-root[data-open] [data-folder-item="2"] {
+    rotate: 5deg;
+  }
+  .project-folder .folder-root[data-open] .folder-item[aria-current="true"] {
+    outline: 2px solid var(--accent-contrast);
+    outline-offset: 2px;
+  }
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .project-folder__caption {
     visibility: hidden;
-  }
-  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .folder-root {
-    pointer-events: none;
   }
   .case-files[data-enhanced="true"] .case-file:has(.case-file__disclosure[open]) { position: static; }
   .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details {
     --zoom-gutter: clamp(.65rem, 4vw, 3rem);
     position: absolute;
     z-index: 2;
-    inset: .4rem max(var(--zoom-gutter), calc((100% - 54rem) / 2));
+    inset: 15rem max(var(--zoom-gutter), calc((100% - 54rem) / 2)) .65rem;
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: clamp(1.2rem, 3vw, 3.2rem);
     align-items: center;
     visibility: visible;
     margin: 0;
-    padding-block: 2.8rem .8rem;
+    padding-block: 0;
     pointer-events: none;
   }
   .case-files[data-enhanced="true"] .case-file__visual > * {
     transform-origin: top left;
+    pointer-events: none;
     position: relative;
     z-index: 1;
   }
@@ -228,7 +238,7 @@
     margin: 0;
   }
 
-  .case-files[data-enhanced="true"] .case-file__copy a { pointer-events: auto; }
+  .case-files[data-enhanced="true"] :is(.case-file__visual, .case-file__copy) { pointer-events: auto; }
   .case-files[data-enhanced="true"] .case-file__disclosure[open] summary {
     z-index: 3;
     inset: .4rem max(clamp(.65rem, 4vw, 3rem), calc((100% - 54rem) / 2)) auto auto;
@@ -243,18 +253,51 @@
 }
 @media (max-width: 670px) and (prefers-reduced-motion: no-preference) {
   .case-files[data-enhanced="true"] {
-    --case-stage-size: 32rem;
+    --case-stage-size: 18rem;
     --case-folder-offset: translateY(-22%);
     grid-template-rows: minmax(16rem, auto) minmax(0, 1fr);
   }
-  .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    align-content: start;
-    align-items: start;
-    padding-block-start: 3.5rem;
-    gap: .9rem;
+  .case-files[data-enhanced="true"]:has(.folder-root[data-open]) .case-files__index {
+    position:absolute;
+    inset:0;
   }
-  .case-files[data-enhanced="true"] .project-folder { grid-column: 1; grid-row: 1; }
-  .case-files[data-enhanced="true"] .case-files__index { grid-column: 1; grid-row: 2; }
+  .case-files[data-enhanced="true"] .case-file__disclosure[open] summary {
+    inset-block-start:9.7rem;
+  }
+  .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details {
+    grid-template-columns:minmax(0,1fr);
+    align-items:start;
+    gap:.9rem;
+  }
+  .case-files[data-enhanced="true"] .project-folder { grid-column:1; grid-row:1; }
+  .case-files[data-enhanced="true"] .case-files__index { grid-column:1; grid-row:2; }
+}
+
+@media (max-width:900px) and (prefers-reduced-motion:no-preference) {
+  /* Keep the open folder fixed at the top, but let wrapped details size the section. */
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) {
+    align-items:start;
+  }
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .case-files__index {
+    position:static;
+    grid-area:1 / 1 / -1 / -1;
+    padding:var(--case-folder-clearance,15rem) clamp(.65rem,4vw,3rem) 1.5rem;
+  }
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .case-file:not(:has(.case-file__disclosure[open])),
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .case-file > :is(h3,.case-file__summary) {
+    display:none;
+  }
+  .case-files[data-enhanced="true"] .case-file:has(.case-file__disclosure[open]) {
+    padding:0;
+    border:0;
+  }
+  .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details {
+    position:static;
+  }
+}
+@media (max-width:670px) and (prefers-reduced-motion:no-preference) {
+  .case-files[data-enhanced="true"] { --case-folder-clearance:13rem; }
+}
+@media (min-width:671px) and (max-width:900px) and (prefers-reduced-motion:no-preference) {
+  .case-files[data-enhanced="true"] { --case-folder-clearance:17.5rem; }
 }

@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/geist';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import NavWordmark from '../components/NavWordmark.jsx';
 import '../styles/portfolio.css';
 const {title='Jegadeesh Nandakumar (JXCK) — DevOps & Cloud Infrastructure', description='Jegadeesh Nandakumar (JXCK), Computer Science engineering student focused on DevOps, cloud infrastructure and automation.', jsonLd, indexable=true, minimal=false, portfolioHome=false}=Astro.props;
 // Publish absolute metadata only when the deployment supplies a verified site URL.
@@ -105,7 +106,12 @@ const preview = process.env.VERCEL_ENV === 'preview';
   <body class:list={{"portfolio-home": portfolioHome}}>
     {!minimal && <><a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
-      <a class="wordmark" href={import.meta.env.BASE_URL} aria-label={portfolioHome ? "JXCK home" : "J. Home, Jegadeesh Nandakumar"}>{portfolioHome ? <>JXCK<span class="wordmark__accent">.</span></> : "J."}</a>
+      <a class="wordmark" href={import.meta.env.BASE_URL} aria-label={portfolioHome ? "JXCK home" : "J. Home, Jegadeesh Nandakumar"}>
+        {portfolioHome ? <>
+          <span class="wordmark__fallback" aria-hidden="true">JXCK<span class="wordmark__accent">.</span></span>
+          <NavWordmark client:idle />
+        </> : "J."}
+      </a>
       <nav class="site-nav" aria-label="Main navigation">
         {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
         <ThemeToggle />

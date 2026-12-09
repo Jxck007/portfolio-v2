@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
 import DitherVeil from "./vendor/react-bits/DitherVeil.jsx";
 
-const query = "(prefers-reduced-motion: reduce)";
+const query =
+  "(prefers-reduced-motion: reduce), (pointer: coarse), (forced-colors: active)";
 const motionOff = () => true;
 const readMotion = () => matchMedia(query).matches;
 const readTheme = () => document.documentElement.dataset.theme === "dark";
