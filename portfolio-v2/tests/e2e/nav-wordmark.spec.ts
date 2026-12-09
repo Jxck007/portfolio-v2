@@ -60,7 +60,7 @@ test("320px menu supports keyboard, outside dismissal and links to all seven sec
   await expect(toggle).toBeFocused();
   await expect(nav.getByRole("link")).toHaveCount(0);
   await toggle.click();
-  await page.getByRole("heading", { level: 1 }).click();
+  await page.mouse.click(6, 110); // Left gutter, outside the open menu.
   await expect(nav.getByRole("link")).toHaveCount(0);
   await toggle.click();
   for (const link of await nav.getByRole("link").all()) {
