@@ -19,9 +19,7 @@ test("owner-approved contact links, clipboard and resume download", async ({
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "jdnk007@gmail.com",
   );
-  const resume = await page.request.get(
-    "/documents/jegadeesh-nandakumar-resume.pdf",
-  );
+  const resume = await page.request.get("/documents/resume.pdf");
   expect(resume.ok()).toBe(true);
   expect((await resume.body()).subarray(0, 5).toString()).toBe("%PDF-");
   await expect(
