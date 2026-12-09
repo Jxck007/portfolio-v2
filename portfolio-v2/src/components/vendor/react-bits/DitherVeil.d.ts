@@ -3,6 +3,7 @@ import type { CSSProperties, ReactElement } from "react";
 export interface DitherVeilProps {
   src: string;
   cutout?: boolean;
+  paperPrint?: boolean;
   fit?: "contain" | "cover";
   pattern?: "bayer" | "noise" | "atkinson" | "floyd" | "lines";
   palette?: "duotone" | "rgb";

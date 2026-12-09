@@ -370,3 +370,6 @@ button { cursor: pointer; }
   .portfolio-home .hero__bottom { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
   .portfolio-home .hero__headline { font-size:clamp(38px,5.35vw,55px); }
 }
+
+/* The mobile menu is above page content, never above the opening's Skip control. */
+.portfolio-home:has([data-opening]:not([hidden])) .site-header { z-index:auto; }
