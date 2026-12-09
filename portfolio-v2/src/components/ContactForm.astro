@@ -1,11 +1,10 @@
 ---
-const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 // Public submission identifier supplied by the owner; never a secret.
 const candidate = import.meta.env.PUBLIC_FORMSPREE_ENDPOINT || 'https://formspree.io/f/xjyrkbzy';
 const formspree = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(candidate) ? candidate : '';
-const ready = Boolean(formspree || siteKey);
+const ready = Boolean(formspree);
 ---
-<form id="contact-form" class="contact-form" method="post" action={formspree || `${import.meta.env.BASE_URL}api/contact`} data-provider={formspree ? "formspree" : "server"} data-ready={ready} aria-label="Send a note" aria-describedby="contact-privacy-note">
+<form id="contact-form" class="contact-form" method="post" action={formspree || undefined} data-ready={ready} aria-label="Send a note" aria-describedby="contact-privacy-note">
   <div class="contact-field">
     <label for="contact-name">Name <span class="contact-field__required" aria-hidden="true"></span></label>
     <input id="contact-name" name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your name" aria-describedby="contact-name-error"/>
@@ -22,8 +21,7 @@ const ready = Boolean(formspree || siteKey);
     <p id="contact-message-help" class="contact-field__hint">At least 20 characters.</p>
     <p class="contact-field__error" id="contact-message-error" hidden></p>
   </div>
-  <div hidden><label for="contact-website">Leave this empty</label><input id="contact-website" name={formspree ? "_gotcha" : "website"} tabindex="-1" autocomplete="off"/></div>
-  {!formspree && siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-action="contact" data-theme="auto"></div>}
+  <div hidden><label for="contact-website">Leave this empty</label><input id="contact-website" name="_gotcha" tabindex="-1" autocomplete="off"/></div>
   <div class="contact-action">
     <button class="contact-send" type="submit" disabled={!ready} data-state="idle" aria-label="Send message">
       <span class="contact-send__label" aria-hidden="true">Send message</span>
@@ -44,7 +42,6 @@ const ready = Boolean(formspree || siteKey);
     <p id="contact-feedback" class="contact-feedback" role="status" aria-live="polite" aria-atomic="true">{ready ? '' : 'Use the email or LinkedIn links to get in touch while the form is unavailable.'}</p>
   </div>
 </form>
-{!formspree && siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <script>
 import gsap from "gsap";
@@ -198,7 +195,7 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
     event.preventDefault();
     if (submitting || !form.reportValidity() || form.dataset.ready !== 'true') return;
     const data = new FormData(form);
-    if (data.get('_gotcha') || data.get('website')) {
+    if (data.get('_gotcha')) {
       setState('error', 'Message could not be accepted. Use the email link if the problem persists.');
       shakeButton();
       return;
@@ -208,18 +205,14 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
     button.setAttribute('aria-disabled', 'true');
     const controller = new AbortController();
     const requestTimeout = window.setTimeout(() => controller.abort(), timeoutMs);
-    const hosted = form.dataset.provider === 'formspree';
     // Start transport before animation. Hold only presentation, never the request.
     const response = fetch(form.action, {
       method: 'POST', signal: controller.signal,
-      headers: hosted ? { Accept: 'application/json' } : { 'Content-Type': 'application/json' },
-      body: hosted ? data : JSON.stringify({
-        name: data.get('name'), email: data.get('email'), category: 'General',
-        message: data.get('message'), website: data.get('website'), token: data.get('cf-turnstile-response'),
-      }),
+      headers: { Accept: 'application/json' },
+      body: data,
     }).then(async (result) => {
       const payload = await result.json().catch(() => null);
-      if (result.ok && (hosted ? payload?.ok === true : payload !== null)) return { accepted: true, message: readyText };
+      if (result.ok && payload?.ok === true) return { accepted: true, message: readyText };
       if (result.status === 429) return { accepted: false, message: 'Too many attempts. Your message is still here. Wait a moment before retrying.' };
       const details = Array.isArray(payload?.errors) ? payload.errors
         .flatMap((entry: { message?: unknown }) => typeof entry?.message === 'string' ? [entry.message] : []).join(' ') : '';
@@ -286,15 +279,13 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
     resetPlane();
     button.removeAttribute('aria-disabled');
     submitting = false;
-    const turnstile = (window as Window & { turnstile?: { reset: () => void } }).turnstile;
-    if (!hosted) turnstile?.reset();
   });
 }
 </script>
 
 <style>
   .contact-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 16px; }
-  .contact-message, .contact-action, .cf-turnstile { grid-column: 1 / -1; }
+  .contact-message, .contact-action { grid-column: 1 / -1; }
   .contact-field__hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
   .contact-field { min-width: 0; }
   .contact-field label { display: block; margin-bottom: 7px; color: var(--ink); font-size: 14px; font-weight: 630; }

@@ -25,7 +25,7 @@ export default defineConfig({
   },
   webServer: {
     command: "bun run preview",
-    url: "http://127.0.0.1:4321/smoke/",
+    url: "http://127.0.0.1:4321/",
     reuseExistingServer: false,
     timeout: 45_000,
   },

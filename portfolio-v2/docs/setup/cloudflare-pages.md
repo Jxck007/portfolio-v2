@@ -1,13 +1,18 @@
 # Cloudflare Pages
 
-Production: https://jxck.pages.dev/
+Production: [jxck.pages.dev](https://jxck.pages.dev/)
 
-- Git repository: `Jxck007/portfolio-v2`, production branch `main`.
-- Root directory: `portfolio-v2` · Output: `dist`.
-- Build: `bun install --frozen-lockfile && bun run build`.
-- Build variables: `NODE_VERSION=22.23.4`, `BUN_VERSION=1.4.5`, `SKIP_DEPENDENCY_INSTALL=true`. Automatic preview deployments are disabled for the initial cutover.
-- This is a static deployment. The contact form uses its existing Formspree endpoint. The optional Vercel-specific server handler is not deployed.
-- `public/_headers` and `public/_redirects` preserve the production security headers and legacy case-study redirects. Astro emits `404.html` and the sitemap with the production origin.
-- To retire the old deployment, update any public links first. The Vercel project remains untouched during validation of the new origin.
+| Setting | Value |
+| --- | --- |
+| Git repository | `Jxck007/portfolio-v2` |
+| Production branch | `main` |
+| Root directory | `portfolio-v2` |
+| Build command | `bun install --frozen-lockfile && bun run build` |
+| Output directory | `dist` |
+| Environment | `NODE_VERSION=22.23.4`, `BUN_VERSION=1.4.5`, `SKIP_DEPENDENCY_INSTALL=true` |
 
-[Cloudflare Pages build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/)
+GitHub is the source of truth. After a push to `main`, check **Workers & Pages → jxck → Deployments** for that commit. If a Git build did not start, verify the repository connection and production-branch setting. If it failed, inspect the build log before retrying. Do not create another Pages project for a routine update.
+
+The site is static. The contact form uses the existing Formspree form. To use a different approved Formspree form, set the public `PUBLIC_FORMSPREE_ENDPOINT` build variable and redeploy; do not add an API key. For résumé changes, follow the [README’s replacement steps](../../../README.md#update-the-résumé). Verify that the homepage’s **Resume PDF** link and the legacy PDF redirect still work after deploying.
+
+`public/_headers` and `public/_redirects` are copied into the deployed output. Test an unknown route for HTTP 404 after changing routing.

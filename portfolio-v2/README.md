@@ -1,3 +1,3 @@
-# JXCK Portfolio v2 — D3 foundation
+# Portfolio app
 
-A portable Astro/React bootstrap with a Plane-curated resource map and scoped multi-agent handoffs. This is a technical fixture, not the final website. Start with [AGENTS.md](AGENTS.md), [state](docs/agent/STATE.md), and [D3 operating model](docs/agent/ORCHESTRATION.md). Run `python3 scripts/orchestrate.py doctor` and `python3 scripts/orchestrate.py packet foundation` after connecting D3. The packet tool does not execute agents or make network calls. See the historical BOOTSTRAP_REPORT.md for cloud checks; reverify on D3. Do not publish the fixture as the final portfolio.
+See the [repository README](../README.md) for local setup, résumé updates, and quality checks. Production deploys to [jxck.pages.dev](https://jxck.pages.dev/).

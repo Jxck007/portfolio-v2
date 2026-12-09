@@ -14,6 +14,11 @@
       "source": "/work/rit-grubpoint",
       "destination": "https://github.com/Jxck007/RIT_GrubPoint",
       "permanent": true
+    },
+    {
+      "source": "/documents/jegadeesh-nandakumar-resume.pdf",
+      "destination": "/documents/resume.pdf",
+      "permanent": true
     }
   ],
   "headers": [

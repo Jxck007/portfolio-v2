@@ -15,5 +15,5 @@ run() {
 run gitleaks gitleaks dir --redact --no-banner --config .gitleaks.toml .
 run dependency-osv osv-scanner scan source --lockfile bun.lock
 run dependency-trivy trivy fs --cache-dir .cache/trivy --scanners vuln --include-dev-deps --severity HIGH,CRITICAL --exit-code 1 --skip-dirs .research --skip-dirs .cache --skip-dirs .tools --skip-dirs node_modules --skip-dirs .git .
-run shellcheck shellcheck scripts/install-security-tools.sh scripts/security.sh scripts/bootstrap-runtime.sh scripts/install-browser-fallback.sh
+run shellcheck shellcheck scripts/install-security-tools.sh scripts/security.sh
 exit "$status"
