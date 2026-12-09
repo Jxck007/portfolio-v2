@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /smoke/
-Sitemap: https://jxck-portfolio.pages.dev/sitemap.xml
+Sitemap: https://jxck.pages.dev/sitemap.xml

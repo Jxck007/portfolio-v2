@@ -1,6 +1,6 @@
 # Cloudflare Pages
 
-Production: https://jxck-portfolio.pages.dev/
+Production: https://jxck.pages.dev/
 
 - Git repository: `Jxck007/portfolio-v2`, production branch `main`.
 - Root directory: `portfolio-v2` · Output: `dist`.
