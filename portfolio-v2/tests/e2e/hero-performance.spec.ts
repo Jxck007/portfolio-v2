@@ -1,21 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-test("wordmark hover is decorative, reduced motion settles immediately, and no hero WebGL is created", async ({
+test("reduced motion keeps the first frame readable and mounts no hero WebGL", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.addInitScript(() =>
-    sessionStorage.setItem("jxck-v23-intro", "seen"),
-  );
-  await page.goto("/");
-  await expect(page.locator(".hero__wordmark")).toBeVisible();
-  await expect(page.locator(".hero canvas")).toHaveCount(0);
-  const effect = page.locator(".hero__wordmark-effect");
-  await page.locator(".hero__wordmark").hover();
-  await expect(effect).toHaveClass(/is-active/);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(effect).toHaveCSS("display", "none");
-  await expect(page.locator(".hero__glyph").first()).toHaveCSS(
+  await page.goto("/");
+  const hero = page.locator(".hero");
+  await expect(hero.locator(".hero__wordmark")).toBeVisible();
+  await expect(hero.locator("canvas")).toHaveCount(0);
+  await expect(hero.getByRole("button", { name: "Skip intro" })).toBeHidden();
+  await expect(hero.getByRole("link", { name: "Explore work" })).toBeVisible();
+  await expect(hero.locator(".hero__glyph").first()).toHaveCSS(
     "transform",
     "none",
   );

@@ -6,43 +6,184 @@ const formspree = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(candidate) ?
 const ready = Boolean(formspree || siteKey);
 ---
 <form id="contact-form" class="contact-form" method="post" action={formspree || `${import.meta.env.BASE_URL}api/contact`} data-provider={formspree ? "formspree" : "server"} data-ready={ready}>
- <div><label for="contact-name">Name</label><input id="contact-name" name="name" autocomplete="name" required minlength="2" maxlength="100"/></div>
- <div><label for="contact-email">Email</label><input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"/></div>
- <div><label for="contact-category">What brings you here?</label><select id="contact-category" name="category" required><option>Internship</option><option>Job opportunity</option><option>Collaboration</option><option>Project inquiry</option><option>General</option></select></div>
- <div class="contact-message"><label for="contact-message">Message</label><textarea id="contact-message" name="message" required minlength="20" maxlength="4000" rows="5"></textarea></div>
- <div hidden><label for="contact-website">Leave this empty</label><input id="contact-website" name={formspree ? "_gotcha" : "website"} tabindex="-1" autocomplete="off"/></div>
- {!formspree && siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-action="contact" data-theme="auto"></div>}
- <button class="contact-send" type="submit" disabled={!ready} data-state="idle" aria-label="Send message">
-  <span class="contact-send__label">Send message</span>
-  <svg class="contact-send__document" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 3.5h10l6 6V27H8z"/><path d="M18 3.5v7h6M12 16h8M12 20h8"/></svg>
-  <svg class="contact-send__envelope" viewBox="0 0 40 28" aria-hidden="true"><rect x="2" y="3" width="36" height="22" rx="1"/><path d="m3 5 17 12L37 5"/></svg>
-  <span class="contact-send__arrow" aria-hidden="true">↗</span>
- </button>
- <p id="contact-feedback" role="status" aria-live="polite">{ready ? 'Your address is used only to reply to this inquiry.' : 'Email delivery is being configured. You can use the email or LinkedIn links above meanwhile.'}</p>
+  <div class="contact-field"><label for="contact-name">Name</label><input id="contact-name" name="name" autocomplete="name" required minlength="2" maxlength="100"/></div>
+  <div class="contact-field"><label for="contact-email">Email</label><input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="254"/></div>
+  <div class="contact-field contact-message"><label for="contact-message">Message</label><textarea id="contact-message" name="message" required minlength="20" maxlength="4000" rows="4"></textarea></div>
+  <div hidden><label for="contact-website">Leave this empty</label><input id="contact-website" name={formspree ? "_gotcha" : "website"} tabindex="-1" autocomplete="off"/></div>
+  {!formspree && siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-action="contact" data-theme="auto"></div>}
+  <div class="contact-action">
+    <button class="contact-send" type="submit" disabled={!ready} data-state="idle" aria-label="Send message">
+      <span class="contact-send__label">Send message</span>
+      <span class="contact-send__figure" aria-hidden="true">
+        <svg class="contact-plane" viewBox="0 0 30 30" focusable="false">
+          <path class="plane-trail" d="M7 22 3 26M9 24 7 28" />
+          <path class="plane-body" d="M3 12 27 4 20 25 13 17Z"/>
+          <path class="plane-crease" d="m13 17 14-13M13 17l-2 7 5-4"/>
+          <path class="plane-lettermarks" d="M10 11h10m-10 4h10m-10 4h6"/>
+        </svg>
+      </span>
+    </button>
+    <p id="contact-feedback" class="contact-feedback" role="status" aria-live="polite" aria-atomic="true">{ready ? '' : 'Use the email or LinkedIn links to get in touch while the form is unavailable.'}</p>
+  </div>
 </form>
 {!formspree && siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
 <script>
+import gsap from "gsap";
+
 const form = document.querySelector<HTMLFormElement>('#contact-form');
+const button = form?.querySelector<HTMLButtonElement>('.contact-send');
+const status = form?.querySelector<HTMLElement>('#contact-feedback');
+const plane = button?.querySelector<SVGSVGElement>('.contact-plane');
+const body = plane?.querySelector<SVGPathElement>('.plane-body');
+const crease = plane?.querySelector<SVGPathElement>('.plane-crease');
+const trail = plane?.querySelector<SVGPathElement>('.plane-trail');
+const lettermarks = plane?.querySelector<SVGPathElement>('.plane-lettermarks');
+const readyText = "Your message was accepted for delivery. Thank you.";
+const timeoutMs = 12000;
+const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const paper = "M6 4 24 4 24 26 6 26Z";
+const folded = "M3 12 27 4 20 25 13 17Z";
 let submitting = false;
-form?.addEventListener('submit',async event=>{
- event.preventDefault();
- if(submitting || !form.reportValidity() || form.dataset.ready !== 'true') return;
- const button = form.querySelector<HTMLButtonElement>('button');
- const status = form.querySelector<HTMLElement>('[role="status"]');
- if(!button || !status) return;
- submitting=true; button.disabled=true; button.dataset.state='sending'; form.setAttribute('aria-busy','true'); status.textContent='Sending your message…';
- const data=new FormData(form);
- if(data.get('_gotcha') || data.get('website')) {status.textContent='Message could not be accepted.';button.dataset.state='error';button.disabled=false;form.removeAttribute('aria-busy');submitting=false;return;}
- const awaitingFrame=requestAnimationFrame(()=>{if(button.dataset.state==='sending') button.dataset.state='awaiting';});
- try{
- const hosted=form.dataset.provider === 'formspree';
- const result=await fetch(form.action,{method:'POST',headers:hosted ? {Accept:'application/json'} : {'Content-Type':'application/json'},body:hosted ? data : JSON.stringify({name:data.get('name'),email:data.get('email'),category:data.get('category'),message:data.get('message'),website:data.get('website'),token:data.get('cf-turnstile-response')})});
- const response=await result.json();
- const accepted=result.ok && (!hosted || response.ok === true);
- status.textContent=accepted ? 'Your message was accepted for delivery. Thank you.' : (response.errors?.map((error:{message?:string})=>error.message).join(' ') || response.message || 'Delivery could not be confirmed. Please try again or use the email link.');
- if(accepted) {button.dataset.state='success';form.reset();}
- else button.dataset.state='error';
- }catch{button.dataset.state='error';status.textContent='Connection failed. Please try again or use the email link above.';}
- finally{cancelAnimationFrame(awaitingFrame);button.disabled=false;form.removeAttribute('aria-busy');submitting=false;const turnstile=(window as Window & {turnstile?:{reset:()=>void}}).turnstile;turnstile?.reset();}
-});
+
+if (form && button && status && plane && body && crease && trail && lettermarks) {
+  const setState = (name: string, announcement?: string) => {
+    button.dataset.state = name;
+    if (announcement !== undefined) status.textContent = announcement;
+  };
+  const resetPlane = () => {
+    gsap.set(plane, { clearProps: 'opacity,transform' });
+    gsap.set(body, { attr: { d: folded } });
+    gsap.set(crease, { opacity: 1 });
+    gsap.set([trail, lettermarks], { opacity: 0 });
+  };
+  const animate = (timeline: gsap.core.Timeline, limit: number) =>
+    new Promise<void>((resolve) => {
+      const finish = () => { window.clearTimeout(timer); resolve(); };
+      // Never make form feedback depend on an animation frame or an active tab.
+      const timer = window.setTimeout(() => { timeline.progress(1).kill(); finish(); }, limit);
+      timeline.eventCallback('onComplete', finish);
+      timeline.play();
+    });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submitting || !form.reportValidity() || form.dataset.ready !== 'true') return;
+    const data = new FormData(form);
+    if (data.get('_gotcha') || data.get('website')) {
+      setState('error', 'Message could not be accepted. Use the email link if the problem persists.');
+      return;
+    }
+    submitting = true;
+    button.setAttribute('aria-disabled', 'true');
+    const controller = new AbortController();
+    const requestTimeout = window.setTimeout(() => controller.abort(), timeoutMs);
+    const hosted = form.dataset.provider === 'formspree';
+    // Start transport before animation. Hold only presentation, never the request.
+    const response = fetch(form.action, {
+      method: 'POST', signal: controller.signal,
+      headers: hosted ? { Accept: 'application/json' } : { 'Content-Type': 'application/json' },
+      body: hosted ? data : JSON.stringify({
+        name: data.get('name'), email: data.get('email'), category: 'General',
+        message: data.get('message'), website: data.get('website'), token: data.get('cf-turnstile-response'),
+      }),
+    }).then(async (result) => {
+      const payload = await result.json().catch(() => null);
+      if (result.ok && (hosted ? payload?.ok === true : payload !== null)) return { accepted: true, message: readyText };
+      if (result.status === 429) return { accepted: false, message: 'Too many attempts. Your message is still here. Wait a moment before retrying.' };
+      const details = Array.isArray(payload?.errors) ? payload.errors
+        .flatMap((entry: { message?: unknown }) => typeof entry?.message === 'string' ? [entry.message] : []).join(' ') : '';
+      return { accepted: false, message: details.slice(0, 260) || 'Delivery could not be confirmed. Try again or use the email link above.' };
+    }).catch(() => ({
+      accepted: false,
+      message: controller.signal.aborted
+        ? 'No confirmation arrived in time. Your draft is intact. Check before retrying to avoid a duplicate.'
+        : 'Connection failed. Your draft is intact. Try again or use the email link above.',
+    })).finally(() => window.clearTimeout(requestTimeout));
+
+    setState('sending', 'Sending your message…');
+    const animated = !motion.matches && !document.hidden;
+    const fold = animated ? animate(gsap.timeline({ paused: true })
+      .set(body, { attr: { d: paper } })
+      .set(crease, { opacity: 0 })
+      .set(lettermarks, { opacity: 0.75 })
+      .fromTo(plane, { scaleX: 0.91, rotation: -11 }, { scaleX: 1, rotation: 0, duration: 0.36, ease: 'power3.out' }, 0)
+      .to(lettermarks, { opacity: 0, duration: 0.16 }, 0.04)
+      .to(body, { attr: { d: folded }, ease: 'power2.inOut', duration: 0.3 }, 0.06)
+      .to(crease, { opacity: 1, duration: 0.14 }, 0.22), 460) : Promise.resolve();
+
+    await fold;
+    setState('awaiting');
+    const result = await response;
+    if (result.accepted) {
+      // Don't discard a new draft if the visitor edits during a slow request.
+      const current = new FormData(form);
+      if (['name', 'email', 'message'].every((field) => current.get(field) === data.get(field))) form.reset();
+      setState('flying', result.message);
+      if (animated && !motion.matches && !document.hidden) {
+        const box = plane.getBoundingClientRect();
+        const x = Math.min(200, Math.max(40, window.innerWidth - box.right - 40));
+        const y = Math.min(145, Math.max(42, box.top - 32));
+        const step = { t: 0 };
+        await animate(gsap.timeline({ paused: true })
+          .set(trail, { opacity: 0.8 })
+          .to(step, {
+            t: 1, duration: 0.65, ease: 'power2.in',
+            onUpdate: () => {
+              const t = step.t;
+              gsap.set(plane, {
+                x: x * t, y: -y * (1.7 * t - 0.7 * t ** 2),
+                rotation: -10 - 20 * t, scale: 1 - 0.32 * t,
+                opacity: 1 - Math.max(0, t - 0.6) / 0.4,
+              });
+            },
+          }), 760);
+      }
+      setState('success');
+    } else {
+      setState('error', result.message);
+      if (animated && !motion.matches && !document.hidden) {
+        await animate(gsap.timeline({ paused: true }).to(plane, {
+          rotation: 9, y: 3, duration: 0.16, ease: 'power2.out',
+        }).to(plane, { rotation: 0, y: 0, duration: 0.24, ease: 'power3.out' }), 480);
+      }
+    }
+    resetPlane();
+    button.removeAttribute('aria-disabled');
+    submitting = false;
+    const turnstile = (window as Window & { turnstile?: { reset: () => void } }).turnstile;
+    if (!hosted) turnstile?.reset();
+  });
+}
 </script>
+
+<style>
+  .contact-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3.5vw, 34px) 20px; }
+  .contact-field { min-width: 0; }
+  .contact-message, .contact-action, .cf-turnstile { grid-column: 1 / -1; }
+  .contact-field label { display: block; color: var(--ink); font-size: 13px; font-weight: 600; }
+  .contact-field :is(input, textarea) {
+    width: 100%; min-height: 44px; padding: 10px 0 9px;
+    border: 0; border-bottom: 1px solid color-mix(in srgb, var(--muted) 80%, var(--paper));
+    border-radius: 0; background: transparent; font-size: 16px;
+  }
+  .contact-field textarea { display: block; min-height: 100px; resize: vertical; }
+  .contact-field :is(input, textarea):user-invalid { border-color: var(--accent-contrast); }
+  .contact-action { min-width: 0; }
+  .contact-send {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 18px;
+    min-height: 52px; min-width: 168px; padding: 10px 16px; overflow: visible;
+    color: #191916; background: var(--accent); border: 1px solid transparent; border-radius: 3px;
+    font-weight: 650; font-size: 14px; transition: background-color 200ms, color 200ms;
+  }
+  .contact-send:hover:not([aria-disabled="true"]):not(:disabled) { background: var(--ink); color: var(--paper); }
+  .contact-send:disabled, .contact-send[aria-disabled="true"] { cursor: wait; }
+  .contact-send__figure { width: 27px; height: 27px; flex: none; pointer-events: none; }
+  .contact-plane { display: block; width: 100%; height: 100%; overflow: visible; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .plane-trail, .plane-lettermarks { opacity: 0; }
+  .contact-send[data-state="flying"] .contact-plane { color: var(--accent-contrast); }
+  .contact-feedback { min-height: 23px; margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+  .contact-action:has([data-state="error"]) .contact-feedback { color: var(--accent-contrast); }
+  @media (max-width: 440px) { .contact-form { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .contact-send { transition: none; } }
+</style>

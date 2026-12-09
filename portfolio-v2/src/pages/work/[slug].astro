@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import {featuredProjects} from '../../data/projects';
-export function getStaticPaths(){return featuredProjects.map(project=>({params:{slug:project.slug},props:{project}}));}
+import {publishedProjects} from '../../data/projects';
+export function getStaticPaths(){return publishedProjects.map(project=>({params:{slug:project.slug},props:{project}}));}
 const {project}=Astro.props;
 const jsonLd = {
   "@context": "https://schema.org",
@@ -13,7 +13,7 @@ const jsonLd = {
   isBasedOn: project.url,
 };
 ---
-<Layout title={`${project.title} — JXCK`} description={project.summary} jsonLd={jsonLd}><main id="main" class="case"><a href={`${import.meta.env.BASE_URL}#work`}>← Selected work</a><section><p class="eyebrow">{project.kind}</p><h1>{project.title}</h1><p class="lede">{project.summary}</p><p class="case-tags">{project.tags} / {project.status}</p><figure class="case-visual"><img src={`${import.meta.env.BASE_URL}${project.image.replace(/^\//, "")}`} alt={project.imageAlt} width="1440" height="900" loading="lazy"/><figcaption>{project.visualKind === "screenshot" ? "Actual public project capture" : "Source-derived technical illustration"}</figcaption></figure></section>{[['The question',project.problem],['The design choice',project.choice],['The failure boundary',project.risk],['What the evidence says',project.verification]].map(([title,text],i)=><section class="case-row"><span>0{i+1}</span><h2>{title}</h2><p>{text}</p></section>)}<section><h2>Inspect the source.</h2><p><a href={project.url}>Public repository ↗</a></p>{project.liveUrl && <p><a href={project.liveUrl}>Visit public demo ↗</a></p>}{project.sources.map(source=><p><a href={`${project.url}/blob/${project.evidenceCommit}/${source}`}>{source} ↗</a></p>)}<p class="section-note">Source links are pinned to the reviewed repository revision. This case study describes documented configuration, not a production audit.</p></section></main></Layout>
+<Layout title={`${project.title} — JXCK`} description={project.summary} jsonLd={jsonLd}><main id="main" class="case"><a href={`${import.meta.env.BASE_URL}#work`}>← Selected work</a><section><p class="eyebrow">{project.kind}</p><h1>{project.title}</h1><p class="lede">{project.summary}</p><p class="case-tags">{project.tags} / {project.status}</p><figure class="case-visual"><img src={`${import.meta.env.BASE_URL}${project.image.replace(/^\//, "")}`} alt={project.imageAlt} width={project.imageSize?.width ?? 1280} height={project.imageSize?.height ?? 800} loading="lazy"/><figcaption>{project.visualKind === "screenshot" ? "Actual public project capture" : "Source-derived technical illustration"}</figcaption></figure></section>{[['The question',project.problem],['The design choice',project.choice],['The failure boundary',project.risk],['What the evidence says',project.verification]].map(([title,text],i)=><section class="case-row"><span>0{i+1}</span><h2>{title}</h2><p>{text}</p></section>)}<section><h2>Inspect the source.</h2><p><a href={project.url}>Public repository ↗</a></p>{project.liveUrl && <p><a href={project.liveUrl}>Visit public demo ↗</a></p>}{project.sources.map(source=><p><a href={`${project.url}/blob/${project.evidenceCommit}/${source}`}>{source} ↗</a></p>)}<p class="section-note">Source links are pinned to the reviewed repository revision. This case study describes documented configuration, not a production audit.</p></section></main></Layout>
 <style>
 .case-visual { margin-inline:0; min-width:0; }
 .case-visual img { display:block; max-width:100%; height:auto; }
