@@ -26,11 +26,7 @@ const credentials = [
         <p class="career-profile__org">Embryo One <span>· ISMO Bio-Photonics</span></p>
       </div>
       <p class="career-profile__date"><time datetime="2026-09">Sep</time>–<time datetime="2026-12">Dec 2026</time></p>
-      <ul>
-        <li>Supported production services on Amazon EC2 and monitored metrics and logs with Grafana, Prometheus, and Loki.</li>
-        <li>Supported preview deployments for every pull request, with an isolated database for each preview.</li>
-      </ul>
-      <p class="career-profile__learning">Also studied Kubernetes and GitOps.</p>
+      <p class="career-profile__summary">Supported production cloud infrastructure, service monitoring, and preview deployments.</p>
     </div>
   </section>
 
@@ -61,10 +57,7 @@ const credentials = [
 .career-profile h2 { margin:0; font-size:clamp(29px,4vw,54px); line-height:1; font-weight:780; letter-spacing:-.063em; }
 .career-profile h3 { margin:0; font-size:clamp(20px,2.5vw,37px); line-height:1.12; letter-spacing:-.043em; font-weight:710; }
 .career-profile__entry { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; column-gap:16px; }
-.career-profile__entry ul { grid-column:1/-1; margin:14px 0 0; padding-inline-start:1.12em; max-width:53ch; }
-.career-profile__entry li + li { margin-top:8px; }
-.career-profile__learning { grid-column:1/-1; margin:12px 0 0; color:var(--muted); font-size:.91rem; }
-.career-profile__entry li::marker { color:var(--accent-contrast); }
+.career-profile__summary { grid-column:1/-1; margin:14px 0 0; max-width:53ch; }
 .career-profile__date, .career-profile__org { margin:.5em 0 0; color:var(--muted); font-size:clamp(13px,1.2vw,16px); }
 .career-profile__date { font-variant-numeric:tabular-nums; }
 .career-profile__credentials { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(30px,7vw,110px); }
