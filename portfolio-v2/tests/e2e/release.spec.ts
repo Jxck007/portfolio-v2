@@ -116,7 +116,7 @@ test("opening is brief, skippable and settles into the actual hero", async ({
   await expect(skip).toBeHidden();
 });
 
-test("project case files show all three titles and direct reduced-motion links", async ({
+test("project archive shows all three titles and direct reduced-motion links", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -137,7 +137,7 @@ test("project case files show all three titles and direct reduced-motion links",
     await entry.locator("summary").click();
   }
   await expect(
-    stage.getByRole("button", { name: "Case files folder" }),
+    stage.getByRole("button", { name: "Project archive folder" }),
   ).toBeHidden();
   await expect(stage.locator("img[src*='jlpt-seat-watcher']")).toHaveCount(0);
   await expect(stage.getByRole("button", { name: "Next project" })).toHaveCount(
@@ -161,15 +161,18 @@ test("the project folder opens, restores keyboard focus and routes a case file",
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#work");
-  const folder = page.getByRole("button", { name: "Case files folder" });
+  const folder = page.getByRole("button", { name: "Project archive folder" });
   const bloom = page.getByRole("button", {
     name: "Open project details: Bloom With Me",
   });
   const stage = page.locator(".case-files");
   const height = await stage.evaluate((el) => el.clientHeight);
+  const caption = stage.locator(".project-folder__caption");
+  await expect(caption).toHaveText("Open the folder to explore.");
   await expect(folder).toHaveAttribute("aria-expanded", "false");
   await folder.press("Enter");
   await expect(folder).toHaveAttribute("aria-expanded", "true");
+  await expect(caption).toHaveText("Pick a project to see how it was built.");
   await expect(stage.locator(".case-files__index")).toBeHidden();
   await expect
     .poll(async () => {
@@ -260,7 +263,7 @@ test("project rows activate across their width and restore the open folder selec
   const forge = page.getByRole("button", {
     name: /Open project details: Forge/,
   });
-  const folder = page.getByRole("button", { name: "Case files folder" });
+  const folder = page.getByRole("button", { name: "Project archive folder" });
   await expect(selected).toHaveAttribute("open", "");
   await expect(stage.locator(".project-folder")).toBeHidden();
   await expect(stage.locator("details[open]")).toHaveCount(1);
@@ -295,7 +298,7 @@ test("project folder opens with touch and offers all three case studies", async 
   try {
     const page = await context.newPage();
     await page.goto("/#work");
-    const folder = page.getByRole("button", { name: "Case files folder" });
+    const folder = page.getByRole("button", { name: "Project archive folder" });
     await folder.tap();
     const items = page.getByRole("button", { name: /Open project details:/ });
     await expect(items).toHaveCount(3);
@@ -494,6 +497,44 @@ test("backdrop is decorative and later content reveals only when scrolled into v
   await expect(page.locator("#contact-form")).toBeVisible();
 });
 
+test("touch backdrop scrolls without WebGL and stays still for reduced motion", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/#main");
+    const grid = page.locator(".portfolio-grid");
+    const translation = () =>
+      grid.evaluate((e) => {
+        const transform = getComputedStyle(e, "::before").transform;
+        return transform === "none" ? 0 : new DOMMatrix(transform).m42;
+      });
+    await expect(grid).toHaveCSS("pointer-events", "none");
+    await expect(grid.locator("canvas")).toHaveCount(0);
+    await page.evaluate(() =>
+      window.scrollTo({ top: 150, behavior: "instant" }),
+    );
+    await expect.poll(translation).toBeCloseTo(-16, 0);
+    await page.evaluate(() =>
+      window.scrollTo({ top: 230, behavior: "instant" }),
+    );
+    await expect.poll(translation).toBeCloseTo(-12.4, 0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(translation).toBe(0);
+    await page.evaluate(() =>
+      window.scrollTo({ top: 370, behavior: "instant" }),
+    );
+    await expect.poll(translation).toBe(0);
+  } finally {
+    await context.close();
+  }
+});
+
 test("hero action is in the keyboard sequence without animation", async ({
   page,
 }) => {
@@ -537,7 +578,7 @@ test("tablet project copy and critical links fit below the interactive folder", 
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#work");
-  await page.getByRole("button", { name: "Case files folder" }).click();
+  await page.getByRole("button", { name: "Project archive folder" }).click();
   await page
     .getByRole("button", { name: "Open project details: BillEase" })
     .click();

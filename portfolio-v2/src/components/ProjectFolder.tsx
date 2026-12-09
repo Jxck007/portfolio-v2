@@ -88,7 +88,7 @@ export default function ProjectFolder({
             return;
           setOpened(next);
         }}
-        label="Case files"
+        label="Project archive"
         mode="flap"
         variant="matte"
         layout="row"
@@ -132,7 +132,11 @@ export default function ProjectFolder({
           </div>
         ))}
       </ControlledFolder>
-      <span className="project-folder__caption">Explore the case files</span>
+      <span className="project-folder__caption">
+        {opened
+          ? "Pick a project to see how it was built."
+          : "Open the folder to explore."}
+      </span>
     </div>
   );
 }

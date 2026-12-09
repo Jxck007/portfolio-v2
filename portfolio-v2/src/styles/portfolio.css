@@ -287,6 +287,12 @@ button { cursor: pointer; }
   inset:0;
   background:radial-gradient(circle, var(--grid-dot) .93px, transparent 1.22px) center / 26px 26px;
 }
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .portfolio-grid::before {
+    inset-block:-26px;
+    transform:translate3d(0,var(--grid-scroll-y,0px),0);
+  }
+}
 .portfolio-grid:has([data-grid-ready])::before { display:none; }
 .portfolio-grid__mount { position:absolute; inset:0; }
 .portfolio-home .site-header { border-bottom:1px solid color-mix(in srgb, var(--line) 68%, transparent); }
