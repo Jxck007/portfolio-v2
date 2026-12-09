@@ -133,17 +133,26 @@ test("light desktop starts with ink dots and fills them with real color on hover
         bytes,
       );
       let opaque = 0;
+      let longestInkRun = 0;
+      let inkRun = 0;
       let color = 0;
       for (let i = 0; i < bytes.length; i += 4) {
-        if (bytes[i + 3] > 235) opaque++;
+        if ((i / 4) % width === 0) inkRun = 0;
+        if (bytes[i + 3] > 235) {
+          opaque++;
+          longestInkRun = Math.max(longestInkRun, ++inkRun);
+        } else {
+          inkRun = 0;
+        }
         color +=
           Math.max(bytes[i], bytes[i + 1], bytes[i + 2]) -
           Math.min(bytes[i], bytes[i + 1], bytes[i + 2]);
       }
-      return { opaque, color, pixels: width * height };
+      return { opaque, color, longestInkRun, pixels: width * height };
     });
   const base = await sample();
-  expect(base.opaque).toBeGreaterThan(base.pixels * 0.2);
+  expect(base.opaque).toBeGreaterThan(base.pixels * 0.08);
+  expect(base.longestInkRun).toBeLessThanOrEqual(3);
   expect(base.opaque).toBeLessThan(base.pixels * 0.78);
   await art.hover({ position: { x: 160, y: 220 } });
   await expect

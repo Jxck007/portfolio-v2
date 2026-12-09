@@ -373,7 +373,12 @@ void main() {
   // behind it. In dithered areas, zero-level cells let the host backdrop through.
   float silhouette = texture(tImage, photoUv).a * within(photoUv);
   float mixPhoto = step(low + uRim, shown);
-  float dots = smoothstep(0.0, 0.45, level.r);
+  // Light-mode ink dots stop short of each cell edge, even in solid shadows.
+  // The reveal still replaces whole cells with the photo.
+  float dotRadius = 0.33;
+  float distanceToCenter = length(px - center) / uCell;
+  float circle = 1.0 - smoothstep(dotRadius - 0.055, dotRadius + 0.055, distanceToCenter);
+  float dots = smoothstep(0.0, 0.45, level.r) * mix(1.0, circle, uPaperPrint);
   float alpha = mix(1.0, silhouette * mix(dots, 1.0, mixPhoto) * appear, uCutout);
   fragColor = vec4(mix(uInk, color, appear), alpha);
 }
