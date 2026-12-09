@@ -331,7 +331,7 @@ button { cursor: pointer; }
 }
 
 
-/* Desktop dithers; light-mode ink keeps the actual silhouette intact. */
+/* Desktop uses a transparent pixel dither in both themes. */
 .hero-artwork--bust::before {
   content:""; position:absolute; inset:0; pointer-events:none;
   background:radial-gradient(ellipse at 53% 46%, var(--paper) 24%, transparent 72%);

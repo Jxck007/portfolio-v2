@@ -90,7 +90,7 @@ test("pointer theme wave starts at the switch and reaches the farthest corner", 
   await expect(root).toHaveAttribute("data-theme", "light");
 });
 
-test("light desktop reveals real color cell by cell without opening holes in the face", async ({
+test("light desktop starts with ink dots and fills them with real color on hover", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -112,7 +112,7 @@ test("light desktop reveals real color cell by cell without opening holes in the
   await page.goto("/#main");
   const art = page.locator(".hero-artwork");
   const dither = art.locator(
-    ".hero-artwork__veil--continuous-ink[data-ready] canvas",
+    ".hero-artwork__veil--paper-print[data-ready] canvas",
   );
   await expect(dither).toBeVisible({ timeout: 10000 });
   const sample = () =>
@@ -140,15 +140,22 @@ test("light desktop reveals real color cell by cell without opening holes in the
           Math.max(bytes[i], bytes[i + 1], bytes[i + 2]) -
           Math.min(bytes[i], bytes[i + 1], bytes[i + 2]);
       }
-      return { opaque, color };
+      return { opaque, color, pixels: width * height };
     });
   const base = await sample();
-  expect(base.opaque).toBeGreaterThan(2000);
+  expect(base.opaque).toBeGreaterThan(base.pixels * 0.2);
+  expect(base.opaque).toBeLessThan(base.pixels * 0.78);
   await art.hover({ position: { x: 160, y: 220 } });
   await expect
     .poll(async () => (await sample()).color)
     .toBeGreaterThan(base.color + 1000);
-  expect((await sample()).opaque).toBe(base.opaque);
+  await expect
+    .poll(async () => (await sample()).opaque)
+    .toBeGreaterThan(base.opaque + 500);
+  await page.mouse.move(10, 10);
+  await expect
+    .poll(async () => (await sample()).opaque, { timeout: 8000 })
+    .toBe(base.opaque);
   await expect(art.locator("picture")).toBeHidden();
   const [copy, image] = await Promise.all([
     page.locator(".hero__statement").boundingBox(),

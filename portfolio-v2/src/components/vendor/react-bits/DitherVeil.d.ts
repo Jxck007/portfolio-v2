@@ -4,7 +4,6 @@ export interface DitherVeilProps {
   src: string;
   cutout?: boolean;
   paperPrint?: boolean;
-  continuousInk?: boolean;
   fit?: "contain" | "cover";
   pattern?: "bayer" | "noise" | "atkinson" | "floyd" | "lines";
   palette?: "duotone" | "rgb";

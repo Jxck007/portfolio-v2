@@ -270,7 +270,6 @@ uniform vec3 uMatte;
 uniform float uKey;
 uniform float uCutout;
 uniform float uPaperPrint;
-uniform float uContinuousInk;
 uniform vec2 uSize;
 uniform vec4 uBursts[4];
 uniform float uBurstWidth;
@@ -348,11 +347,11 @@ void main() {
     // Paper mode lays darker ink into the shadows instead of drawing a highlight
     // negative. Only the dither changes; the hover reveal still uses true color.
     float shade = 1.0 - dot(c, vec3(0.2126, 0.7152, 0.0722));
-    vec3 printed = vec3(0.16 + 0.52 * pow(clamp(shade, 0.0, 1.0), 1.55));
+    vec3 printed = vec3(0.10 + 0.82 * pow(clamp(shade, 0.0, 1.0), 1.22));
     level = quantize(mix(toned(c), printed, uPaperPrint), t);
   }
 
-  vec3 color = mix(uInk, mix(uInk, uPaper, level), max(framed, uKey));
+  vec3 color = mix(uInk, mix(uInk, mix(uPaper, uInk, uPaperPrint), level), max(framed, uKey));
   vec3 backdrop = mix(uInk, uPaper, toned(uMatte));
   vec2 photoUv = imageUv(vUv);
   vec3 raw = texture(tImage, photoUv).rgb;
@@ -376,15 +375,7 @@ void main() {
   float mixPhoto = step(low + uRim, shown);
   float dots = smoothstep(0.0, 0.45, level.r);
   float alpha = mix(1.0, silhouette * mix(dots, 1.0, mixPhoto) * appear, uCutout);
-  if (uContinuousInk > 0.5) {
-    // Preserve the real face silhouette while individual cells regain color.
-    // Quantization may darken the ink slightly but never knocks out facial features.
-    float luminance = dot(raw, vec3(0.2126, 0.7152, 0.0722));
-    vec3 rest = mix(vec3(luminance), raw, 0.43) * mix(0.9, 1.0, level.r);
-    fragColor = vec4(mix(rest, raw, mixPhoto), silhouette * appear);
-  } else {
-    fragColor = vec4(mix(uInk, color, appear), alpha);
-  }
+  fragColor = vec4(mix(uInk, color, appear), alpha);
 }
 `;
 
@@ -392,7 +383,6 @@ const DitherVeil = ({
   src,
   cutout = false,
   paperPrint = false,
-  continuousInk = false,
   fit = 'contain',
   pattern = 'floyd',
   pixelSize = 2,
@@ -421,7 +411,6 @@ const DitherVeil = ({
     settingsRef.current = {
       fit,
       paperPrint,
-      continuousInk,
       pattern,
       pixelSize,
       levels,
@@ -525,7 +514,6 @@ const DitherVeil = ({
       uKey: { value: 0 },
       uCutout: { value: cutout ? 1 : 0 },
       uPaperPrint: { value: 0 },
-      uContinuousInk: { value: 0 },
       uSize: { value: [1, 1] },
       uBursts: { value: Array.from({ length: MAX_BURSTS * 4 }, () => 0) },
       uBurstWidth: { value: 60 }
@@ -754,7 +742,6 @@ const DitherVeil = ({
       viewUniforms.uBrightness.value = s.brightness;
       viewUniforms.uReverse.value = s.reverse ? 1 : 0;
       viewUniforms.uPaperPrint.value = s.paperPrint ? 1 : 0;
-      viewUniforms.uContinuousInk.value = s.continuousInk ? 1 : 0;
       const intro = image ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });
