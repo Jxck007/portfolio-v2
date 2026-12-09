@@ -331,10 +331,18 @@ button { cursor: pointer; }
 }
 
 
-/* Keep the original pixels in both layers: no quantization through the face. */
+/* Desktop dithers; light-mode ink keeps the actual silhouette intact. */
 .hero-artwork--bust::before {
   content:""; position:absolute; inset:0; pointer-events:none;
   background:radial-gradient(ellipse at 53% 46%, var(--paper) 24%, transparent 72%);
+}
+.hero-artwork :is(.hero-artwork__mount,.hero-artwork__veil) { position:absolute; inset:0; }
+.hero-artwork__mount:not(:has(.hero-artwork__veil)) { pointer-events:none; }
+.hero-artwork .hero-artwork__veil canvas { opacity:0; }
+.hero-artwork .hero-artwork__veil[data-ready] canvas { opacity:1; }
+.hero-artwork:has(.hero-artwork__veil[data-ready]) .hero-artwork__base { visibility:hidden; }
+@media (pointer:fine) {
+  :root[data-theme="dark"] .hero-artwork--bust::before { display:none; }
 }
 .hero-artwork__base { filter:saturate(.46) contrast(.96) brightness(1.035); }
 :root[data-theme="dark"] .hero-artwork__base { filter:saturate(.56) brightness(1.08); }
@@ -342,14 +350,14 @@ button { cursor: pointer; }
   :root:not([data-theme="light"]) .hero-artwork__base { filter:saturate(.56) brightness(1.08); }
 }
 .hero-artwork :is(.hero-artwork__mobile-light,.hero-artwork__mobile-dark), .hero-artwork__touch { display:none; }
-@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+@media (pointer:coarse) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   .hero-artwork__touch {
     display:block; position:absolute; inset:0; opacity:0; pointer-events:none;
     mask-image:radial-gradient(circle clamp(72px,15vw,128px) at var(--reveal-x,50%) var(--reveal-y,45%), #000 26%, transparent 100%);
     mask-repeat:no-repeat;
     transition:opacity .38s var(--ease-out);
   }
-  .hero-artwork:is([data-art-hover],[data-art-touch]) .hero-artwork__touch { opacity:1; }
+  .hero-artwork[data-art-touch] .hero-artwork__touch { opacity:1; }
 }
 /* The phone rendering is the previously approved portrait and reveal. */
 @media (pointer:coarse) {

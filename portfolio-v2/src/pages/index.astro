@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import { featuredProjects } from "../data/projects";
 import FeaturedProjects from "../components/FeaturedProjects.astro";
 import TechnologyMatrix from "../components/TechnologyMatrix.astro";
+import HeroArtwork from "../components/HeroArtwork";
 import PortfolioBackdrop from "../components/PortfolioBackdrop";
 import ContactSection from "../components/ContactSection.astro";
 import CareerProfile from "../components/CareerProfile.astro";
@@ -21,7 +22,7 @@ const identity = {
     alternateName: "JXCK",
     jobTitle: "Computer Science engineering student",
     description: "Aspiring DevOps and cloud infrastructure engineer focused on automation and progressing toward DevSecOps.",
-    url: "https://portfolio-beta-green-89.vercel.app/",
+    url: Astro.site?.href,
     sameAs: ["https://github.com/Jxck007", linkedIn],
   },
 };
@@ -70,6 +71,7 @@ const identity = {
           <picture class="hero-artwork__touch">
             <img src={bustSource} alt="" width="640" height="746" decoding="async" />
           </picture>
+          <HeroArtwork src={bustSource} client:visible />
         </div>
       </div>
     </section>
@@ -108,22 +110,6 @@ const identity = {
     const skip = opening?.querySelector<HTMLButtonElement>("[data-skip-intro]");
     const action = hero?.querySelector<HTMLElement>(".action--primary");
     const media = gsap.matchMedia();
-
-    media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)", () => {
-      const artwork = hero?.querySelector<HTMLElement>(".hero-artwork");
-      const layer = artwork?.querySelector<HTMLElement>(".hero-artwork__touch");
-      if (!artwork || !layer) return;
-      const control = new AbortController();
-      const hide = () => { delete artwork.dataset.artHover; };
-      artwork.addEventListener("pointermove", (event) => {
-        const box = artwork.getBoundingClientRect();
-        layer.style.setProperty("--reveal-x", `${event.clientX - box.left}px`);
-        layer.style.setProperty("--reveal-y", `${event.clientY - box.top}px`);
-        artwork.dataset.artHover = "active";
-      }, { passive: true, signal: control.signal });
-      artwork.addEventListener("pointerleave", hide, { signal: control.signal });
-      return () => { control.abort(); hide(); };
-    });
 
     media.add("(pointer: coarse) and (prefers-reduced-motion: no-preference) and (forced-colors: none)", () => {
       const artwork = hero?.querySelector<HTMLElement>(".hero-artwork");

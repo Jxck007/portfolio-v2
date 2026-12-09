@@ -9,7 +9,7 @@ const jsonLd = {
   name: project.title,
   description: project.summary,
   url: new URL(Astro.url.pathname, Astro.site),
-  creator: { "@type": "Person", name: "Jegadeesh Nandakumar", alternateName: "JXCK", url: "https://portfolio-beta-green-89.vercel.app/" },
+  creator: { "@type": "Person", name: "Jegadeesh Nandakumar", alternateName: "JXCK", url: Astro.site?.href },
   isBasedOn: project.url,
 };
 ---

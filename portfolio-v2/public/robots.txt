@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /smoke/
-Sitemap: https://portfolio-beta-green-89.vercel.app/sitemap.xml
+Sitemap: https://jxck-portfolio.pages.dev/sitemap.xml

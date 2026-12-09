@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: "https://portfolio-beta-green-89.vercel.app",
+  site: "https://jxck-portfolio.pages.dev",
   output: "static",
   integrations: [react(), mdx()],
   vite: { plugins: [tailwindcss()] },

@@ -90,37 +90,102 @@ test("pointer theme wave starts at the switch and reaches the farthest corner", 
   await expect(root).toHaveAttribute("data-theme", "light");
 });
 
-test("desktop color reveal follows the pointer without altering the original portrait", async ({
+test("light desktop reveals real color cell by cell without opening holes in the face", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.emulateMedia({
+    colorScheme: "light",
+    reducedMotion: "no-preference",
+  });
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value(this: HTMLCanvasElement, kind: string, props?: object) {
+        return Reflect.apply(getContext, this, [
+          kind,
+          kind === "webgl2" ? { ...props, preserveDrawingBuffer: true } : props,
+        ]);
+      },
+    });
+  });
   await page.goto("/#main");
   const art = page.locator(".hero-artwork");
-  const base = art.locator(".hero-artwork__base");
-  const reveal = art.locator("picture");
-  await expect(base).toBeVisible();
-  await expect(art.locator("canvas")).toHaveCount(0);
-  expect(await base.getAttribute("src")).toBe(
-    await reveal.locator("img").getAttribute("src"),
+  const dither = art.locator(
+    ".hero-artwork__veil--continuous-ink[data-ready] canvas",
   );
-  await art.hover({ position: { x: 160, y: 140 } });
-  await expect(art).toHaveAttribute("data-art-hover", "active");
+  await expect(dither).toBeVisible({ timeout: 10000 });
+  const sample = () =>
+    dither.evaluate((element) => {
+      const canvas = element as HTMLCanvasElement;
+      const gl = canvas.getContext("webgl2");
+      if (!gl) throw new Error("Light portrait has no WebGL renderer");
+      const width = Math.round(canvas.width * 0.32);
+      const height = Math.round(canvas.height * 0.28);
+      const bytes = new Uint8Array(width * height * 4);
+      gl.readPixels(
+        Math.round(canvas.width * 0.2),
+        Math.round(canvas.height * 0.43),
+        width,
+        height,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        bytes,
+      );
+      let opaque = 0;
+      let color = 0;
+      for (let i = 0; i < bytes.length; i += 4) {
+        if (bytes[i + 3] > 235) opaque++;
+        color +=
+          Math.max(bytes[i], bytes[i + 1], bytes[i + 2]) -
+          Math.min(bytes[i], bytes[i + 1], bytes[i + 2]);
+      }
+      return { opaque, color };
+    });
+  const base = await sample();
+  expect(base.opaque).toBeGreaterThan(2000);
+  await art.hover({ position: { x: 160, y: 220 } });
   await expect
-    .poll(() =>
-      reveal.evaluate((element) => Number(getComputedStyle(element).opacity)),
-    )
-    .toBeGreaterThan(0.85);
-  await page.mouse.move(1, 1);
-  await expect(art).not.toHaveAttribute("data-art-hover", "active");
-  await expect(base).toBeVisible();
-  const copy = await page.locator(".hero__statement").boundingBox();
-  const image = await art.boundingBox();
-  expect(copy).not.toBeNull();
-  expect(image).not.toBeNull();
+    .poll(async () => (await sample()).color)
+    .toBeGreaterThan(base.color + 1000);
+  expect((await sample()).opaque).toBe(base.opaque);
+  await expect(art.locator("picture")).toBeHidden();
+  const [copy, image] = await Promise.all([
+    page.locator(".hero__statement").boundingBox(),
+    art.boundingBox(),
+  ]);
   expect(image?.x ?? 0).toBeGreaterThanOrEqual(
     (copy?.x ?? 0) + (copy?.width ?? 0),
   );
+});
+
+test("dark desktop restores the drawn pixel dither and changes pixels under a real hover", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({
+    colorScheme: "dark",
+    reducedMotion: "no-preference",
+  });
+  await page.goto("/#main");
+  const art = page.locator(".hero-artwork");
+  const dither = art.locator(".hero-artwork__veil[data-ready] canvas");
+  await expect(dither).toBeVisible({ timeout: 10000 });
+  await expect(art.locator(".hero-artwork__base")).toBeHidden();
+  const before = await dither.screenshot();
+  await art.hover({ position: { x: 250, y: 205 } });
+  await expect
+    .poll(
+      async () =>
+        (await dither.screenshot()).toString("base64") !==
+        before.toString("base64"),
+      {
+        timeout: 8000,
+      },
+    )
+    .toBe(true);
+  await expect(art.locator("picture")).toBeHidden();
+  await expect(art).not.toHaveAttribute("data-art-hover", "active");
 });
 
 test("hero artwork is visible without WebGL", async ({ page }) => {

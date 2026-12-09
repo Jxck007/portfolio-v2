@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 import DitherVeil from "./vendor/react-bits/DitherVeil.jsx";
 
 const query =
-  "(prefers-reduced-motion: reduce), (pointer: coarse), (forced-colors: active)";
-const motionOff = () => true;
+  "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)";
+const inactive = () => false;
 const readMotion = () => matchMedia(query).matches;
 const readTheme = () => document.documentElement.dataset.theme === "dark";
 const fallbackTheme = () => false;
@@ -24,30 +24,30 @@ function watchTheme(change: () => void) {
 }
 
 export default function HeroArtwork({ src }: { src: string }) {
-  const reduce = useSyncExternalStore(watchMotion, readMotion, motionOff);
+  const active = useSyncExternalStore(watchMotion, readMotion, inactive);
   const night = useSyncExternalStore(watchTheme, readTheme, fallbackTheme);
   return (
     <div className="hero-artwork__mount">
-      {!reduce && (
+      {active && (
         <DitherVeil
           src={src}
           cutout
-          paperPrint={!night}
+          continuousInk={!night}
           fit="contain"
-          className="hero-artwork__veil"
+          className={`hero-artwork__veil${night ? "" : " hero-artwork__veil--continuous-ink"}`}
           pattern="noise"
           pixelSize={2}
           palette="duotone"
           levels={2}
-          inkColor={night ? "#191916" : "#F4F0E7"}
-          paperColor={night ? "#F1E9DD" : "#2B2520"}
-          contrast={night ? 1.12 : 1.26}
-          brightness={night ? 0.085 : 0.14}
+          inkColor="#191916"
+          paperColor="#F1E9DD"
+          contrast={1.12}
+          brightness={0.085}
           revealRadius={100}
           softness={0.66}
           linger={0.42}
-          rimColor={night ? "#FF936A" : "#A3320C"}
-          rim={night ? 0.05 : 0.025}
+          rimColor="#FF936A"
+          rim={night ? 0.05 : 0}
           reverse={false}
           wander={false}
           clickBurst={false}
