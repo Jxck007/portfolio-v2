@@ -111,7 +111,7 @@ test("opening is brief, skippable and settles into the actual hero", async ({
   await expect(skip).toBeHidden();
 });
 
-test("project case files show both titles, workflow and direct case study links", async ({
+test("project case files show both titles and direct reduced-motion links", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -127,7 +127,9 @@ test("project case files show both titles, workflow and direct case study links"
       entry.getByRole("link", { name: /Read case study/ }),
     ).toHaveAttribute("href", `/work/${project.slug}/`);
   }
-  await expect(stage.getByText("How the monitor is configured")).toBeVisible();
+  await expect(
+    stage.getByRole("button", { name: "Case files folder" }),
+  ).toBeHidden();
   await expect(stage.locator("img[src*='jlpt-seat-watcher']")).toHaveCount(0);
   await expect(stage.getByRole("button", { name: "Next project" })).toHaveCount(
     0,
@@ -140,28 +142,53 @@ test("project case files show both titles, workflow and direct case study links"
   await expect(page).toHaveURL(/\/work\/jlpt-seat-watcher\/$/);
 });
 
-test("project case study opens directly from a touch viewport", async ({
+test("the project folder opens, restores keyboard focus and routes a case file", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#work");
+  const folder = page.getByRole("button", { name: "Case files folder" });
+  const forge = page.getByRole("button", {
+    name: "Open case study: Forge Resume",
+  });
+  await expect(folder).toHaveAttribute("aria-expanded", "false");
+  await folder.press("Enter");
+  await expect(folder).toHaveAttribute("aria-expanded", "true");
+  await expect(forge).toBeVisible();
+  await forge.focus();
+  await forge.press("Escape");
+  await expect(folder).toBeFocused();
+  await expect(folder).toHaveAttribute("aria-expanded", "false");
+  await folder.press("Space");
+  await forge.press("Enter");
+  await expect(page).toHaveURL(/\/work\/forge-resume\/$/);
+});
+
+test("project folder opens with touch and offers only the two case studies", async ({
   browser,
 }) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
-    reducedMotion: "reduce",
+    reducedMotion: "no-preference",
   });
   try {
     const page = await context.newPage();
     await page.goto("/#work");
-    const entry = page
-      .locator("#work")
-      .getByRole("article", { name: "Forge Resume" });
-    const image = entry.getByRole("img", { name: /Forge Resume guest editor/ });
-    await expect(image).toBeVisible();
+    const folder = page.getByRole("button", { name: "Case files folder" });
+    await folder.tap();
+    const items = page.getByRole("button", { name: /Open case study:/ });
+    await expect(items).toHaveCount(2);
+    const forge = page.getByRole("button", {
+      name: "Open case study: Forge Resume",
+    });
+    const image = forge.locator("img");
     await expect
       .poll(() =>
         image.evaluate((node) => (node as HTMLImageElement).naturalWidth),
       )
       .toBeGreaterThan(0);
-    await entry.getByRole("link", { name: /Read case study/ }).tap();
+    await forge.tap();
     await expect(page).toHaveURL(/\/work\/forge-resume\/$/);
   } finally {
     await context.close();
@@ -216,20 +243,36 @@ test("sitemap and project routes remain valid; private utility is not indexed", 
   }
 });
 
-test("Route Relay keeps the HTTP 404 while the optional simulation can succeed", async ({
+test("the decorative alert swarm keeps a real 404 and optional Route Relay", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const response = await page.goto("/missing-v24-route");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("404");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "404 Page not found.",
+  );
+  const swarm = page.locator(".error-swarm__art");
+  await expect(swarm).toHaveAttribute("aria-hidden", "true");
+  await expect(swarm).toHaveCSS("pointer-events", "none");
+  await expect(swarm.locator(".error-swarm__window")).toHaveCount(8);
+  await expect(swarm.locator(".error-swarm__window--lead")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
   await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     "noindex,nofollow",
   );
-  await page.getByRole("button", { name: "Origin", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: /selected work/i }),
+  ).toBeVisible();
+  const origin = page.getByRole("button", { name: "Origin", exact: true });
+  await expect(origin).toBeHidden();
+  await page.locator(".relay__disclosure > summary").click();
+  await origin.click();
   await expect(page.getByRole("status")).toContainText(/try port 1/i);
   for (const name of ["Edge", "Cache", "Origin"]) {
     await page.getByRole("button", { name, exact: true }).click();

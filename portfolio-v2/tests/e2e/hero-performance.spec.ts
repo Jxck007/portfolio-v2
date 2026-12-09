@@ -65,3 +65,39 @@ test("pointer theme wave starts at the switch and reaches the farthest corner", 
   await expect(root).not.toHaveClass(/theme-ripple/);
   await expect(root).toHaveAttribute("data-theme", "light");
 });
+
+test("DitherVeil renders to the right of the hero copy", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#main");
+  const art = page.locator(".hero-artwork");
+  await expect(
+    art.locator(".hero-artwork__veil[data-ready] canvas"),
+  ).toBeVisible();
+  const copy = await page.locator(".hero__statement").boundingBox();
+  const image = await art.boundingBox();
+  expect(copy).not.toBeNull();
+  expect(image).not.toBeNull();
+  expect(image?.x ?? 0).toBeGreaterThanOrEqual(
+    (copy?.x ?? 0) + (copy?.width ?? 0),
+  );
+});
+
+test("hero artwork is visible without WebGL", async ({ page }) => {
+  await page.emulateMedia({
+    reducedMotion: "no-preference",
+    colorScheme: "light",
+  });
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value(this: HTMLCanvasElement, kind: string, ...args: unknown[]) {
+        if (kind.startsWith("webgl")) return null;
+        return Reflect.apply(getContext, this, [kind, ...args]);
+      },
+    });
+  });
+  await page.goto("/#main");
+  await expect(page.locator(".hero-artwork__light")).toBeVisible();
+  await expect(page.locator(".hero-artwork canvas")).toHaveCount(0);
+});

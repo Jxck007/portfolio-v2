@@ -1,4 +1,6 @@
 ---
+import ProjectFolder from "./ProjectFolder";
+import type { FolderProject } from "./ProjectFolder";
 import type { Project } from "../data/projects";
 import "../styles/featured-projects.css";
 
@@ -7,20 +9,20 @@ interface Props {
 }
 
 const { projects } = Astro.props;
-const pipeline = [
-  { label: "Schedule", detail: "GitHub Actions" },
-  { label: "Restore", detail: "Cached state" },
-  { label: "Check", detail: "Seat availability" },
-  { label: "Report", detail: "Dashboard data" },
-];
+const folderProjects: FolderProject[] = projects.map((project) => ({
+  title: project.title,
+  href: `/work/${project.slug}/`,
+  type: project.slug === "jlpt-seat-watcher" ? "Automation" : "Application",
+  image: project.slug === "forge-resume" ? project.image : undefined,
+}));
 ---
 
 <div class="case-files">
-  {projects.map((project) => {
-    const isWatcher = project.slug === "jlpt-seat-watcher";
-    return (
-      <article class="case-file" aria-labelledby={`case-${project.slug}`}>
-        <div class="case-file__copy">
+  <div class="case-files__index">
+    {projects.map((project) => {
+      const isWatcher = project.slug === "jlpt-seat-watcher";
+      return (
+        <article class="case-file" aria-labelledby={`case-${project.slug}`}>
           <p class="case-file__category">{isWatcher ? "Infrastructure automation" : "Serverless application"}</p>
           <h3 id={`case-${project.slug}`}>{project.title}</h3>
           <p class="case-file__summary">
@@ -33,30 +35,11 @@ const pipeline = [
             Read case study
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12 12 4M5 4h7v7" /></svg>
           </a>
-        </div>
-        {isWatcher ? (
-          <figure class="case-file__figure case-file__figure--workflow">
-            <figcaption>How the monitor is configured</figcaption>
-            <ol class="case-file__pipeline" role="list">
-              {pipeline.map(({ label, detail }) => (
-                <li><span>{label}</span><small>{detail}</small></li>
-              ))}
-            </ol>
-          </figure>
-        ) : (
-          <figure class="case-file__figure case-file__figure--screen">
-            <img
-              src={project.image}
-              alt={project.imageAlt}
-              width={project.imageSize?.width ?? 1280}
-              height={project.imageSize?.height ?? 800}
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption>Guest editor · sample data</figcaption>
-          </figure>
-        )}
-      </article>
-    );
-  })}
+        </article>
+      );
+    })}
+  </div>
+  <div class="project-folder">
+    <ProjectFolder projects={folderProjects} client:visible />
+  </div>
 </div>

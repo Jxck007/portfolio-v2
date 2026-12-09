@@ -1,5 +1,15 @@
 ---
 import Layout from "../layouts/Layout.astro";
+const alerts = [
+  { x: 1, y: 29, tilt: -7, scale: 0.76 },
+  { x: 16, y: 10, tilt: -7, scale: 0.84 },
+  { x: 45, y: 7, tilt: 8, scale: 0.88 },
+  { x: 52, y: 29, tilt: 10, scale: 0.84 },
+  { x: 6, y: 53, tilt: -5, scale: 0.83 },
+  { x: 45, y: 56, tilt: 5, scale: 0.91 },
+  { x: 19, y: 37, tilt: -2, scale: 0.96 },
+  { x: 26, y: 27, tilt: 0, scale: 1 },
+];
 const base = import.meta.env.BASE_URL;
 const nodes = [
   { id: "edge", label: "Edge", number: "01" },
@@ -9,17 +19,33 @@ const nodes = [
 ---
 <Layout title="404 — No route — JXCK" description="This route was not found. Return to the portfolio or explore selected work." indexable={false}>
   <main id="main" class="relay">
-    <div class="relay__meta"><span>JXCK / FIELD NOTES</span><span>404 / ROUTE NOT FOUND</span></div>
-    <div class="relay__layout">
-      <div class="relay__copy">
-        <p class="relay__label">SYSTEM EVENT / 004</p>
-        <h1><span class="visually-hidden">404. </span>End of<br class="relay__break"/> <em>the line.</em></h1>
-        <p>This address doesn’t lead anywhere. You can still explore the portfolio.</p>
+    <div class="relay__meta" aria-hidden="true"><span>JXCK / FIELD NOTES</span><span>404 / ROUTE NOT FOUND</span></div>
+    <div class="error-swarm__layout">
+      <div class="error-swarm__copy">
+        <h1><span>404</span> Page not found.</h1>
+        <p>This address doesn’t lead to a page. The rest of the portfolio is still here.</p>
         <div class="relay__links">
           <a class="action action--primary" href={base}>Return home</a>
-          <a class="relay__work" href={`${base}#work`}>Selected work <span aria-hidden="true">↓</span></a>
+          <a class="relay__work" href={`${base}#work`}>Selected work <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12 12 4M5 4h7v7" /></svg></a>
         </div>
       </div>
+      <div class="error-swarm__art" aria-hidden="true">
+        {alerts.map(({ x, y, tilt, scale }, index) => (
+          <div
+            class:list={["error-swarm__window", { "error-swarm__window--lead": index === alerts.length - 1 }]}
+            style={`--x:${x}%;--y:${y}%;--tilt:${tilt}deg;--scale:${scale};--delay:${index * 36}ms`}
+          >
+            <div class="error-swarm__bar"><span>JXCK / 404</span><span class="error-swarm__cross">×</span></div>
+            <div class="error-swarm__dialog">
+              <span class="error-swarm__icon">×</span>
+              <div><strong>404</strong><span>Route not found</span></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <details class="relay__disclosure">
+      <summary>Play Route Relay <span aria-hidden="true">+</span></summary>
       <section class="relay__machine" aria-labelledby="relay-title" data-relay>
         <div class="relay__face">
           <div><b id="relay-title">Route Relay</b><span>PACKET TRAINER</span></div>
@@ -47,7 +73,7 @@ const nodes = [
         </div>
         <div class="relay__vents" aria-hidden="true"></div>
       </section>
-    </div>
+    </details>
   </main>
 </Layout>
 
@@ -98,12 +124,34 @@ const nodes = [
 <style>
 .relay { width:min(calc(100% - 2 * var(--gutter)), 1250px); margin:0 auto; padding:24px 0 clamp(56px,8vw,120px); }
 .relay__meta { display:flex; justify-content:space-between; gap:16px; border-top:1px solid var(--line); padding:14px 0; color:var(--muted); }
-.relay__meta,.relay__label,.relay__serial,.relay__control-label,.relay__screen-meta { font-family:ui-monospace,monospace; font-size:clamp(10px,1vw,12px); font-weight:650; letter-spacing:.11em; }
-.relay__layout { display:grid; grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr); align-items:center; gap:clamp(34px,6vw,100px); padding-top:clamp(32px,7vw,100px); }
-.relay__label { color:var(--accent-contrast); margin:0 0 20px; }
-.relay__copy h1 { font-size:clamp(51px,8.5vw,128px); line-height:.91; letter-spacing:-.089em; margin:0; font-weight:650; }
-.relay__copy h1 em { font-family:Georgia,serif; color:var(--accent-contrast); font-weight:400; letter-spacing:-.079em; }
-.relay__copy > p:not(.relay__label) { max-width:34ch; color:var(--muted); margin:23px 0 25px; font-size:clamp(15px,1.6vw,19px); }
+.relay__meta,.relay__serial,.relay__control-label,.relay__screen-meta { font-family:ui-monospace,monospace; font-size:clamp(10px,1vw,12px); font-weight:650; letter-spacing:.11em; }
+.error-swarm__layout { display:grid; grid-template-columns:minmax(0,.81fr) minmax(0,1.19fr); align-items:center; gap:clamp(18px,4vw,72px); padding-block:clamp(20px,5vw,70px); }
+.error-swarm__copy h1 { max-inline-size:10ch; margin:0; font-size:clamp(47px,6.25vw,91px); line-height:.93; letter-spacing:-.078em; font-weight:620; }
+.error-swarm__copy h1 span { display:block; margin-block-end:.15em; color:var(--accent-contrast); font:700 .53em/.95 ui-monospace,monospace; letter-spacing:-.07em; }
+.error-swarm__copy > p { max-width:34ch; margin:20px 0 24px; color:var(--muted); font-size:clamp(15px,1.6vw,19px); }
+.error-swarm__art { position:relative; min-inline-size:0; min-block-size:clamp(260px,37vw,505px); isolation:isolate; pointer-events:none; }
+.error-swarm__art::before { position:absolute; inset:6% 0; z-index:-1; background:radial-gradient(var(--line) 1px,transparent 1.2px) 0 0/12px 12px; mask-image:radial-gradient(ellipse,#000 20%,transparent 70%); opacity:.48; content:""; }
+.error-swarm__window {
+  position:absolute; left:var(--x); top:var(--y); inline-size:46%; overflow:hidden;
+  border:1px solid #33201a; border-radius:4px; transform:rotate(var(--tilt)) scale(var(--scale));
+  background:#ece4d7; color:#251813; box-shadow:1px 2px #fff6 inset,0 9px 25px #20120c28;
+}
+.error-swarm__window--lead { inline-size:51%; z-index:1; box-shadow:1px 2px #fff8 inset,0 13px 38px #140c0845; }
+.error-swarm__bar {
+  display:flex; justify-content:space-between; align-items:center; gap:4px; min-block-size:28px;
+  padding:4px 7px 4px 10px; background:#4a291f; color:#f8e7d5; font:650 clamp(9px,1.5vw,13px)/1 ui-monospace,monospace;
+}
+.error-swarm__window--lead .error-swarm__bar { background:#a23d1e; }
+.error-swarm__cross { display:grid; place-items:center; inline-size:18px; block-size:18px; border:1px solid #ffebd599; font-size:16px; line-height:1; }
+.error-swarm__dialog { display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:center; gap:clamp(6px,1vw,16px); padding:clamp(9px,2vw,23px); }
+.error-swarm__icon { display:grid; place-items:center; inline-size:clamp(16px,2.7vw,33px); aspect-ratio:1; background:#a23d1e; color:#fff2df; border-radius:50%; font:700 clamp(13px,2.5vw,27px)/1 ui-monospace,monospace; }
+.error-swarm__dialog strong { display:block; font:750 clamp(22px,5vw,65px)/.92 ui-monospace,monospace; letter-spacing:-.065em; }
+.error-swarm__dialog div span { display:block; margin-block-start:6px; font-size:clamp(8px,1.2vw,14px); font-weight:650; }
+.relay__disclosure { max-inline-size:550px; border-block-start:1px solid var(--line); margin-block-start:10px; }
+.relay__disclosure summary { display:flex; align-items:center; justify-content:space-between; gap:1em; min-block-size:45px; cursor:pointer; list-style:none; color:var(--muted); font-size:.85rem; }
+.relay__disclosure summary::-webkit-details-marker { display:none; }
+.relay__disclosure[open] summary > span { transform:rotate(45deg); }
+.relay__disclosure[open] summary { margin-block-end:10px; }
 .relay__links { display:flex; align-items:center; flex-wrap:wrap; gap:10px 20px; }
 .relay__work { display:inline-flex; min-height:44px; align-items:center; gap:5px; }
 .relay__machine { position:relative; min-width:0; isolation:isolate; border:1px solid #706c61; border-radius:18px; padding:clamp(13px,3vw,32px); background:linear-gradient(157deg,#e1ddd2 0%,#bdb9ae 60%,#a49f94 100%); color:#1d1d19; box-shadow:inset 0 2px 2px #fff9,inset 0 -5px 5px #403c343e, 6px 21px 38px #0003; }
@@ -133,11 +181,22 @@ const nodes = [
 .relay__key[data-connected] { background:#bcdcb3; }
 .relay__hint { margin:12px 0 3px; color:#302b22; font-size:12px; }
 .relay__vents { height:10px; max-width:90px; margin-top:14px; border-radius:3px; background:repeating-linear-gradient(90deg,#554e40 0 2px,transparent 2px 6px); }
-@media(max-width:760px) {
-  .relay__layout { grid-template-columns:1fr; gap:26px; }
-  .relay__copy h1 { font-size:clamp(50px,12vw,78px); }
-  .relay__break { display:none; }
-  .relay__copy > p:not(.relay__label) { margin:14px 0 14px; }
+@media (max-width:760px) {
+  .error-swarm__layout { grid-template-columns:minmax(0,1fr); gap:9px; padding-bottom:6px; }
+  .error-swarm__copy h1 { max-inline-size:unset; font-size:clamp(39px,10vw,68px); }
+  .error-swarm__copy > p { margin-block:14px; }
+  .error-swarm__art { min-block-size:clamp(235px,54vw,330px); inline-size:min(100%,460px); justify-self:center; }
 }
-@media(prefers-reduced-motion:reduce) { .relay__key { transition:none; } }
+@media (max-width:360px) {
+  .error-swarm__dialog div span { font-size:8px; }
+  .error-swarm__bar { min-block-size:24px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .error-swarm__window { animation: error-arrive 320ms var(--ease-out) var(--delay) both; }
+  @keyframes error-arrive {
+    from { opacity:0; transform:translate(-7px,-7px) rotate(var(--tilt)) scale(var(--scale)); }
+    to { opacity:1; transform:translate(0,0) rotate(var(--tilt)) scale(var(--scale)); }
+  }
+}
+@media (prefers-reduced-motion:reduce) { .relay__key { transition:none; } }
 </style>

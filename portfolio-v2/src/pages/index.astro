@@ -3,8 +3,11 @@ import Layout from "../layouts/Layout.astro";
 import { featuredProjects } from "../data/projects";
 import FeaturedProjects from "../components/FeaturedProjects.astro";
 import TechnologyMatrix from "../components/TechnologyMatrix.astro";
+import HeroArtwork from "../components/HeroArtwork";
 import ContactSection from "../components/ContactSection.astro";
 import "../styles/motion.css";
+const artLight = `${import.meta.env.BASE_URL}hero-artwork/signal-orbit-light.svg`;
+const artDark = `${import.meta.env.BASE_URL}hero-artwork/signal-orbit-dark.svg`;
 const resume = `${import.meta.env.BASE_URL}documents/jegadeesh-nandakumar-resume.pdf`;
 const linkedIn = "https://www.linkedin.com/in/jegadeesh-nandakumar/";
 const identity = {
@@ -41,14 +44,18 @@ const identity = {
         </div>
         <button class="hero__skip" type="button" data-skip-intro>Skip intro</button>
       </div>
-      {/* Owner artwork will be a separate hero layer; no substitute is shown. */}
       <div class="hero__bottom">
         <div class="hero__statement">
           <p class="hero__identity">Jegadeesh Nandakumar</p>
           <h1 class="hero__headline" id="hero-title">Thinking in systems.<br/>Building forward.</h1>
           <p class="hero__role">DevOps · Cloud Infrastructure · Automation</p>
+          <a class="action action--primary" href="#work">Explore work <span aria-hidden="true">↓</span></a>
         </div>
-        <a class="action action--primary" href="#work">Explore work <span aria-hidden="true">↓</span></a>
+        <div class="hero-artwork" aria-hidden="true">
+          <img class="hero-artwork__light" src={artLight} alt="" width="760" height="610" fetchpriority="high" />
+          <img class="hero-artwork__dark" src={artDark} alt="" width="760" height="610" fetchpriority="high" />
+          <HeroArtwork light={artLight} dark={artDark} client:visible />
+        </div>
       </div>
     </section>
 

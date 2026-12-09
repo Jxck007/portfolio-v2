@@ -1,0 +1,81 @@
+import { useEffect, useState } from "react";
+import Folder from "./vendor/folder/Folder.jsx";
+
+export interface FolderProject {
+  title: string;
+  href: string;
+  type: string;
+  image?: string;
+}
+
+export default function ProjectFolder({
+  projects,
+}: {
+  projects: FolderProject[];
+}) {
+  const [ready, setReady] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncTheme = () => {
+      setTheme(root.dataset.theme === "light" ? "light" : "dark");
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, { attributeFilter: ["data-theme"] });
+    setReady(true);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!ready) return <div className="project-folder__placeholder" />;
+
+  return (
+    <div className="project-folder__interactive">
+      <Folder
+        label="Case files"
+        mode="flap"
+        variant="matte"
+        layout="row"
+        tabPosition="right"
+        color="#ba512d"
+        paperColor="#f5eee1"
+        size={1}
+        draggable={false}
+        zoomOnClick={false}
+        peek={false}
+        intro={false}
+        tilt={0}
+        bounce={0.12}
+        speed={1.08}
+        theme={theme}
+        onItemClick={(_, index) => {
+          const project = projects[index];
+          if (project) window.location.assign(project.href);
+        }}
+      >
+        {projects.map((project) => (
+          <div
+            className="project-folder__page"
+            key={project.href}
+            data-project-label={`Open case study: ${project.title}`}
+          >
+            <span>{project.type}</span>
+            <strong>{project.title}</strong>
+            {project.image ? (
+              <img src={project.image} alt="" width={1280} height={570} />
+            ) : (
+              <span className="project-folder__flow">
+                Schedule
+                <br />↓ Restore state
+                <br />↓ Check seats
+                <br />↓ Report
+              </span>
+            )}
+          </div>
+        ))}
+      </Folder>
+      <span className="project-folder__caption">Explore the case files</span>
+    </div>
+  );
+}
