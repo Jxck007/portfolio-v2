@@ -5,11 +5,8 @@ const candidate = import.meta.env.PUBLIC_FORMSPREE_ENDPOINT || 'https://formspre
 const formspree = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(candidate) ? candidate : '';
 const ready = Boolean(formspree || siteKey);
 ---
-<form id="contact-form" class="contact-form" method="post" action={formspree || `${import.meta.env.BASE_URL}api/contact`} data-provider={formspree ? "formspree" : "server"} data-ready={ready} aria-labelledby="contact-form-title">
-  <header class="contact-form__intro">
-    <h3 id="contact-form-title">Send a note</h3>
-    <p>All fields are required.</p>
-  </header>
+<form id="contact-form" class="contact-form" method="post" action={formspree || `${import.meta.env.BASE_URL}api/contact`} data-provider={formspree ? "formspree" : "server"} data-ready={ready} aria-label="Send a note" aria-describedby="contact-required">
+  <p id="contact-required" class="contact-form__intro">All fields are required.</p>
   <div class="contact-field">
     <label for="contact-name">Name</label>
     <input id="contact-name" name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your name"/>
@@ -172,11 +169,10 @@ if (form && button && status && plane && body && crease && trail && lettermarks)
 </script>
 
 <style>
-  .contact-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.6vw, 25px) 16px; }
+  .contact-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 16px; }
   .contact-form__intro, .contact-message, .contact-action, .cf-turnstile { grid-column: 1 / -1; }
-  .contact-form__intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; padding-block: 0 14px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 26%, transparent); }
-  .contact-form__intro h3 { margin: 0; font-size: clamp(23px, 3vw, 30px); font-weight: 660; line-height: 1.05; letter-spacing: -0.045em; }
-  .contact-form__intro p, .contact-field__hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .contact-form__intro, .contact-field__hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .contact-form__intro { margin-bottom: -7px; }
   .contact-field { min-width: 0; }
   .contact-field label { display: block; margin-bottom: 7px; color: var(--ink); font-size: 14px; font-weight: 630; }
   .contact-field :is(input, textarea) {
@@ -209,7 +205,9 @@ if (form && button && status && plane && body && crease && trail && lettermarks)
   .contact-send[data-state="flying"] .contact-plane { color: var(--accent-contrast); }
   .contact-feedback { min-height: 20px; margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
   .contact-action:has([data-state="error"]) .contact-feedback { color: var(--accent-contrast); }
-  @media (max-width: 440px) { .contact-form { grid-template-columns: minmax(0, 1fr); } }
+  @container (min-width: 27rem) {
+    .contact-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .contact-send { transition: none; }
     .contact-send:active:not([aria-disabled="true"]):not(:disabled) { transform: none; }

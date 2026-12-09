@@ -3,7 +3,7 @@ import Folder from "./vendor/folder/Folder.jsx";
 
 export interface FolderProject {
   title: string;
-  href: string;
+  detailsId: string;
   type: string;
   image?: string;
 }
@@ -51,14 +51,17 @@ export default function ProjectFolder({
         theme={theme}
         onItemClick={(_, index) => {
           const project = projects[index];
-          if (project) window.location.assign(project.href);
+          const details = project && document.getElementById(project.detailsId);
+          if (!(details instanceof HTMLDetailsElement)) return;
+          details.open = true;
+          details.querySelector("summary")?.focus();
         }}
       >
         {projects.map((project) => (
           <div
             className="project-folder__page"
-            key={project.href}
-            data-project-label={`Open case study: ${project.title}`}
+            key={project.detailsId}
+            data-project-label={`Open project details: ${project.title}`}
           >
             <span>{project.type}</span>
             <strong>{project.title}</strong>

@@ -12,8 +12,9 @@ test("the homepage keeps one visible typographic hero and a single primary actio
   await expect(hero).toContainText(
     "DevOps · Cloud Infrastructure · Automation",
   );
-  await expect(hero).toContainText("Thinking in systems.");
-  await expect(hero).toContainText("Building forward.");
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+    "Building systems that ship.",
+  );
   await expect(hero.getByRole("link", { name: "Explore work" })).toHaveCount(1);
   await expect(hero.locator("canvas")).toHaveCount(0);
   await expect(hero.locator(".hero__wordmark")).toBeHidden();
@@ -30,6 +31,9 @@ test("project evidence remains discoverable without JavaScript", async ({
       await expect(
         page.locator("#work").getByRole("heading", { name: project.title }),
       ).toBeVisible();
+      const panel = page.locator(`#case-file-${project.slug}`);
+      await expect(panel.locator("a").first()).toBeHidden();
+      await panel.locator("summary").click();
       await expect(
         page.locator(`#work a[href="/work/${project.slug}/"]`),
       ).toBeVisible();

@@ -27,10 +27,10 @@ const { linkedIn, resume } = Astro.props;
             <a href={resume} download>Resume PDF</a>
           </div>
         </div>
+        <p class="privacy-note">Formspree processes messages for a reply. <a href="/privacy/">Privacy notice</a>.</p>
       </div>
       <div class="contact__form-wrap">
         <ContactForm />
-        <p class="privacy-note">Formspree processes this message for a reply. <a href="/privacy/">Privacy notice</a>.</p>
       </div>
     </div>
   </SpotlightCard>
@@ -63,10 +63,24 @@ if (copy && navigator.clipboard) {
   .contact :global(.contact-spotlight .spotlight-card__border),
   .contact :global(.contact-spotlight .spotlight-card__edge) { display: none; }
   .contact :global(astro-island) { display: contents; }
-  .contact-composition { width: min(calc(100% - var(--gutter) * 2), var(--content)); margin-inline: auto; padding-block: clamp(72px, 10vw, 144px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: clamp(38px, 8vw, 136px); align-items: start; }
+  .contact-composition {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: start;
+    gap: clamp(28px, 5vw, 82px);
+    width: min(calc(100% - var(--gutter) * 2), var(--content));
+    margin-inline: auto;
+    padding-block: clamp(72px, 10vw, 144px);
+  }
   .contact h2 { margin: 0 0 24px; max-width: 13ch; font-weight: 690; font-size: clamp(43px, 6vw, 97px); line-height: 0.97; letter-spacing: -0.075em; text-wrap: balance; }
   .contact__context { max-width: 32ch; margin: 0 0 18px; color: var(--muted); font-size: clamp(15px, 1.5vw, 18px); line-height: 1.55; text-wrap: pretty; }
-  .contact__form-wrap { min-width: 0; }
+  .contact__intro { min-width: 0; }
+  .contact__form-wrap {
+    container-type: inline-size;
+    justify-self: end;
+    min-width: 0;
+    width: min(100%, 36rem);
+  }
   .contact-email, .contact-social { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
   .contact-email { gap: 0 6px; }
   .contact-email a, .contact-social a, .copy-email:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; }
@@ -76,9 +90,10 @@ if (copy && navigator.clipboard) {
   .copy-email { width: 44px; justify-content: center; background: transparent; border: 0; }
   .copy-status { color: var(--muted); font-size: 12px; }
   .copy-status:empty { position: absolute; }
-  .privacy-note { margin: 4px 0 0; line-height: 1.5; }
-  @media (max-width: 850px) {
-    .contact-composition { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .privacy-note { max-width: 34ch; margin: 16px 0 0; line-height: 1.5; }
+  @media (max-width: 42.5rem) {
+    .contact-composition { grid-template-columns: minmax(0, 1fr); gap: 38px; }
+    .contact__form-wrap { justify-self: start; width: 100%; }
     .contact h2 { font-size: clamp(43px, 9.4vw, 72px); }
   }
 </style>

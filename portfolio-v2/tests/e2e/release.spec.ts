@@ -31,7 +31,7 @@ for (const palette of ["light", "dark"] as const) {
       await expect(
         page
           .getByRole("navigation", { name: "Main navigation" })
-          .getByRole("link", { name: "Work" }),
+          .getByRole("link", { name: "Projects" }),
       ).toBeVisible();
       await expect(
         page
@@ -51,7 +51,7 @@ for (const palette of ["light", "dark"] as const) {
         ),
       ).toBe(true);
       await page.screenshot({
-        path: `artifacts/screenshots/v24-${width}x${height}-${palette}.png`,
+        path: `artifacts/screenshots/v27-${width}x${height}-${palette}.png`,
         fullPage: false,
       });
       expect(errors).toEqual([]);
@@ -123,6 +123,8 @@ test("project case files show both titles and direct reduced-motion links", asyn
     await expect(
       entry.getByRole("heading", { name: project.title }),
     ).toBeVisible();
+    await expect(entry.locator(".case-file__details")).toBeHidden();
+    await entry.locator("summary").click();
     await expect(
       entry.getByRole("link", { name: /Read case study/ }),
     ).toHaveAttribute("href", `/work/${project.slug}/`);
@@ -149,7 +151,7 @@ test("the project folder opens, restores keyboard focus and routes a case file",
   await page.goto("/#work");
   const folder = page.getByRole("button", { name: "Case files folder" });
   const forge = page.getByRole("button", {
-    name: "Open case study: Forge Resume",
+    name: "Open project details: Forge Resume",
   });
   await expect(folder).toHaveAttribute("aria-expanded", "false");
   await folder.press("Enter");
@@ -161,7 +163,15 @@ test("the project folder opens, restores keyboard focus and routes a case file",
   await expect(folder).toHaveAttribute("aria-expanded", "false");
   await folder.press("Space");
   await forge.press("Enter");
-  await expect(page).toHaveURL(/\/work\/forge-resume\/$/);
+  const detail = page.locator("#case-file-forge-resume");
+  await expect(detail).toHaveAttribute("open", "");
+  await expect(
+    page.locator("#case-file-jlpt-seat-watcher"),
+  ).not.toHaveAttribute("open", "");
+  await expect(
+    detail.getByRole("link", { name: /Read case study/ }),
+  ).toBeVisible();
+  await expect(detail.locator("summary")).toBeFocused();
 });
 
 test("project folder opens with touch and offers only the two case studies", async ({
@@ -177,10 +187,10 @@ test("project folder opens with touch and offers only the two case studies", asy
     await page.goto("/#work");
     const folder = page.getByRole("button", { name: "Case files folder" });
     await folder.tap();
-    const items = page.getByRole("button", { name: /Open case study:/ });
+    const items = page.getByRole("button", { name: /Open project details:/ });
     await expect(items).toHaveCount(2);
     const forge = page.getByRole("button", {
-      name: "Open case study: Forge Resume",
+      name: "Open project details: Forge Resume",
     });
     const image = forge.locator("img");
     await expect
@@ -189,7 +199,14 @@ test("project folder opens with touch and offers only the two case studies", asy
       )
       .toBeGreaterThan(0);
     await forge.tap();
-    await expect(page).toHaveURL(/\/work\/forge-resume\/$/);
+    const detail = page.locator("#case-file-forge-resume");
+    await expect(detail).toHaveAttribute("open", "");
+    await expect(
+      page.locator("#case-file-jlpt-seat-watcher"),
+    ).not.toHaveAttribute("open", "");
+    await expect(
+      detail.getByRole("link", { name: /Read case study/ }),
+    ).toBeVisible();
   } finally {
     await context.close();
   }
@@ -243,12 +260,12 @@ test("sitemap and project routes remain valid; private utility is not indexed", 
   }
 });
 
-test("the decorative alert swarm keeps a real 404 and optional Route Relay", async ({
+test("the minimal alert swarm preserves real 404 and one recovery link", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const response = await page.goto("/missing-v24-route");
+  const response = await page.goto("/missing-v27-route");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "404 Page not found.",
@@ -261,25 +278,57 @@ test("the decorative alert swarm keeps a real 404 and optional Route Relay", asy
     "animation-name",
     "none",
   );
-  await expect(page.getByRole("link", { name: /return home/i })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     "noindex,nofollow",
   );
-  await expect(
-    page.getByRole("link", { name: /selected work/i }),
-  ).toBeVisible();
-  const origin = page.getByRole("button", { name: "Origin", exact: true });
-  await expect(origin).toBeHidden();
-  await page.locator(".relay__disclosure > summary").click();
-  await origin.click();
-  await expect(page.getByRole("status")).toContainText(/try port 1/i);
-  for (const name of ["Edge", "Cache", "Origin"]) {
-    await page.getByRole("button", { name, exact: true }).click();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await expect(page.getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("link")).toHaveCount(1);
+  await expect(page.locator("body")).not.toContainText(
+    /Route Relay|Selected work|Field notes/i,
+  );
+  await page.getByRole("link", { name: "Return home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("contact details precede the form on phones and sit beside it on desktop", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [390, 846, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/#contact");
+    const heading = await page.locator("#contact-title").boundingBox();
+    const form = await page.locator("#contact-form").boundingBox();
+    expect(heading).not.toBeNull();
+    expect(form).not.toBeNull();
+    if (!heading || !form) continue;
+    if (width === 390)
+      expect(form.y).toBeGreaterThan(heading.y + heading.height);
+    else expect(form.x).toBeGreaterThan(heading.x + heading.width);
   }
-  await expect(page.locator("[data-digits]")).toHaveText("ROUTED");
-  await expect(page.getByRole("status")).toContainText(/simulation/i);
-  await expect(page).toHaveURL(/missing-v24-route/);
+});
+
+test("backdrop is decorative and later content reveals only when scrolled into view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#main");
+  const grid = page.locator(".portfolio-grid");
+  await expect(grid).toHaveCSS("pointer-events", "none");
+  await expect(grid).toHaveAttribute("aria-hidden", "true");
+  await expect(grid.locator("[data-grid-ready]")).toHaveCount(1);
+  const contact = page
+    .locator("[data-reveal]")
+    .filter({ has: page.locator("#contact") });
+  await expect(contact).not.toHaveAttribute("data-revealed", "");
+  await contact.scrollIntoViewIfNeeded();
+  await expect(contact).toHaveAttribute("data-revealed", "");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(grid.locator("canvas")).toHaveCount(0);
+  await expect(page.locator("#contact-form")).toBeVisible();
 });
 
 test("hero action is in the keyboard sequence without animation", async ({

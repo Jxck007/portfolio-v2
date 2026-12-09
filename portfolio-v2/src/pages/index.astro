@@ -4,8 +4,14 @@ import { featuredProjects } from "../data/projects";
 import FeaturedProjects from "../components/FeaturedProjects.astro";
 import TechnologyMatrix from "../components/TechnologyMatrix.astro";
 import HeroArtwork from "../components/HeroArtwork";
+import PortfolioBackdrop from "../components/PortfolioBackdrop";
 import ContactSection from "../components/ContactSection.astro";
 import "../styles/motion.css";
+// A single local portrait can replace the orbit in both themes without introducing a remote image.
+const portraits = import.meta.glob<string>("../assets/hero/portrait.{avif,webp,jpg,png}", {
+  eager: true, import: "default", query: "?url",
+});
+const portrait = Object.values(portraits)[0];
 const artLight = `${import.meta.env.BASE_URL}hero-artwork/signal-orbit-light.svg`;
 const artDark = `${import.meta.env.BASE_URL}hero-artwork/signal-orbit-dark.svg`;
 const resume = `${import.meta.env.BASE_URL}documents/jegadeesh-nandakumar-resume.pdf`;
@@ -29,8 +35,10 @@ const identity = {
   title="Jegadeesh Nandakumar (JXCK) — DevOps & Cloud Infrastructure"
   description="Jegadeesh Nandakumar (JXCK), Computer Science engineering student focused on DevOps, cloud infrastructure and automation, progressing toward DevSecOps."
   jsonLd={identity}
+  portfolioHome
 >
-  <main id="main">
+  <main id="main" class="portfolio-content">
+    <div class="portfolio-grid" aria-hidden="true"><PortfolioBackdrop client:idle /></div>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__opening" data-opening hidden>
         <div class="hero__wordmark" aria-hidden="true">
@@ -47,40 +55,42 @@ const identity = {
       <div class="hero__bottom">
         <div class="hero__statement">
           <p class="hero__identity">Jegadeesh Nandakumar</p>
-          <h1 class="hero__headline" id="hero-title">Thinking in systems.<br/>Building forward.</h1>
+          <h1 class="hero__headline" id="hero-title">Building systems<br/>that <span class="accent-text">ship.</span></h1>
           <p class="hero__role">DevOps · Cloud Infrastructure · Automation</p>
           <a class="action action--primary" href="#work">Explore work <span aria-hidden="true">↓</span></a>
         </div>
-        <div class="hero-artwork" aria-hidden="true">
+        <div class:list={["hero-artwork", {"hero-artwork--portrait": portrait}]} aria-hidden={portrait ? undefined : "true"}>
+          {portrait ? <img src={portrait} width="640" height="720" alt="Portrait of Jegadeesh Nandakumar" fetchpriority="high" /> : <>
           <img class="hero-artwork__light" src={artLight} alt="" width="760" height="610" fetchpriority="high" />
           <img class="hero-artwork__dark" src={artDark} alt="" width="760" height="610" fetchpriority="high" />
-          <HeroArtwork light={artLight} dark={artDark} client:visible />
+          </>}
+          <HeroArtwork light={portrait || artLight} dark={portrait || artDark} portrait={Boolean(portrait)} client:visible />
         </div>
       </div>
     </section>
 
     <section id="about" class="about" aria-labelledby="about-title">
-      <div class="intro-line">
+      <div class="intro-line" data-reveal>
         <h2 id="about-title" class="visually-hidden">About</h2>
         <p class="about__lead">I’m a computer science engineering student with three months of DevOps internship experience across Kubernetes, AWS, GitOps, observability and load testing.</p>
       </div>
     </section>
 
     <section id="stack" class="stack" aria-labelledby="stack-title">
-      <div class="section-heading stack-heading">
+      <div class="section-heading stack-heading" data-reveal>
         <h2 id="stack-title">Built around <span class="accent-text">delivery.</span></h2>
       </div>
-      <TechnologyMatrix />
+      <div data-reveal><TechnologyMatrix /></div>
     </section>
 
     <section id="work" class="work" aria-labelledby="work-title">
-      <div class="section-heading section-heading--work">
+      <div class="section-heading section-heading--work" data-reveal>
         <h2 id="work-title">Selected <span class="accent-text">work.</span></h2>
       </div>
-      <FeaturedProjects projects={featuredProjects} />
+      <div data-reveal><FeaturedProjects projects={featuredProjects} /></div>
     </section>
 
-    <ContactSection linkedIn={linkedIn} resume={resume} />
+    <div data-reveal><ContactSection linkedIn={linkedIn} resume={resume} /></div>
   </main>
 
   <script>
@@ -134,6 +144,42 @@ const identity = {
       }, options);
       return () => finish();
     });
-    window.addEventListener("pagehide", () => media.revert(), {once:true});
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      if (!("IntersectionObserver" in window) || !("animate" in HTMLElement.prototype)) return;
+      const active = new Map<Element, Animation>();
+      const observer = new IntersectionObserver((entries) => {
+        for (const {target, isIntersecting} of entries) {
+          if (!isIntersecting) continue;
+          observer.unobserve(target);
+          if (target.contains(document.activeElement) || target.closest("section:target") || target.querySelector(":target")) continue;
+          const animation = target.animate(
+            [{opacity:.30, transform:"translateY(20px)"}, {opacity:1, transform:"none"}],
+            {duration:580, easing:"cubic-bezier(.22,1,.36,1)"},
+          );
+          target.setAttribute("data-revealed", "");
+          active.set(target, animation);
+          animation.onfinish = () => active.delete(target);
+        }
+      }, {threshold:0.07});
+      document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+      const onFocus = (event: FocusEvent) => {
+        if (!(event.target instanceof Element)) return;
+        for (const [node, animation] of active) {
+          if (!node.contains(event.target)) continue;
+          animation.cancel();
+          active.delete(node);
+        }
+      };
+      document.addEventListener("focusin", onFocus);
+      return () => {
+        observer.disconnect();
+        document.removeEventListener("focusin", onFocus);
+        for (const animation of active.values()) animation.cancel();
+        active.clear();
+      };
+    });
+    window.addEventListener("pagehide", (event) => {
+      if (!event.persisted) media.revert();
+    });
   </script>
 </Layout>

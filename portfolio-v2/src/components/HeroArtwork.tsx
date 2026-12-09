@@ -25,9 +25,11 @@ function watchTheme(change: () => void) {
 export default function HeroArtwork({
   light,
   dark,
+  portrait = false,
 }: {
   light: string;
   dark: string;
+  portrait?: boolean;
 }) {
   const reduce = useSyncExternalStore(watchMotion, readMotion, motionOff);
   const night = useSyncExternalStore(watchTheme, readTheme, fallbackTheme);
@@ -36,11 +38,11 @@ export default function HeroArtwork({
       {!reduce && (
         <DitherVeil
           src={night ? dark : light}
-          fit="contain"
+          fit={portrait ? "cover" : "contain"}
           className="hero-artwork__veil"
           pattern="bayer"
           pixelSize={2.2}
-          palette="rgb"
+          palette={portrait ? "duotone" : "rgb"}
           levels={10}
           inkColor="#191916"
           paperColor="#F4F0E7"
