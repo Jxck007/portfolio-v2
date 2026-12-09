@@ -10,15 +10,13 @@ test("the career profile shows verified experience, education and credential lin
   await expect(experience).toContainText("Embryo One");
   await expect(experience).toContainText("DevOps Intern");
   await expect(experience).toContainText("Dec 2026");
-  await expect(experience).toContainText(
-    "Worked with Amazon EC2 in production",
-  );
-  await expect(experience).toContainText(
-    "Learned Kubernetes and GitOps workflows separately",
-  );
-  await expect(experience).not.toContainText(
-    "Supported Kubernetes deployments",
-  );
+  await expect(experience.getByRole("listitem")).toHaveText([
+    "Supported production services on Amazon EC2 and monitored metrics and logs with Grafana, Prometheus, and Loki.",
+    "Supported preview deployments for every pull request, with an isolated database for each preview.",
+  ]);
+  await expect(
+    experience.getByText("Also studied Kubernetes and GitOps."),
+  ).toBeVisible();
   const education = page.getByRole("region", { name: "Education." });
   await expect(education).toContainText("Rajalakshmi Institute of Technology");
   await expect(education).toContainText("Expected graduation 2028");

@@ -138,17 +138,17 @@ export const technologyCategories: TechnologyCategory[] = [
       },
       {
         name: "Grafana",
-        note: "Owner-reported internship observability exposure.",
+        note: "Used for production monitoring during the internship.",
         basis: "resume",
       },
       {
         name: "Prometheus",
-        note: "Owner-reported internship observability exposure.",
+        note: "Used for production monitoring during the internship.",
         basis: "resume",
       },
       {
         name: "Loki",
-        note: "Owner-reported log observability exposure.",
+        note: "Used for production log monitoring during the internship.",
         basis: "resume",
       },
       {
