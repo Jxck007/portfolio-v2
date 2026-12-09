@@ -32,6 +32,7 @@ export default function HeroArtwork({ src }: { src: string }) {
         <DitherVeil
           src={src}
           cutout
+          paperPrint={!night}
           fit="contain"
           className="hero-artwork__veil"
           pattern="noise"
@@ -39,14 +40,14 @@ export default function HeroArtwork({ src }: { src: string }) {
           palette="duotone"
           levels={2}
           inkColor={night ? "#191916" : "#F4F0E7"}
-          paperColor={night ? "#F1E9DD" : "#312722"}
-          contrast={1.12}
-          brightness={0.085}
+          paperColor={night ? "#F1E9DD" : "#2B2520"}
+          contrast={night ? 1.12 : 1.26}
+          brightness={night ? 0.085 : 0.14}
           revealRadius={100}
           softness={0.66}
           linger={0.42}
           rimColor={night ? "#FF936A" : "#A3320C"}
-          rim={0.05}
+          rim={night ? 0.05 : 0.025}
           reverse={false}
           wander={false}
           clickBurst={false}

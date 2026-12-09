@@ -28,6 +28,8 @@ for (const palette of ["light", "dark"] as const) {
       await page.goto("/");
       await expect(page.locator("html")).toHaveAttribute("data-theme", palette);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      const toggle = page.locator("[data-mobile-menu] summary");
+      if (width <= 820) await toggle.click();
       await expect(
         page
           .getByRole("navigation", { name: "Main navigation" })
@@ -44,6 +46,7 @@ for (const palette of ["light", "dark"] as const) {
       await expect(page.locator("#work article")).toHaveCount(
         featuredProjects.length,
       );
+      if (width <= 820) await toggle.click();
       await expect(page.locator(".hero canvas")).toHaveCount(0);
       expect(
         await page.evaluate(
@@ -485,8 +488,8 @@ test("hero action is in the keyboard sequence without animation", async ({
     .locator(".site-header")
     .getByRole("link")
     .count();
-  // Header links plus Skip to content, the theme switch and the hero action.
-  for (let tab = 0; tab < headerLinks + 3; tab++) {
+  // Header links plus Skip to content, theme switch, menu and hero action.
+  for (let tab = 0; tab < headerLinks + 4; tab++) {
     await page.keyboard.press("Tab");
     if (await primary.evaluate((link) => link === document.activeElement))
       break;

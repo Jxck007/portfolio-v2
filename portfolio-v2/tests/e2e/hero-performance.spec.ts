@@ -128,7 +128,7 @@ test("about has a visible heading and the editorial hero has heavy display weigh
   await expect(page.locator("#hero-title")).toHaveCSS("font-weight", "860");
   await expect(page.locator(".hero-artwork__light")).toHaveAttribute(
     "src",
-    /obsidian-bust-light/,
+    /jxck-portrait-light/,
   );
   const gridDotColor = await page
     .locator(".portfolio-grid")
@@ -226,4 +226,43 @@ test("intro spaces the visible JXCK glyphs evenly and lights them in order", asy
       );
   }
   await expect(page.locator("[data-opening]")).toBeHidden();
+});
+
+test("real touch context runs the hero intro and tap reveal without a GPU", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: "light",
+    reducedMotion: "no-preference",
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    const opening = page.locator("[data-opening]");
+    await expect(opening).toBeVisible();
+    await page.getByRole("button", { name: "Skip intro" }).tap();
+    await expect(opening).toBeHidden();
+    const art = page.locator(".hero-artwork");
+    await art.scrollIntoViewIfNeeded();
+    await expect(art).toHaveAttribute("data-art-intro", "");
+    await expect(art.locator("canvas")).toHaveCount(0);
+    await art.tap({ position: { x: 136, y: 122 } });
+    await expect(art).toHaveAttribute("data-art-touch", "active");
+    await expect
+      .poll(() =>
+        art
+          .locator("picture")
+          .evaluate((p) => Number(getComputedStyle(p).opacity)),
+      )
+      .toBeGreaterThan(0.75);
+    await expect(art).not.toHaveAttribute("data-art-touch", "active");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(art.locator("picture")).toBeHidden();
+    await expect(art.locator(".hero-artwork__light")).toBeVisible();
+  } finally {
+    await context.close();
+  }
 });

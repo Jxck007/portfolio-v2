@@ -269,6 +269,7 @@ uniform float uHold;
 uniform vec3 uMatte;
 uniform float uKey;
 uniform float uCutout;
+uniform float uPaperPrint;
 uniform vec2 uSize;
 uniform vec4 uBursts[4];
 uniform float uBurstWidth;
@@ -343,7 +344,11 @@ void main() {
   } else {
     vec3 c = mix(uMatte, textureLod(tImage, sampleUv, uLod).rgb, framed);
     float t = uPattern == 1 ? blueNoise(cell) : (uPattern == 2 ? engraving(cell) : bayer(cell));
-    level = quantize(toned(c), t);
+    // Paper mode lays darker ink into the shadows instead of drawing a highlight
+    // negative. Only the dither changes; the hover reveal still uses true color.
+    float shade = 1.0 - dot(c, vec3(0.2126, 0.7152, 0.0722));
+    vec3 printed = vec3(0.16 + 0.52 * pow(clamp(shade, 0.0, 1.0), 1.55));
+    level = quantize(mix(toned(c), printed, uPaperPrint), t);
   }
 
   vec3 color = mix(uInk, mix(uInk, uPaper, level), max(framed, uKey));
@@ -377,6 +382,7 @@ void main() {
 const DitherVeil = ({
   src,
   cutout = false,
+  paperPrint = false,
   fit = 'contain',
   pattern = 'floyd',
   pixelSize = 2,
@@ -404,6 +410,7 @@ const DitherVeil = ({
   useEffect(() => {
     settingsRef.current = {
       fit,
+      paperPrint,
       pattern,
       pixelSize,
       levels,
@@ -506,6 +513,7 @@ const DitherVeil = ({
       uMatte: { value: [0, 0, 0] },
       uKey: { value: 0 },
       uCutout: { value: cutout ? 1 : 0 },
+      uPaperPrint: { value: 0 },
       uSize: { value: [1, 1] },
       uBursts: { value: Array.from({ length: MAX_BURSTS * 4 }, () => 0) },
       uBurstWidth: { value: 60 }
@@ -733,6 +741,7 @@ const DitherVeil = ({
       viewUniforms.uContrast.value = s.contrast;
       viewUniforms.uBrightness.value = s.brightness;
       viewUniforms.uReverse.value = s.reverse ? 1 : 0;
+      viewUniforms.uPaperPrint.value = s.paperPrint ? 1 : 0;
       const intro = image ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });

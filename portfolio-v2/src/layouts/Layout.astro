@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/geist';
+import NavWordmark from '../components/NavWordmark.jsx';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import '../styles/portfolio.css';
 const {title='Jegadeesh Nandakumar (JXCK) — DevOps & Cloud Infrastructure', description='Jegadeesh Nandakumar (JXCK), Computer Science engineering student focused on DevOps, cloud infrastructure and automation.', jsonLd, indexable=true, minimal=false, portfolioHome=false}=Astro.props;
@@ -107,7 +108,8 @@ const preview = process.env.VERCEL_ENV === 'preview';
     <header class="site-header">
       <a class="wordmark" href={import.meta.env.BASE_URL} aria-label={portfolioHome ? "JXCK home" : "J. Home, Jegadeesh Nandakumar"}>
         {portfolioHome ? <>
-          <span class="wordmark__fallback" aria-hidden="true">{Array.from("JXCK").map((letter) => <span class="wordmark__glyph" data-letter={letter}>{letter}</span>)}<span class="wordmark__accent">.</span></span>
+          <span class="wordmark__fallback" aria-hidden="true">JXCK<span class="wordmark__accent">.</span></span>
+          <NavWordmark client:idle />
         </> : "J."}
       </a>
       <nav class="site-nav" aria-label="Main navigation">
@@ -115,7 +117,44 @@ const preview = process.env.VERCEL_ENV === 'preview';
           {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
         </div>
         <ThemeToggle />
+        <details class="site-nav__menu" data-mobile-menu>
+          <summary aria-label="Menu">
+            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path class="menu-bars" d="M3 6h18M3 12h18M3 18h18"/>
+              <path class="menu-cross" d="m5 5 14 14M19 5 5 19"/>
+            </svg>
+          </summary>
+          <div class="site-nav__panel">
+            {links.map(([label, id]) => <a href={`${import.meta.env.BASE_URL}#${id}`}>{label}</a>)}
+          </div>
+        </details>
       </nav>
+      <script>
+        const menu = document.querySelector<HTMLDetailsElement>("[data-mobile-menu]");
+        if (menu) {
+          const summary = menu.querySelector("summary");
+          const hide = (focus = false) => {
+            menu.open = false;
+            if (focus) summary?.focus({ preventScroll: true });
+          };
+          document.addEventListener("pointerdown", (event) => {
+            if (menu.open && event.target instanceof Node && !menu.contains(event.target)) hide();
+          });
+          document.addEventListener("keydown", (event) => {
+            if (menu.open && event.key === "Escape") hide(true);
+          });
+          matchMedia("(max-width: 820px)").addEventListener("change", () => hide());
+          menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+            hide();
+            const id = new URL(link.href).hash.slice(1);
+            const section = document.getElementById(id);
+            if (section) {
+              section.setAttribute("tabindex", "-1");
+              section.focus({ preventScroll: true });
+            }
+          }));
+        }
+      </script>
     </header></>}
     <slot/>
     {!minimal && <footer class="site-footer">

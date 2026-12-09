@@ -48,12 +48,14 @@ for (const viewport of [
       let outsideButton = false;
       let resized = false;
       let sentAfterCheck = false;
+      let flightSince = 0;
+      let flightHold = 0;
       let centeredCheckSince = 0;
       let sentSince = 0;
       let centeredCheckHold = 0;
       let sentHold = 0;
       let everOverlapped = false;
-      const deadline = performance.now() + 6_000;
+      const deadline = performance.now() + 9_000;
       const record = () => {
         const state = button.dataset.state ?? "";
         const buttonBox = button.getBoundingClientRect();
@@ -85,6 +87,10 @@ for (const viewport of [
             box.bottom > buttonBox.bottom + 1;
         }
         const now = performance.now();
+        if (state === "flying") {
+          if (!flightSince) flightSince = now;
+          flightHold = now - flightSince;
+        }
         const iconVisible = getComputedStyle(plane).visibility === "visible";
         if (state === "checking") {
           const box = plane.getBoundingClientRect();
@@ -136,6 +142,7 @@ for (const viewport of [
         sentAfterCheck,
         centeredCheckHold,
         sentHold,
+        flightHold,
         everOverlapped,
         width,
       };
@@ -174,8 +181,9 @@ for (const viewport of [
     expect(motion.outsideButton).toBe(false);
     expect(motion.resized).toBe(false);
     expect(motion.sentAfterCheck).toBe(true);
-    expect(motion.centeredCheckHold).toBeGreaterThan(300);
-    expect(motion.sentHold).toBeGreaterThan(1050);
+    expect(motion.flightHold).toBeGreaterThan(1100);
+    expect(motion.centeredCheckHold).toBeGreaterThan(1700);
+    expect(motion.sentHold).toBeGreaterThan(1750);
     expect(motion.everOverlapped).toBe(false);
     await expect(send).toHaveAttribute("data-state", "idle");
     await expect(send.locator(".contact-send__label")).toBeVisible();
@@ -294,6 +302,8 @@ test("required fields get separate visible errors without sending", async ({
     requests++;
     await route.fulfill({ status: 200, json: { ok: true } });
   });
+  await page.clock.install({ time: new Date("2026-12-09T10:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-12-09T10:05:00Z"));
   await page.goto("/#contact");
   const form = page.locator("#contact-form");
   const send = form.getByRole("button", { name: "Send message" });
@@ -315,5 +325,11 @@ test("required fields get separate visible errors without sending", async ({
     "Write a message.",
   );
   await expect(form.locator(".contact-send__sent")).toBeHidden();
+  await page.clock.runFor(1500);
+  await expect(send.locator(".contact-send__error-icon")).toBeVisible();
+  await page.clock.runFor(600);
+  await expect(send.locator(".contact-send__error-icon")).toBeHidden();
+  await expect(send.locator(".contact-plane")).toBeVisible();
+  await expect(form.locator("#contact-email-error")).toBeVisible();
   expect(requests).toBe(0);
 });

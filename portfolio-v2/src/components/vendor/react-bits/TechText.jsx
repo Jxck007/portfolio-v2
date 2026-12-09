@@ -56,6 +56,7 @@ const TechText = ({
   draggable = true,
   bounce = 0.4,
   sweep = true,
+  letterLoop = false,
   speed = 1,
   clickKick = true,
   intro = 'none',
@@ -92,6 +93,7 @@ const TechText = ({
       draggable,
       bounce,
       sweep,
+      letterLoop,
       speed,
       clickKick,
       intro,
@@ -124,6 +126,8 @@ const TechText = ({
     let glyphs = [];
     let presence = 0;
     let clock = 0;
+    let loopClock = 0;
+    let loopTimer = 0;
     let pulse = 0;
     let placed = false;
     let dragging = -1;
@@ -204,7 +208,7 @@ const TechText = ({
       return { image, left, top };
     };
 
-    const ensureLayout = (s, ink) => {
+    const ensureLayout = (s, ink, accent) => {
       const key = [
         s.text,
         family(s),
@@ -213,6 +217,7 @@ const TechText = ({
         s.letterSpacing,
         s.align,
         ink,
+        accent,
         s.dashLength,
         s.dashGap,
         s.strokeWidth,
@@ -308,7 +313,7 @@ const TechText = ({
           cells: null,
           assembled: 0,
           index: i,
-          fill: sprite(s, next, base, false, ink),
+          fill: sprite(s, next, base, false, s.letterLoop && char === "." ? accent : ink),
           dashes: sprite(s, next, base, true, ink)
         });
       });
@@ -495,13 +500,14 @@ const TechText = ({
         [x2, y2],
         [x1, y2]
       ]) {
-        ctx.rect(Math.round(cx) - 2, Math.round(cy) - 2, 5, 5);
+        const half = s.letterLoop ? 1 : 2;
+        ctx.rect(Math.round(cx) - half, Math.round(cy) - half, half * 2 + 1, half * 2 + 1);
       }
       ctx.globalAlpha = 0.95 * a;
       ctx.fill();
       ctx.globalAlpha = 1;
 
-      if (s.specks > 0) drawSpecks(s, a, accent);
+      if (s.specks > 0 && !s.letterLoop) drawSpecks(s, a, accent);
 
       if (!s.labels) return;
       ctx.font = LABEL_FONT;
@@ -704,7 +710,7 @@ const TechText = ({
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
       const { ink, accent } = palette(s);
-      const view = ensureLayout(s, ink);
+      const view = ensureLayout(s, ink, accent);
       const damping = 2 * Math.sqrt(SPRING) * (1 - clamp01(s.bounce) * 0.96);
 
       if (s.intro !== introKind) {
@@ -784,14 +790,24 @@ const TechText = ({
         });
       }
 
-      const focus = introducing ? typing : dragging >= 0 ? dragging : active ? glyphAt(lens.x, lens.y) : -1;
+      // Preserve the original dashed outline and handles. Drive exactly one
+      // glyph at a time, with a rest between letters and between passes.
+      const looping = s.letterLoop && !reducedMotion && fontsReady;
+      if (looping) loopClock += dt;
+      const slot = Math.floor(loopClock / 0.53);
+      const phase = loopClock - slot * 0.53;
+      const loopFocus = slot < 4 && phase < 0.44 ? slot : -1;
+      const loopAlpha = smoothstep(0, 0.115, phase) * (1 - smoothstep(0.32, 0.44, phase));
+      const focus = s.letterLoop ? loopFocus
+        : introducing ? typing : dragging >= 0 ? dragging : active ? glyphAt(lens.x, lens.y) : -1;
       if (focus >= 0 && s.selection) {
         const glyph = glyphs[focus];
-        const bx1 = glyph.box.x1 + glyph.offset.x - 6;
+        const padX = s.letterLoop ? 1 : 6;
+        const bx1 = glyph.box.x1 + glyph.offset.x - padX;
         const by1 = glyph.box.y1 + glyph.offset.y - 6;
-        const bx2 = glyph.box.x2 + glyph.offset.x + 6;
+        const bx2 = glyph.box.x2 + glyph.offset.x + padX;
         const by2 = glyph.box.y2 + glyph.offset.y + 6;
-        if (frame.index < 0 || frame.alpha < 0.02) {
+        if (frame.index < 0 || frame.alpha < 0.02 || (s.letterLoop && frame.index !== focus)) {
           frame.x1 = bx1;
           frame.y1 = by1;
           frame.x2 = bx2;
@@ -804,9 +820,14 @@ const TechText = ({
         frame.y2 = approach(frame.y2, by2, dt, glide);
         frame.index = focus;
       }
-      frame.alpha = approach(frame.alpha, focus >= 0 && s.selection ? 1 : 0, dt, 0.1);
+      frame.alpha = s.letterLoop ? (focus >= 0 && s.selection ? loopAlpha : 0)
+        : approach(frame.alpha, focus >= 0 && s.selection ? 1 : 0, dt, 0.1);
 
       glyphs.forEach((glyph, i) => {
+        if (s.letterLoop) {
+          glyph.outline = i === focus ? loopAlpha : 0;
+          return;
+        }
         const target = introducing
           ? introKind === 'type' && (i === typing || (typing >= 0 && i > typing))
             ? 1
@@ -886,7 +907,16 @@ const TechText = ({
         (guideAlpha > 0.005 && guideAlpha < 0.995) ||
         Math.abs(presence - (s.reveal === 'area' && active && dragging < 0 ? 1 : 0)) > 0.002 ||
         (frame.alpha > 0.01 && frame.alpha < 0.99);
-      if ((active || settling) && visible && alive) raf = requestAnimationFrame(tick);
+      if (s.letterLoop) {
+        container.dataset.loopGlyph = focus < 0 ? "" : glyphs[focus]?.char ?? "";
+        if (!looping || !visible || !alive || document.hidden) return;
+        if (slot < 4) raf = requestAnimationFrame(tick);
+        else if (!loopTimer) loopTimer = window.setTimeout(() => {
+          loopTimer = 0;
+          loopClock = 0;
+          wake();
+        }, 2100);
+      } else if ((active || settling) && visible && alive) raf = requestAnimationFrame(tick);
     };
 
     const wake = () => {
@@ -907,6 +937,7 @@ const TechText = ({
       pointer.y = e.clientY - rect.top;
     };
     const onMove = e => {
+      if (settingsRef.current?.letterLoop) return;
       locate(e);
       pointer.inside = true;
       wake();
@@ -956,6 +987,8 @@ const TechText = ({
       wake();
     };
 
+    const onVisibility = () => { if (!document.hidden) wake(); };
+    document.addEventListener('visibilitychange', onVisibility);
     container.addEventListener('pointermove', onMove, { passive: true });
     container.addEventListener('pointerenter', onMove, { passive: true });
     container.addEventListener('pointerdown', onDown, { passive: true });
@@ -988,6 +1021,8 @@ const TechText = ({
       alive = false;
       delete container.dataset.techReady;
       cancelAnimationFrame(raf);
+      clearTimeout(loopTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
       wakeRef.current = () => {};
       resizeObserver.disconnect();
       window.removeEventListener('resize', resize);
