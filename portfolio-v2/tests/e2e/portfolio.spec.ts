@@ -8,7 +8,7 @@ test("the homepage keeps one visible typographic hero and a single primary actio
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const hero = page.locator(".hero");
-  await expect(hero).toContainText("Jegadeesh Nandakumar");
+  await expect(hero).not.toContainText("Jegadeesh Nandakumar");
   await expect(hero).toContainText(
     "DevOps · Cloud Infrastructure · Automation",
   );
