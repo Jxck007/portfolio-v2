@@ -22,37 +22,30 @@ function watchTheme(change: () => void) {
   return () => observer.disconnect();
 }
 
-export default function HeroArtwork({
-  light,
-  dark,
-  portrait = false,
-}: {
-  light: string;
-  dark: string;
-  portrait?: boolean;
-}) {
+export default function HeroArtwork({ src }: { src: string }) {
   const reduce = useSyncExternalStore(watchMotion, readMotion, motionOff);
   const night = useSyncExternalStore(watchTheme, readTheme, fallbackTheme);
   return (
     <div className="hero-artwork__mount">
       {!reduce && (
         <DitherVeil
-          src={night ? dark : light}
-          fit={portrait ? "cover" : "contain"}
+          src={src}
+          cutout
+          fit="contain"
           className="hero-artwork__veil"
-          pattern="bayer"
-          pixelSize={2.2}
-          palette={portrait ? "duotone" : "rgb"}
-          levels={10}
-          inkColor="#191916"
-          paperColor="#F4F0E7"
-          contrast={1}
-          brightness={night ? 0.035 : 0.095}
-          revealRadius={108}
-          softness={0.68}
+          pattern="noise"
+          pixelSize={2}
+          palette="duotone"
+          levels={2}
+          inkColor={night ? "#191916" : "#F4F0E7"}
+          paperColor={night ? "#F1E9DD" : "#312722"}
+          contrast={1.12}
+          brightness={0.085}
+          revealRadius={100}
+          softness={0.66}
           linger={0.42}
-          rimColor={night ? "#FF936A" : "#C84619"}
-          rim={0.04}
+          rimColor={night ? "#FF936A" : "#A3320C"}
+          rim={0.05}
           reverse={false}
           wander={false}
           clickBurst={false}

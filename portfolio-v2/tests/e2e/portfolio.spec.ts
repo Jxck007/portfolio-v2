@@ -50,7 +50,8 @@ test("logo tracks expose names and one shared motion control", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#about");
+  // The career profile now sits between About and the visibility-hydrated stack.
+  await page.goto("/#stack");
   const infrastructure = page.getByRole("region", {
     name: "Infrastructure and cloud technologies",
   });

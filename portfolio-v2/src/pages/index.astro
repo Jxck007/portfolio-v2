@@ -6,14 +6,11 @@ import TechnologyMatrix from "../components/TechnologyMatrix.astro";
 import HeroArtwork from "../components/HeroArtwork";
 import PortfolioBackdrop from "../components/PortfolioBackdrop";
 import ContactSection from "../components/ContactSection.astro";
+import CareerProfile from "../components/CareerProfile.astro";
 import "../styles/motion.css";
-// A single local portrait can replace the orbit in both themes without introducing a remote image.
-const portraits = import.meta.glob<string>("../assets/hero/portrait.{avif,webp,jpg,png}", {
-  eager: true, import: "default", query: "?url",
-});
-const portrait = Object.values(portraits)[0];
-const artLight = `${import.meta.env.BASE_URL}hero-artwork/signal-orbit-light.svg`;
-const artDark = `${import.meta.env.BASE_URL}hero-artwork/signal-orbit-dark.svg`;
+import bustSource from "../assets/hero/obsidian-bust.webp?url";
+import bustLight from "../assets/hero/obsidian-bust-light.webp?url";
+import bustDark from "../assets/hero/obsidian-bust-dark.webp?url";
 const resume = `${import.meta.env.BASE_URL}documents/jegadeesh-nandakumar-resume.pdf`;
 const linkedIn = "https://www.linkedin.com/in/jegadeesh-nandakumar/";
 const identity = {
@@ -37,6 +34,14 @@ const identity = {
   jsonLd={identity}
   portfolioHome
 >
+  <script is:inline>
+    if (!location.hash &&
+        performance.getEntriesByType("navigation")[0]?.type === "reload" &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Disable native restoration before it can override the opening's top-of-page reset.
+      history.scrollRestoration = "manual";
+    }
+  </script>
   <main id="main" class="portfolio-content">
     <div class="portfolio-grid" aria-hidden="true"><PortfolioBackdrop client:idle /></div>
     <section class="hero" aria-labelledby="hero-title">
@@ -59,22 +64,22 @@ const identity = {
           <p class="hero__role">DevOps · Cloud Infrastructure · Automation</p>
           <a class="action action--primary" href="#work">Explore work <span aria-hidden="true">↓</span></a>
         </div>
-        <div class:list={["hero-artwork", {"hero-artwork--portrait": portrait}]} aria-hidden={portrait ? undefined : "true"}>
-          {portrait ? <img src={portrait} width="640" height="720" alt="Portrait of Jegadeesh Nandakumar" fetchpriority="high" /> : <>
-          <img class="hero-artwork__light" src={artLight} alt="" width="760" height="610" fetchpriority="high" />
-          <img class="hero-artwork__dark" src={artDark} alt="" width="760" height="610" fetchpriority="high" />
-          </>}
-          <HeroArtwork light={portrait || artLight} dark={portrait || artDark} portrait={Boolean(portrait)} client:visible />
+        <div class="hero-artwork hero-artwork--bust" aria-hidden="true">
+          <img class="hero-artwork__light" src={bustLight} alt="" width="510" height="590" fetchpriority="high" />
+          <img class="hero-artwork__dark" src={bustDark} alt="" width="510" height="590" fetchpriority="high" />
+          <HeroArtwork src={bustSource} client:visible />
         </div>
       </div>
     </section>
 
     <section id="about" class="about" aria-labelledby="about-title">
       <div class="intro-line" data-reveal>
-        <h2 id="about-title" class="visually-hidden">About</h2>
-        <p class="about__lead">I’m a computer science engineering student with three months of DevOps internship experience across Kubernetes, AWS, GitOps, observability and load testing.</p>
+        <h2 id="about-title" class="about__heading">About me<span class="accent-text">.</span></h2>
+        <p class="about__lead">I’m a computer science and engineering student. I like making deployments repeatable and giving teams enough visibility to catch problems before users do.</p>
       </div>
     </section>
+
+    <CareerProfile />
 
     <section id="stack" class="stack" aria-labelledby="stack-title">
       <div class="section-heading stack-heading" data-reveal>
@@ -85,7 +90,7 @@ const identity = {
 
     <section id="work" class="work" aria-labelledby="work-title">
       <div class="section-heading section-heading--work" data-reveal>
-        <h2 id="work-title">Selected <span class="accent-text">work.</span></h2>
+        <h2 id="work-title">Projects<span class="accent-text">.</span></h2>
       </div>
       <div data-reveal><FeaturedProjects projects={featuredProjects} /></div>
     </section>
@@ -103,18 +108,29 @@ const identity = {
     const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      if (!hero || !opening || !skip || location.hash || scrollY > 80) return;
+      if (!hero || !opening || !skip || location.hash) return;
+      const reload = performance.getEntriesByType("navigation").some(
+        (entry) => (entry as PerformanceNavigationTiming).type === "reload",
+      );
+      if (scrollY > 80 && !reload) return;
       let seen = false;
       try {
         seen = sessionStorage.getItem("jxck-intro-v25") === "seen";
         if (!seen) sessionStorage.setItem("jxck-intro-v25", "seen");
       } catch { return; }
-      if (seen || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency < 3)) return;
+      if (seen && !reload) return;
+      if (reload) {
+        const reset = () => window.scrollTo({top: 0, behavior: "instant"});
+        reset();
+        if (document.readyState !== "complete") {
+          window.addEventListener("load", () => requestAnimationFrame(reset), {once:true});
+        }
+        window.addEventListener("pageshow", () => requestAnimationFrame(reset), {once:true});
+      }
 
       const glyphs = hero.querySelectorAll(".hero__glyph");
       const glints = hero.querySelectorAll(".hero__glint");
       const details = hero.querySelectorAll(".hero__identity, .hero__headline, .hero__role, .action--primary");
-      if (document.fonts.status !== "loaded" && performance.now() > 850) return;
       opening.hidden = false;
       const controls = new AbortController();
       const options = {signal: controls.signal};
@@ -131,10 +147,10 @@ const identity = {
       };
       const timeline = gsap.timeline({onComplete: () => finish()});
       timeline
-        .from(glyphs, {yPercent:109, xPercent:-3, duration:0.72, stagger:0.065, ease:"power4.out"}, 0)
-        .fromTo(glints, {clipPath:"inset(0 100% 0 0)", opacity:0.78}, {clipPath:"inset(0 0% 0 0)", opacity:0, ease:"power2.out", duration:0.42, stagger:0.055}, 0.35)
-        .to(opening, {clipPath:"inset(0 0 100% 0)", duration:0.50, ease:"power3.inOut"}, 0.82)
-        .from(details, {y:16, opacity:0, duration:0.42, stagger:0.04, ease:"power2.out"}, 0.90);
+        .from(glyphs, {yPercent:109, xPercent:-3, duration:1.02, stagger:0.095, ease:"power4.out"}, 0)
+        .fromTo(glints, {clipPath:"inset(0 100% 0 0)", opacity:0.78}, {clipPath:"inset(0 0% 0 0)", opacity:0, ease:"power2.out", duration:0.64, stagger:0.075}, 0.52)
+        .to(opening, {clipPath:"inset(0 0 100% 0)", duration:0.66, ease:"power3.inOut"}, 1.35)
+        .from(details, {y:16, opacity:0, duration:0.53, stagger:0.05, ease:"power2.out"}, 1.43);
 
       skip.addEventListener("click", () => finish(true), options);
       action?.addEventListener("focus", () => finish(), options);

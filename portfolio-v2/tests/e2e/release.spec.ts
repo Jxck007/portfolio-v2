@@ -108,10 +108,12 @@ test("opening is brief, skippable and settles into the actual hero", async ({
   await expect(primary).toBeVisible();
   await expect(primary).toBeFocused();
   await page.reload();
+  await expect(skip).toBeVisible();
+  await skip.click();
   await expect(skip).toBeHidden();
 });
 
-test("project case files show both titles and direct reduced-motion links", async ({
+test("project case files show all three titles and direct reduced-motion links", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -128,6 +130,8 @@ test("project case files show both titles and direct reduced-motion links", asyn
     await expect(
       entry.getByRole("link", { name: /Read case study/ }),
     ).toHaveAttribute("href", `/work/${project.slug}/`);
+    await expect(stage.locator("details[open]")).toHaveCount(1);
+    await entry.locator("summary").click();
   }
   await expect(
     stage.getByRole("button", { name: "Case files folder" }),
@@ -136,6 +140,11 @@ test("project case files show both titles and direct reduced-motion links", asyn
   await expect(stage.getByRole("button", { name: "Next project" })).toHaveCount(
     0,
   );
+  const firstEntry = stage.getByRole("article", { name: "JLPT Seat Watcher" });
+  if (!((await firstEntry.locator("details").getAttribute("open")) === "")) {
+    await firstEntry.locator("summary").click();
+  }
+  await expect(stage.locator("details[open]")).toHaveCount(1);
   const first = stage.getByRole("link", {
     name: /Read case study: JLPT Seat Watcher/,
   });
@@ -150,20 +159,32 @@ test("the project folder opens, restores keyboard focus and routes a case file",
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#work");
   const folder = page.getByRole("button", { name: "Case files folder" });
-  const forge = page.getByRole("button", {
-    name: "Open project details: Forge Resume",
+  const bloom = page.getByRole("button", {
+    name: "Open project details: Bloom With Me",
   });
+  const stage = page.locator(".case-files");
+  const height = await stage.evaluate((el) => el.clientHeight);
   await expect(folder).toHaveAttribute("aria-expanded", "false");
   await folder.press("Enter");
   await expect(folder).toHaveAttribute("aria-expanded", "true");
-  await expect(forge).toBeVisible();
-  await forge.focus();
-  await forge.press("Escape");
+  await expect(stage.locator(".case-files__index")).toBeHidden();
+  await expect
+    .poll(async () => {
+      const box = await stage.boundingBox();
+      const trigger = await folder.boundingBox();
+      return box && trigger
+        ? Math.abs(trigger.x + trigger.width / 2 - box.x - box.width / 2)
+        : Infinity;
+    })
+    .toBeLessThan(8);
+  await expect(bloom).toBeVisible();
+  await bloom.focus();
+  await bloom.press("Escape");
   await expect(folder).toBeFocused();
   await expect(folder).toHaveAttribute("aria-expanded", "false");
   await folder.press("Space");
-  await forge.press("Enter");
-  const detail = page.locator("#case-file-forge-resume");
+  await bloom.press("Enter");
+  const detail = page.locator("#case-file-bloom-with-me");
   await expect(detail).toHaveAttribute("open", "");
   await expect(
     page.locator("#case-file-jlpt-seat-watcher"),
@@ -172,9 +193,17 @@ test("the project folder opens, restores keyboard focus and routes a case file",
     detail.getByRole("link", { name: /Read case study/ }),
   ).toBeVisible();
   await expect(detail.locator("summary")).toBeFocused();
+  await expect(detail.locator(".case-file__details")).toContainText(
+    "Bloom With Me",
+  );
+  await expect(stage.locator(".case-file__summary").first()).toBeHidden();
+  expect(await stage.evaluate((el) => el.clientHeight)).toBe(height);
+  await detail.locator("summary").press("Escape");
+  await expect(detail).not.toHaveAttribute("open", "");
+  await expect(bloom).toBeFocused();
 });
 
-test("project folder opens with touch and offers only the two case studies", async ({
+test("project folder opens with touch and offers all three case studies", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -188,18 +217,18 @@ test("project folder opens with touch and offers only the two case studies", asy
     const folder = page.getByRole("button", { name: "Case files folder" });
     await folder.tap();
     const items = page.getByRole("button", { name: /Open project details:/ });
-    await expect(items).toHaveCount(2);
-    const forge = page.getByRole("button", {
-      name: "Open project details: Forge Resume",
+    await expect(items).toHaveCount(3);
+    const bloom = page.getByRole("button", {
+      name: "Open project details: Bloom With Me",
     });
-    const image = forge.locator("img");
+    const image = bloom.locator("img");
     await expect
       .poll(() =>
         image.evaluate((node) => (node as HTMLImageElement).naturalWidth),
       )
       .toBeGreaterThan(0);
-    await forge.tap();
-    const detail = page.locator("#case-file-forge-resume");
+    await bloom.tap();
+    const detail = page.locator("#case-file-bloom-with-me");
     await expect(detail).toHaveAttribute("open", "");
     await expect(
       page.locator("#case-file-jlpt-seat-watcher"),
@@ -284,6 +313,10 @@ test("the minimal alert swarm preserves real 404 and one recovery link", async (
   );
   await expect(page.getByRole("navigation")).toHaveCount(0);
   await expect(page.getByRole("button")).toHaveCount(0);
+  const theme = page.getByRole("switch", { name: "Dark appearance" });
+  const wasDark = (await theme.getAttribute("aria-checked")) === "true";
+  await theme.click();
+  await expect(theme).toHaveAttribute("aria-checked", String(!wasDark));
   await expect(page.getByRole("link")).toHaveCount(1);
   await expect(page.locator("body")).not.toContainText(
     /Route Relay|Selected work|Field notes/i,

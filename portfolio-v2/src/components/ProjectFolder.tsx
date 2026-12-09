@@ -14,6 +14,7 @@ export default function ProjectFolder({
   projects: FolderProject[];
 }) {
   const [ready, setReady] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("dark");
 
   useEffect(() => {
@@ -22,10 +23,17 @@ export default function ProjectFolder({
       setTheme(root.dataset.theme === "light" ? "light" : "dark");
     };
     syncTheme();
+    const query = window.matchMedia("(max-width: 670px)");
+    const syncSize = () => setCompact(query.matches);
+    syncSize();
+    query.addEventListener("change", syncSize);
     const observer = new MutationObserver(syncTheme);
     observer.observe(root, { attributeFilter: ["data-theme"] });
     setReady(true);
-    return () => observer.disconnect();
+    return () => {
+      query.removeEventListener("change", syncSize);
+      observer.disconnect();
+    };
   }, []);
 
   if (!ready) return <div className="project-folder__placeholder" />;
@@ -40,7 +48,7 @@ export default function ProjectFolder({
         tabPosition="right"
         color="#ba512d"
         paperColor="#f5eee1"
-        size={1}
+        size={compact ? 0.74 : 1}
         draggable={false}
         zoomOnClick={false}
         peek={false}
@@ -66,7 +74,7 @@ export default function ProjectFolder({
             <span>{project.type}</span>
             <strong>{project.title}</strong>
             {project.image ? (
-              <img src={project.image} alt="" width={1280} height={570} />
+              <img src={project.image} alt="" width={640} height={300} />
             ) : (
               <span className="project-folder__flow">
                 Schedule

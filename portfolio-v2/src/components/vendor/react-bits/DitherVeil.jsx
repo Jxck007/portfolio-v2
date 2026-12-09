@@ -268,6 +268,7 @@ uniform float uIntro;
 uniform float uHold;
 uniform vec3 uMatte;
 uniform float uKey;
+uniform float uCutout;
 uniform vec2 uSize;
 uniform vec4 uBursts[4];
 uniform float uBurstWidth;
@@ -363,12 +364,19 @@ void main() {
   vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
   float spread = length((cellUv - 0.5) * aspect) / length(aspect * 0.5);
   float appear = step(spread * 0.72 + bayer(cell + vec2(3.0, 5.0)) * 0.28, uIntro * 1.001);
-  fragColor = vec4(mix(uInk, color, appear), 1.0);
+  // A cutout preserves the photograph's real alpha instead of putting a matte
+  // behind it. In dithered areas, zero-level cells let the host backdrop through.
+  float silhouette = texture(tImage, photoUv).a * within(photoUv);
+  float mixPhoto = step(low + uRim, shown);
+  float dots = smoothstep(0.0, 0.45, level.r);
+  float alpha = mix(1.0, silhouette * mix(dots, 1.0, mixPhoto) * appear, uCutout);
+  fragColor = vec4(mix(uInk, color, appear), alpha);
 }
 `;
 
 const DitherVeil = ({
   src,
+  cutout = false,
   fit = 'contain',
   pattern = 'floyd',
   pixelSize = 2,
@@ -422,9 +430,9 @@ const DitherVeil = ({
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
+    const gl = canvas.getContext('webgl2', { alpha: cutout, premultipliedAlpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
     if (!gl || !src || reducedMotion) return undefined;
-    const renderer = new Renderer({ canvas, dpr: Math.min(window.devicePixelRatio || 1, 1.5), alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
+    const renderer = new Renderer({ canvas, dpr: Math.min(window.devicePixelRatio || 1, 1.5), alpha: cutout, premultipliedAlpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
     canvas.style.display = 'block';
     canvas.style.width = '100%';
     canvas.style.height = '100%';
@@ -497,6 +505,7 @@ const DitherVeil = ({
       uHold: { value: HOLD },
       uMatte: { value: [0, 0, 0] },
       uKey: { value: 0 },
+      uCutout: { value: cutout ? 1 : 0 },
       uSize: { value: [1, 1] },
       uBursts: { value: Array.from({ length: MAX_BURSTS * 4 }, () => 0) },
       uBurstWidth: { value: 60 }
@@ -833,7 +842,7 @@ const DitherVeil = ({
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-  }, [src]);
+  }, [src, cutout]);
 
   return <div ref={containerRef} className={`dither-veil ${className}`.trim()} style={style} />;
 };

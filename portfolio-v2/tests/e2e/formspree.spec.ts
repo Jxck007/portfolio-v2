@@ -35,7 +35,7 @@ for (const accepted of [true, false]) {
     await page.getByRole("button", { name: "Send message" }).click();
     await expect(page.locator("#contact-feedback")).toHaveText(
       accepted
-        ? "Your message was accepted for delivery. Thank you."
+        ? "Sent! Your message was accepted for delivery."
         : "Please complete the spam check.",
     );
     await expect(

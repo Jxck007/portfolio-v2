@@ -9,39 +9,53 @@ interface Props {
 }
 
 const { projects } = Astro.props;
+const thumbnails: Record<string, string> = {
+  "bill-ease": "/project-visuals/bill-ease-flow.svg",
+  "bloom-with-me": "/project-visuals/bloom-with-me.svg",
+};
+const briefs: Record<string, string> = {
+  "bill-ease": "A Tamil–English invoicing app with protected document delivery.",
+  "bloom-with-me": "A storybook garden game playable by touch, gesture, or voice.",
+  "jlpt-seat-watcher": "A scheduled Python workflow for seat-availability checks.",
+};
 const folderProjects: FolderProject[] = projects.map((project) => ({
   title: project.title,
   detailsId: `case-file-${project.slug}`,
-  type: project.slug === "jlpt-seat-watcher" ? "Automation" : "Application",
-  image: project.slug === "forge-resume" ? project.image : undefined,
+  type: project.slug === "jlpt-seat-watcher" ? "Automation" : project.slug === "bloom-with-me" ? "Web game" : "Business app",
+  image: thumbnails[project.slug],
 }));
 ---
 
-<div class="case-files">
+<div class="case-files" data-case-files>
   <div class="case-files__index">
     {projects.map((project) => {
-      const isWatcher = project.slug === "jlpt-seat-watcher";
+      const thumbnail = thumbnails[project.slug];
       return (
         <article class="case-file" aria-labelledby={`case-${project.slug}`}>
           <h3 id={`case-${project.slug}`}>{project.title}</h3>
           <p class="case-file__summary">
-            {isWatcher ? "A scheduled Python workflow for seat-availability checks." : "A résumé builder with local editing and optional AI assistance."}
+            {briefs[project.slug] ?? project.summary}
           </p>
-          <details id={`case-file-${project.slug}`} class="case-file__disclosure">
+          <details id={`case-file-${project.slug}`} class="case-file__disclosure" name="portfolio-cases">
             <summary aria-label={`Project details: ${project.title}`}>
               <span class="case-file__mark" aria-hidden="true">+</span>
             </summary>
             <div class="case-file__details">
-              <p>{project.choice}</p>
+              <p class="case-file__eyebrow">Case file</p>
+              <h4>{project.title}</h4>
+              <p class="case-file__technology">{project.choice}</p>
               <p class="case-file__stack">{project.tags}</p>
-              {!isWatcher && (
-                <img src={project.image} alt={project.imageAlt} width={project.imageSize?.width ?? 1280} height={project.imageSize?.height ?? 570} loading="lazy" decoding="async" />
-              )}
               <a class="case-file__link" href={`/work/${project.slug}/`} aria-label={`Read case study: ${project.title}`}>
                 Read case study
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12 12 4M5 4h7v7" /></svg>
               </a>
               <a class="case-file__link" href={project.url} aria-label={`${project.title} on GitHub`}>GitHub</a>
+              {project.slug === "bloom-with-me" && project.liveUrl && (
+                <a class="case-file__link" href={project.liveUrl}>Try the garden</a>
+              )}
+              {thumbnail && (
+                <img src={thumbnail} alt={project.slug === "bill-ease" ? "Source-derived diagram: add invoice details, export as a PDF, then verify identity for protected delivery." : project.imageAlt} width={640} height={300} loading="lazy" decoding="async" />
+              )}
             </div>
           </details>
         </article>
@@ -52,3 +66,54 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
     <ProjectFolder projects={folderProjects} client:visible />
   </div>
 </div>
+
+<script>
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-case-files]")) {
+    stage.dataset.enhanced = "true";
+    let lastFolderItem: HTMLElement | undefined;
+    const folder = stage.querySelector<HTMLElement>(".project-folder");
+    const syncFolder = () => {
+      if (folder) folder.inert = stage.querySelector(".case-file__disclosure[open]") !== null;
+    };
+    const rememberFolderItem = (event: Event) => {
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        const item = target.closest<HTMLElement>("[data-folder-item]");
+        if (item) lastFolderItem = item;
+      }
+    };
+    stage.addEventListener("click", rememberFolderItem, true);
+    stage.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") rememberFolderItem(event);
+      if (event.key !== "Escape") return;
+      const selected = stage.querySelector<HTMLDetailsElement>(".case-file__disclosure[open]");
+      if (!selected) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const folderItem = lastFolderItem;
+      lastFolderItem = undefined;
+      selected.open = false;
+      syncFolder();
+      const folderButton = stage.querySelector<HTMLButtonElement>(".folder-control");
+      if (folderItem?.getAttribute("role") === "button") folderItem.focus({ preventScroll: true });
+      else if (folderItem && folderButton) folderButton.focus({ preventScroll: true });
+      else selected.querySelector("summary")?.focus({ preventScroll: true });
+    }, true);
+    stage.addEventListener("toggle", (event) => {
+      if (!(event.target instanceof HTMLDetailsElement)) return;
+      const details = event.target;
+      syncFolder();
+      if (details.open) {
+        // The native group also works before hydration and with scripts disabled.
+        for (const previous of stage.querySelectorAll<HTMLDetailsElement>("details[open]")) {
+          if (previous !== details) previous.open = false;
+        }
+      } else if (lastFolderItem && details.querySelector("summary") === document.activeElement) {
+        const folderItem = lastFolderItem;
+        lastFolderItem = undefined;
+        if (folderItem.getAttribute("role") === "button") folderItem.focus({ preventScroll: true });
+        else stage.querySelector<HTMLButtonElement>(".folder-control")?.focus({ preventScroll: true });
+      }
+    }, true);
+  }
+</script>

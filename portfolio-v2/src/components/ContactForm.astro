@@ -50,7 +50,7 @@ const body = plane?.querySelector<SVGPathElement>('.plane-body');
 const crease = plane?.querySelector<SVGPathElement>('.plane-crease');
 const trail = plane?.querySelector<SVGPathElement>('.plane-trail');
 const lettermarks = plane?.querySelector<SVGPathElement>('.plane-lettermarks');
-const readyText = "Your message was accepted for delivery. Thank you.";
+const readyText = "Sent! Your message was accepted for delivery.";
 const timeoutMs = 12000;
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const paper = "M6 4 24 4 24 26 6 26Z";
@@ -76,6 +76,50 @@ if (form && button && status && plane && body && crease && trail && lettermarks)
       timeline.eventCallback('onComplete', finish);
       timeline.play();
     });
+
+  const flyAcrossContact = async () => {
+    const bounds = form.closest('.contact-composition')?.getBoundingClientRect();
+    const origin = button.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
+    const size = viewportWidth < 680 ? 34 : 47;
+    const half = size / 2;
+    const left = Math.max(half, (bounds?.left ?? 0) + half);
+    const right = Math.min(viewportWidth - half, (bounds?.right ?? viewportWidth) - half);
+    if (right - left < size || origin.bottom < 0 || origin.top > viewportHeight) return;
+
+    const baseline = gsap.utils.clamp(85, viewportHeight - half - 10, origin.top + origin.height / 2);
+    const rise = Math.min(baseline - half - 12, (right - left) * 0.17, 98);
+    const flight = plane.cloneNode(true) as SVGSVGElement;
+    flight.classList.add('contact-flight-plane');
+    flight.setAttribute('aria-hidden', 'true');
+    gsap.set(flight, { clearProps: 'all' });
+    gsap.set(flight.querySelector('.plane-trail'), { opacity: 0.85 });
+    gsap.set(flight, { width: size, height: size, x: left - half, y: baseline - half, rotation: -10, opacity: 0 });
+    document.body.append(flight);
+
+    const step = { progress: 0 };
+    try {
+      await animate(gsap.timeline({ paused: true })
+        .to(flight, { opacity: 1, duration: 0.15 }, 0)
+        .to(step, {
+          progress: 1,
+          duration: 1.04,
+          ease: 'power1.inOut',
+          onUpdate: () => {
+            const t = step.progress;
+            gsap.set(flight, {
+              x: left + (right - left) * t - half,
+              y: baseline - half - rise * Math.sin(Math.PI * t),
+              rotation: -6 - 15 * Math.cos(Math.PI * t),
+            });
+          },
+        }, 0.08)
+        .to(flight, { opacity: 0, duration: 0.17 }, 1.1), 1400);
+    } finally {
+      flight.remove();
+    }
+  };
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -130,27 +174,11 @@ if (form && button && status && plane && body && crease && trail && lettermarks)
       // Don't discard a new draft if the visitor edits during a slow request.
       const current = new FormData(form);
       if (['name', 'email', 'message'].every((field) => current.get(field) === data.get(field))) form.reset();
-      setState('flying', result.message);
       if (animated && !motion.matches && !document.hidden) {
-        const box = plane.getBoundingClientRect();
-        const x = Math.min(200, Math.max(40, window.innerWidth - box.right - 40));
-        const y = Math.min(145, Math.max(42, box.top - 32));
-        const step = { t: 0 };
-        await animate(gsap.timeline({ paused: true })
-          .set(trail, { opacity: 0.8 })
-          .to(step, {
-            t: 1, duration: 0.65, ease: 'power2.in',
-            onUpdate: () => {
-              const t = step.t;
-              gsap.set(plane, {
-                x: x * t, y: -y * (1.7 * t - 0.7 * t ** 2),
-                rotation: -10 - 20 * t, scale: 1 - 0.32 * t,
-                opacity: 1 - Math.max(0, t - 0.6) / 0.4,
-              });
-            },
-          }), 760);
+        setState('flying');
+        await flyAcrossContact();
       }
-      setState('success');
+      setState('success', result.message);
     } else {
       setState('error', result.message);
       if (animated && !motion.matches && !document.hidden) {
@@ -202,7 +230,13 @@ if (form && button && status && plane && body && crease && trail && lettermarks)
   .contact-send__figure { width: 27px; height: 27px; flex: none; pointer-events: none; }
   .contact-plane { display: block; width: 100%; height: 100%; overflow: visible; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
   .plane-trail, .plane-lettermarks { opacity: 0; }
-  .contact-send[data-state="flying"] .contact-plane { color: var(--accent-contrast); }
+  .contact-send[data-state="flying"] .contact-send__figure { visibility: hidden; }
+  .contact-flight-plane {
+    position: fixed; inset: 0 auto auto 0; z-index: 12; pointer-events: none;
+    color: var(--accent-contrast);
+    filter: drop-shadow(0 1px 2px var(--paper));
+  }
+  .contact-action:has([data-state="success"]) .contact-feedback { color: var(--ink); font-weight: 650; }
   .contact-feedback { min-height: 20px; margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
   .contact-action:has([data-state="error"]) .contact-feedback { color: var(--accent-contrast); }
   @container (min-width: 27rem) {

@@ -244,11 +244,20 @@ button { cursor: pointer; }
   pointer-events:none;
   mask-image:linear-gradient(90deg, transparent 0%, #000 24%, #000 83%, transparent);
 }
+:root {
+  --grid-dot: color-mix(in srgb, #6a452d 29%, transparent);
+}
+:root[data-theme="dark"] {
+  --grid-dot: color-mix(in srgb, #b9a488 20%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --grid-dot: color-mix(in srgb, #b9a488 20%, transparent); }
+}
 .portfolio-grid::before {
   content:"";
   position:absolute;
   inset:0;
-  background:radial-gradient(circle, color-mix(in srgb, var(--ink) 13%, transparent) .8px, transparent 1.15px) center / 26px 26px;
+  background:radial-gradient(circle, var(--grid-dot) .93px, transparent 1.22px) center / 26px 26px;
 }
 .portfolio-grid:has([data-grid-ready])::before { display:none; }
 .portfolio-grid__mount { position:absolute; inset:0; }
@@ -256,23 +265,30 @@ button { cursor: pointer; }
 .portfolio-home .wordmark { font-size:24px; letter-spacing:-.065em; }
 .wordmark__accent { color:var(--accent-contrast); }
 .portfolio-home .hero__headline {
-  font-weight:650;
-  font-size:clamp(35px,5.35vw,90px);
-  letter-spacing:-.071em;
+  font-weight:860;
+  font-size:clamp(39px,5.95vw,101px);
+  letter-spacing:-.059em;
   line-height:.94;
 }
 @media (max-width: 740px) {
   .portfolio-home .site-nav { gap:clamp(12px,4vw,26px); }
-  .portfolio-home .hero__headline { font-size:clamp(38px,9vw,60px); }
+  .portfolio-home .hero__headline { font-size:clamp(38px,9.6vw,65px); }
 }
 @media (forced-colors: active) { .portfolio-grid { display:none; } }
-.hero-artwork--portrait {
-  aspect-ratio: 5 / 6;
-  max-width: 470px;
-  justify-self: end;
-  mask-image: linear-gradient(#000 75%, transparent);
+.hero-artwork--bust {
+  aspect-ratio: 510 / 590;
+  inline-size: min(100%, clamp(280px, 37vw, 500px));
+  justify-self: center;
+  mask-image: linear-gradient(#000 78%, transparent 99%);
 }
-.hero-artwork--portrait img { height:100%; object-fit:cover; object-position:center 36%; }
+.hero-artwork--bust img { height:100%; object-fit:contain; }
+.about__heading {
+  font-size:clamp(29px,4vw,54px);
+  line-height:1;
+  font-weight:780;
+  letter-spacing:-.063em;
+  margin:0;
+}
 @media (max-width: 740px) {
-  .hero-artwork--portrait { max-width: min(100%, 360px); justify-self:center; }
+  .hero-artwork--bust { inline-size:min(100%,325px); }
 }

@@ -1,0 +1,83 @@
+---
+const credentials = [
+  {
+    title: "Student Automation Developer Associate",
+    issuer: "UiPath Academic Alliance",
+    date: "Nov 2025",
+    datetime: "2025-11",
+    url: "https://credentials.uipath.com/32c96f0e-0eec-44a1-b2c1-47605f4d2631",
+  },
+  {
+    title: "Python 101 for Data Science",
+    issuer: "Cognitive Class",
+    date: "Jun 2025",
+    datetime: "2025-06",
+    url: "https://courses.cognitiveclass.ai/certificates/d4c4871f2d874372ac10063454d981fd",
+  },
+];
+---
+
+<div class="career-profile">
+  <section class="career-profile__experience" aria-labelledby="experience-title" data-reveal>
+    <h2 id="experience-title">Experience<span class="accent-text">.</span></h2>
+    <div class="career-profile__entry">
+      <div>
+        <h3>DevOps Intern</h3>
+        <p class="career-profile__org">Embryo One <span>· ISMO Bio-Photonics</span></p>
+      </div>
+      <p class="career-profile__date"><time datetime="2026-09">Sep</time>–<time datetime="2026-12">Dec 2026</time></p>
+      <ul>
+        <li>Supported Kubernetes deployments and AWS infrastructure for healthcare software, using GitHub Actions for CI/CD and Argo CD for GitOps.</li>
+        <li>Monitored metrics and logs with Grafana, Prometheus, Loki and Grafana Alloy, and ran load tests with k6.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="career-profile__credentials" data-reveal>
+    <section aria-labelledby="education-title">
+      <h2 id="education-title">Education<span class="accent-text">.</span></h2>
+      <h3>B.E. Computer Science and Engineering</h3>
+      <p class="career-profile__org">Rajalakshmi Institute of Technology, Chennai</p>
+      <p class="career-profile__date">Started <time datetime="2024">2024</time> · Expected graduation <time datetime="2028">2028</time></p>
+    </section>
+    <section aria-labelledby="certifications-title">
+      <h2 id="certifications-title">Certifications<span class="accent-text">.</span></h2>
+      <ul class="career-profile__certs">
+        {credentials.map(({title, issuer, date, datetime, url}) => (
+          <li>
+            <a href={url}>{title} <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12 12 4M5 4h7v7" /></svg></a>
+            <span class="career-profile__issuer">{issuer} · <time datetime={datetime}>{date}</time></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<style>
+.career-profile { width:min(calc(100% - var(--gutter)*2),var(--content)); margin:0 auto clamp(86px,10vw,140px); }
+.career-profile__experience { display:grid; grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr); gap:clamp(20px,4vw,70px); padding-block:24px clamp(32px,5vw,68px); border-block-start:1px solid var(--line); }
+.career-profile h2 { margin:0; font-size:clamp(29px,4vw,54px); line-height:1; font-weight:780; letter-spacing:-.063em; }
+.career-profile h3 { margin:0; font-size:clamp(20px,2.5vw,37px); line-height:1.12; letter-spacing:-.043em; font-weight:710; }
+.career-profile__entry { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; column-gap:16px; }
+.career-profile__entry ul { grid-column:1/-1; margin:14px 0 0; padding-inline-start:1.12em; max-width:53ch; }
+.career-profile__entry li + li { margin-top:8px; }
+.career-profile__entry li::marker { color:var(--accent-contrast); }
+.career-profile__date, .career-profile__org { margin:.5em 0 0; color:var(--muted); font-size:clamp(13px,1.2vw,16px); }
+.career-profile__date { font-variant-numeric:tabular-nums; }
+.career-profile__credentials { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(30px,7vw,110px); }
+.career-profile__credentials section { border-block-start:1px solid var(--line); padding-block-start:24px; }
+.career-profile__credentials h2 { margin-block-end:clamp(16px,2.5vw,32px); }
+.career-profile__credentials h3 { font-size:clamp(16px,1.85vw,25px); }
+.career-profile__certs { display:grid; gap:12px; list-style:none; margin:0; padding:0; }
+.career-profile__certs a { font-weight:650; }
+.career-profile__certs a:is(:focus-visible,:hover) { color:var(--accent-contrast); }
+.career-profile__issuer { display:block; color:var(--muted); font-size:.85rem; }
+@media(max-width:700px) {
+  .career-profile__experience, .career-profile__credentials { grid-template-columns:minmax(0,1fr); }
+  .career-profile__experience { gap:20px; }
+}
+@media(max-width:370px) {
+  .career-profile__entry { grid-template-columns:minmax(0,1fr); }
+}
+</style>

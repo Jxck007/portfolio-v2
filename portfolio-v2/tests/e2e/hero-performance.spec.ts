@@ -101,3 +101,53 @@ test("hero artwork is visible without WebGL", async ({ page }) => {
   await expect(page.locator(".hero-artwork__light")).toBeVisible();
   await expect(page.locator(".hero-artwork canvas")).toHaveCount(0);
 });
+
+test("refresh replays the slower intro and brings a scrolled page back to the hero", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const opening = page.locator("[data-opening]");
+  await expect(opening).toBeHidden({ timeout: 8000 });
+  await page.evaluate(() => window.scrollTo({ top: 800, behavior: "instant" }));
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(80);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Page.reload", { ignoreCache: true });
+  await expect(opening).toBeVisible();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(10);
+  await page.getByRole("button", { name: "Skip intro" }).click();
+  await expect(opening).toBeHidden();
+});
+
+test("about has a visible heading and the editorial hero has heavy display weight", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/#about");
+  await expect(page.getByRole("heading", { name: "About me." })).toBeVisible();
+  await expect(page.locator("#hero-title")).toHaveCSS("font-weight", "860");
+  await expect(page.locator(".hero-artwork__light")).toHaveAttribute(
+    "src",
+    /obsidian-bust-light/,
+  );
+  const gridDotColor = await page
+    .locator(".portfolio-grid")
+    .evaluate((grid) => getComputedStyle(grid, "::before").backgroundImage);
+  expect(gridDotColor).toMatch(/0\.29|29%/);
+});
+
+test("404 alerts arrive with a slower stagger and leave navigation out", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const response = await page.goto("/not-an-existing-portfolio-page");
+  expect(response?.status()).toBe(404);
+  const lead = page.locator(".error-swarm__window--lead");
+  await expect(lead).toHaveCSS("animation-duration", "0.62s");
+  await expect(lead).toHaveCSS("animation-delay", "0.735s");
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Return home" })).toBeVisible();
+  await expect(
+    page.getByRole("switch", { name: "Dark appearance" }),
+  ).toBeVisible();
+});

@@ -139,6 +139,30 @@ export const projects: Project[] = [
     evidenceCommit: "f7f164a388c054851ae1d0f3ab95fe2c6558a953",
   },
   {
+    slug: "bloom-with-me",
+    title: "Bloom With Me",
+    kind: "07 / Interactive web game",
+    summary: "A storybook garden game playable by touch, gesture, or voice.",
+    problem:
+      "A camera- and microphone-enabled game should remain playable when those devices are unavailable or the player declines access.",
+    choice:
+      "The touch path covers the entire seed-to-flower loop. MediaPipe hand tracking and English or Tamil growth words are optional inputs; sustained sound and a tap offer alternative ways to grow a flower.",
+    risk: "Hand tracking varies by device and lighting. Browser speech recognition may be unavailable or handled by the browser vendor. Sound-level input does not recognize words.",
+    verification:
+      "The public demo returned HTTP 200 with the title Bloom With Me. The repository documents the complete touch path and permission handling; camera and microphone use were not tested.",
+    url: "https://github.com/Jxck007/Bloom-With-Me",
+    sources: ["README.md", "package.json", "vercel.json"],
+    tags: "React · TypeScript · Vite · MediaPipe",
+    image: "/project-visuals/bloom-with-me.svg",
+    imageAlt:
+      "Technical illustration: seed, sun, rain, then grow, with touch available throughout.",
+    imageSize: { width: 640, height: 300 },
+    visualKind: "architecture",
+    status: "public demo reachable",
+    liveUrl: "https://bloom-with-me.vercel.app/",
+    evidenceCommit: "bfcdfe6ac33663740927978c7b688358a64cdd8d",
+  },
+  {
     slug: "mystery-box",
     title: "Mystery Box",
     kind: "05 / Event application",
@@ -197,13 +221,13 @@ export const projects: Project[] = [
   },
 ];
 
-/** Two homepage projects chosen for infrastructure and application evidence. */
-const featuredSlugs = new Set(["jlpt-seat-watcher", "forge-resume"]);
-export const featuredProjects = projects.filter((project) =>
-  featuredSlugs.has(project.slug),
+/** Keep the homepage lineup intentional without removing published case-study URLs. */
+const featuredSlugs = ["bill-ease", "bloom-with-me", "jlpt-seat-watcher"];
+export const featuredProjects = featuredSlugs.flatMap((slug) =>
+  projects.filter((project) => project.slug === slug),
 );
 
-/** Keep previously published case-study URLs even when homepage selections change. */
 export const publishedProjects = projects.filter(
-  (project) => featuredSlugs.has(project.slug) || project.slug === "bill-ease",
+  (project) =>
+    featuredSlugs.includes(project.slug) || project.slug === "forge-resume",
 );

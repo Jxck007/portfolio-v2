@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 const alerts = [
   { x: 1, y: 29, tilt: -7, scale: 0.76 },
   { x: 16, y: 10, tilt: -7, scale: 0.84 },
@@ -14,6 +15,7 @@ const base = import.meta.env.BASE_URL;
 ---
 <Layout title="404 — Page not found — JXCK" description="Page not found. Return to the portfolio." indexable={false} minimal>
   <main id="main" class="error-swarm">
+    <div class="error-swarm__appearance"><ThemeToggle /></div>
     <div class="error-swarm__layout">
       <div class="error-swarm__copy">
         <h1><span>404</span> Page not found.</h1>
@@ -23,7 +25,7 @@ const base = import.meta.env.BASE_URL;
         {alerts.map(({ x, y, tilt, scale }, index) => (
           <div
             class:list={["error-swarm__window", { "error-swarm__window--lead": index === alerts.length - 1 }]}
-            style={`--x:${x}%;--y:${y}%;--tilt:${tilt}deg;--scale:${scale};--delay:${index * 36}ms`}
+            style={`--x:${x}%;--y:${y}%;--tilt:${tilt}deg;--scale:${scale};--delay:${index * 105}ms`}
           >
             <div class="error-swarm__bar"><span>Error 404</span><span class="error-swarm__cross">×</span></div>
             <div class="error-swarm__dialog">
@@ -39,6 +41,7 @@ const base = import.meta.env.BASE_URL;
 
 <style>
 .error-swarm {
+  position:relative;
   width:min(calc(100% - 2 * var(--gutter)),1250px);
   min-block-size:100svh;
   margin-inline:auto;
@@ -46,6 +49,7 @@ const base = import.meta.env.BASE_URL;
   align-content:center;
   padding-block:clamp(24px,5vh,68px);
 }
+.error-swarm__appearance { position:absolute; inset-block-start:12px; inset-inline-end:0; }
 .error-swarm__layout { display:grid; grid-template-columns:minmax(0,.81fr) minmax(0,1.19fr); align-items:center; gap:clamp(18px,4vw,72px); padding-block:clamp(20px,5vw,70px); }
 .error-swarm__copy h1 { max-inline-size:10ch; margin:0; font-size:clamp(47px,6.25vw,91px); line-height:.93; letter-spacing:-.078em; font-weight:620; }
 .error-swarm__copy h1 span { display:block; margin-block-end:.15em; color:var(--accent-contrast); font:700 .53em/.95 ui-monospace,monospace; letter-spacing:-.07em; }
@@ -69,7 +73,7 @@ const base = import.meta.env.BASE_URL;
 .error-swarm__dialog strong { display:block; font:750 clamp(22px,5vw,65px)/.92 ui-monospace,monospace; letter-spacing:-.065em; }
 .error-swarm__dialog div span { display:block; margin-block-start:6px; font-size:clamp(8px,1.2vw,14px); font-weight:650; }
 @media (max-width:760px) {
-  .error-swarm__layout { grid-template-columns:minmax(0,1fr); gap:9px; padding-bottom:6px; }
+  .error-swarm__layout { grid-template-columns:minmax(0,1fr); gap:9px; padding-block:56px 6px; }
   .error-swarm__copy h1 { max-inline-size:unset; font-size:clamp(39px,10vw,68px); }
   .error-swarm__art { min-block-size:clamp(235px,54vw,330px); inline-size:min(100%,460px); justify-self:center; }
 }
@@ -78,7 +82,7 @@ const base = import.meta.env.BASE_URL;
   .error-swarm__bar { min-block-size:24px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .error-swarm__window { animation: error-arrive 320ms var(--ease-out) var(--delay) both; }
+  .error-swarm__window { animation: error-arrive 620ms var(--ease-out) var(--delay) both; }
   @keyframes error-arrive {
     from { opacity:0; transform:translate(-7px,-7px) rotate(var(--tilt)) scale(var(--scale)); }
     to { opacity:1; transform:translate(0,0) rotate(var(--tilt)) scale(var(--scale)); }

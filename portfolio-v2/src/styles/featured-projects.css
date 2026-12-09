@@ -136,3 +136,107 @@
   .project-folder { display: none; }
   .case-files { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The collage stays on one canvas. Opening a sheet does not reflow the page. */
+.case-file__eyebrow {
+  margin: 0 0 .45rem;
+  color: var(--accent-contrast);
+  font: 650 .72rem/1.2 ui-monospace, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.case-file__details h4 {
+  margin: 0 0 .68rem;
+  font-size: clamp(1.5rem, 3.4vw, 2.8rem);
+  line-height: .99;
+  letter-spacing: -.055em;
+}
+.case-file__technology { max-inline-size: 58ch; margin-block: 0 .65rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .case-files[data-enhanced="true"] {
+    --case-stage-size: clamp(23rem, 37vw, 32rem);
+    --case-folder-offset: translateX(27%);
+    position: relative;
+    isolation: isolate;
+    min-block-size: var(--case-stage-size);
+  }
+  .case-files[data-enhanced="true"] .project-folder {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 1;
+  }
+  .case-files[data-enhanced="true"] .case-files__index {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .case-files[data-enhanced="true"]:has(.folder-root[data-open], .case-file__disclosure[open]) .project-folder {
+    position: absolute;
+    grid-area: auto;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    pointer-events: none;
+    animation: case-folder-center 240ms var(--ease-out) both;
+  }
+  .case-files[data-enhanced="true"] .project-folder .folder-root { pointer-events: auto; }
+  .case-files[data-enhanced="true"]:has(.folder-root[data-open]) .case-files__index { visibility: hidden; }
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .case-file {
+    visibility: hidden;
+    border-color: transparent;
+  }
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .project-folder {
+    opacity: .16;
+  }
+  .case-files[data-enhanced="true"]:has(.case-file__disclosure[open]) .folder-root {
+    pointer-events: none;
+  }
+  .case-files[data-enhanced="true"] .case-file:has(.case-file__disclosure[open]) { position: static; }
+  .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details {
+    --sheet-inset: clamp(0.4rem, 3.5vw, 2.25rem);
+    position: absolute;
+    z-index: 2;
+    inset: var(--sheet-inset) max(var(--sheet-inset), calc((100% - 36rem) / 2));
+    visibility: visible;
+    overflow: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+    margin: 0;
+    padding: clamp(1.15rem, 3.4vw, 2.6rem);
+    padding-block-end: clamp(.9rem, 2vw, 1.9rem);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    box-shadow: 0 1rem 2.8rem #0001;
+    transform-origin: 50% 50%;
+    animation: case-sheet-arrive 220ms var(--ease-out) both;
+  }
+  .case-files[data-enhanced="true"] .case-file__disclosure[open] .case-file__details img {
+    inline-size: min(100%, 17rem);
+    margin-block: .8rem 0;
+  }
+  .case-files[data-enhanced="true"] .case-file__disclosure[open] summary {
+    z-index: 3;
+    inset: clamp(.4rem, 3.5vw, 2.25rem) max(clamp(.4rem, 3.5vw, 2.25rem), calc((100% - 36rem) / 2)) auto auto;
+    visibility: visible;
+    margin: .22rem;
+    background: var(--paper);
+  }
+  @keyframes case-folder-center {
+    from { transform: var(--case-folder-offset); }
+    to { transform: translate(0, 0); }
+  }
+  @keyframes case-sheet-arrive {
+    from { opacity: 0; transform: scale(.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+@media (max-width: 670px) and (prefers-reduced-motion: no-preference) {
+  .case-files[data-enhanced="true"] {
+    --case-stage-size: 32rem;
+    --case-folder-offset: translateY(-22%);
+    grid-template-rows: minmax(16rem, auto) minmax(0, 1fr);
+  }
+  .case-files[data-enhanced="true"] .project-folder { grid-column: 1; grid-row: 1; }
+  .case-files[data-enhanced="true"] .case-files__index { grid-column: 1; grid-row: 2; }
+}
