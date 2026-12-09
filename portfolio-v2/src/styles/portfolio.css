@@ -315,14 +315,25 @@ button { cursor: pointer; }
 }
 .portfolio-home .hero__headline {
   font-weight:900;
-  font-size:clamp(42px,5.65vw,96px);
-  font-size:min(clamp(42px,5.65vw,96px),12cqw);
+  font-size:clamp(42px,6.55vw,112px);
+  font-size:min(clamp(42px,6.55vw,112px),12cqw);
   letter-spacing:-.059em;
   line-height:.94;
 }
-@media (max-width: 740px) {
-  .portfolio-home .hero__headline { font-size:clamp(37px,10.1vw,70px);
-  font-size:min(clamp(37px,10.1vw,70px),12cqw); }
+@media (min-width:701px) {
+  .portfolio-home .hero__bottom {
+    grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);
+    gap:clamp(18px,2.7vw,48px);
+  }
+  .portfolio-home .hero__statement { padding-block-end:clamp(52px,7vw,112px); }
+  .portfolio-home .hero__role { font-size:clamp(12px,1.22vw,16px); }
+}
+@media (max-width:700px) {
+  .portfolio-home .hero { padding-block-start:42px; }
+  .portfolio-home .hero__headline {
+    font-size:clamp(37px,10.8vw,72px);
+    font-size:min(clamp(37px,10.8vw,72px),12cqw);
+  }
 }
 @media (forced-colors: active) { .portfolio-grid { display:none; } }
 .hero-artwork--bust {
@@ -402,11 +413,5 @@ button { cursor: pointer; }
     100% { opacity:0; mask-position:0 65px; }
   }
 }
-@media (min-width:701px) and (max-width:1020px) {
-  .portfolio-home .hero__bottom { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
-  .portfolio-home .hero__headline { font-size:clamp(39px,5.65vw,59px);
-  font-size:min(clamp(39px,5.65vw,59px),12cqw); }
-}
-
 /* The mobile menu is above page content, never above the opening's Skip control. */
 .portfolio-home:has([data-opening]:not([hidden])) .site-header { z-index:auto; }
