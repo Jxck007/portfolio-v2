@@ -7,9 +7,10 @@ import './LogoLoop.css';
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const SMOOTH_TAU = 0.25;
-const GLIDE_TAU = 0.8;
+const GLIDE_TAU = 0.32;
+const DRAG_GAIN = 1.25;
 const DRAG_THRESHOLD = 6;
-const MAX_FLING = 4000;
+const MAX_FLING = 1400;
 const INTRO_TIME = 0.7;
 const INTRO_STAGGER = 0.45;
 const HALF_SQRT_PI = Math.sqrt(Math.PI) / 2;
@@ -97,6 +98,7 @@ const createEngine = (root, track, config, setLayout) => {
     magReady: false,
     drag: null,
     glide: false,
+    wheelUntil: 0,
     suppressUntil: 0,
     pressedAt: -1e9,
     move: null,
@@ -552,6 +554,8 @@ const createEngine = (root, track, config, setLayout) => {
     }
     if (st.drag?.active) {
       busy = true;
+    } else if (now < st.wheelUntil) {
+      busy = true;
     } else if (st.seek) {
       st.seek.t = Math.min(1, st.seek.t + dt / st.seek.dur);
       st.offset = st.seek.from + st.seek.delta * easeInOut(st.seek.t);
@@ -652,11 +656,12 @@ const createEngine = (root, track, config, setLayout) => {
   };
 
   const onDown = e => {
+    if (!config.current.draggable || !e.isPrimary || e.button !== 0) return;
     st.pressedAt = performance.now();
-    if (!config.current.draggable || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    st.suppressUntil = 0;
     const [x, y] = local(e);
     if (e.pointerType !== 'touch') st.pointer = [x, y];
-    st.drag = { id: e.pointerId, x, y, active: false, samples: [], scale: dragScale(), anchor: 0, offset: 0 };
+    st.drag = { id: e.pointerId, x, y, active: false, samples: [[e.timeStamp, 0]], scale: dragScale() * DRAG_GAIN, offset: 0 };
   };
 
   const onMove = e => {
@@ -677,7 +682,6 @@ const createEngine = (root, track, config, setLayout) => {
           return wake();
         }
         d.active = true;
-        d.anchor = along;
         d.offset = st.offset;
         st.move = null;
         st.seek = null;
@@ -688,13 +692,13 @@ const createEngine = (root, track, config, setLayout) => {
         } catch {}
         root.setAttribute('data-dragging', '');
       }
-      const next = d.offset - (along - d.anchor) * d.scale;
+      const next = d.offset - along * d.scale;
       const P = st.period || 1;
       st.offset = ((next % P) + P) % P;
       d.offset += st.offset - next;
-      const now = performance.now();
+      const now = e.timeStamp;
       d.samples.push([now, along]);
-      while (d.samples.length > 2 && now - d.samples[0][0] > 100) d.samples.shift();
+      while (d.samples.length > 1 && now - d.samples[0][0] > 120) d.samples.shift();
     }
     wake();
   };
@@ -716,21 +720,43 @@ const createEngine = (root, track, config, setLayout) => {
     if (!cancelled && s.length > 1) {
       const [t0, a0] = s[0];
       const [t1, a1] = s[s.length - 1];
-      if (t1 > t0 && now - t1 < 80) v = clamp((-(a1 - a0) / (t1 - t0)) * 1000 * d.scale, -MAX_FLING, MAX_FLING);
+      if (t1 > t0 && e.timeStamp - t1 < 90) v = clamp((-(a1 - a0) / (t1 - t0)) * 1000 * d.scale, -MAX_FLING, MAX_FLING);
     }
     if (cfg.step && !st.reduced) {
       const target = nearestSnap(st.offset + v * 0.35);
       startMove(target, clamp(0.3 + Math.abs(target - st.offset) / 1800, 0.3, 0.8));
       st.velocity = 0;
     } else {
-      st.velocity = v;
-      st.glide = Math.abs(v) > 30;
+      st.glide = !st.reduced && Math.abs(v) > 30;
+      st.velocity = st.glide ? v : 0;
     }
     wake();
   };
 
   const onUp = e => endDrag(e, false);
   const onCancel = e => endDrag(e, true);
+  const onLostCapture = e => {
+    // Touch starts captured by the logo button; moving capture to the row
+    // bubbles the button's lostpointercapture without ending the gesture.
+    if (e.target === root) endDrag(e, true);
+  };
+
+  const onWheel = e => {
+    const cfg = config.current;
+    // Trackpads send horizontal wheel deltas. Leave page scrolling and pinch zoom alone.
+    if (!cfg.draggable || cfg.vertical || st.drag?.active || !st.period || e.ctrlKey || !e.cancelable) return;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? st.length : 1;
+    st.move = null;
+    st.seek = null;
+    st.glide = false;
+    st.velocity = 0;
+    const next = st.offset + clamp(e.deltaX * unit, -st.length, st.length) * DRAG_GAIN;
+    st.offset = ((next % st.period) + st.period) % st.period;
+    st.wheelUntil = performance.now() + 140;
+    wake();
+  };
 
   const onClick = e => {
     if (performance.now() < st.suppressUntil) {
@@ -795,8 +821,9 @@ const createEngine = (root, track, config, setLayout) => {
   root.addEventListener('pointerdown', onDown);
   root.addEventListener('pointermove', onMove);
   root.addEventListener('pointerup', onUp);
+  root.addEventListener('wheel', onWheel, { passive: false });
   root.addEventListener('pointercancel', onCancel);
-  root.addEventListener('lostpointercapture', onCancel);
+  root.addEventListener('lostpointercapture', onLostCapture);
   root.addEventListener('click', onClick, true);
   root.addEventListener('dragstart', onDragStart);
   root.addEventListener('focusin', onFocusIn);
@@ -869,8 +896,9 @@ const createEngine = (root, track, config, setLayout) => {
     root.removeEventListener('pointerdown', onDown);
     root.removeEventListener('pointermove', onMove);
     root.removeEventListener('pointerup', onUp);
+    root.removeEventListener('wheel', onWheel);
     root.removeEventListener('pointercancel', onCancel);
-    root.removeEventListener('lostpointercapture', onCancel);
+    root.removeEventListener('lostpointercapture', onLostCapture);
     root.removeEventListener('click', onClick, true);
     root.removeEventListener('dragstart', onDragStart);
     root.removeEventListener('focusin', onFocusIn);

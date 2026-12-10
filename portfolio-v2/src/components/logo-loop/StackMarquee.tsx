@@ -97,9 +97,12 @@ export default function StackMarquee({ infrastructure, delivery }: StackProps) {
       {ready && !reduced ? (
         <>
           <div className="stack-marquee__controls">
-            <span className="stack-marquee__caption" aria-hidden="true">
-              {name}
-            </span>
+            <div className="stack-marquee__hint">
+              <span className="stack-marquee__caption" aria-hidden="true">
+                {name}
+              </span>
+              {!name && <span>Drag or swipe to browse</span>}
+            </div>
             <button
               type="button"
               onClick={() => setPaused((value) => !value)}
