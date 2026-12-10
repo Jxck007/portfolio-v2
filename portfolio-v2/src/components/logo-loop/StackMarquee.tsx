@@ -101,7 +101,6 @@ export default function StackMarquee({ infrastructure, delivery }: StackProps) {
               <span className="stack-marquee__caption" aria-hidden="true">
                 {name}
               </span>
-              {!name && <span>Drag or swipe to browse</span>}
             </div>
             <button
               type="button"
