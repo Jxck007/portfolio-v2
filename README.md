@@ -4,6 +4,8 @@ Jegadeesh Nandakumar’s portfolio for DevOps, cloud infrastructure, and automat
 
 **[Live portfolio](https://jxck.pages.dev/)** · **[Download résumé](https://jxck.pages.dev/documents/resume.pdf)**
 
+[![JXCK homepage preview: “Building systems that ship” beside a portrait](docs/media/portfolio-cover.png)](https://jxck.pages.dev/)
+
 ## Run locally
 
 The app is in `portfolio-v2/`. Use Node.js 22.23.4 or later and Bun 1.4.5.
