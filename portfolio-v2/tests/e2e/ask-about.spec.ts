@@ -26,7 +26,7 @@ test("Ask AI is accessible, encodes the prompt, and does not contact providers u
     ["ChatGPT", "https://chatgpt.com/", true],
     ["Perplexity", "https://www.perplexity.ai/search", true],
     ["Gemini", "https://gemini.google.com/app", false],
-    ["Claude", "https://claude.ai/new", false],
+    ["Claude", "https://claude.ai/new", true],
   ] as const;
   for (const [name, target, encoded] of destinations) {
     const link = details.getByRole("link", { name: new RegExp(`^${name}`) });
@@ -36,6 +36,8 @@ test("Ask AI is accessible, encodes the prompt, and does not contact providers u
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
+  await expect(details.getByRole("link", { name: "Claude Try prompt link" })).not.toHaveAttribute("data-ask-copy");
+  await expect(details.getByRole("link", { name: "Gemini Copy & open" })).toHaveAttribute("data-ask-copy", "");
   await details.getByRole("button", { name: "Copy AI prompt" }).click();
   await expect(details.getByRole("status")).toHaveText("Prompt copied.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
