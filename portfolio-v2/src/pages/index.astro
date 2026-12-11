@@ -15,6 +15,7 @@ import {
   linkedIn,
   name,
   personId,
+  professionalFocus,
   websiteId,
 } from "../data/seo";
 import "../styles/motion.css";
@@ -106,7 +107,7 @@ const identity = {
     <section id="about" class="about" aria-labelledby="about-title">
       <div class="intro-line" data-reveal>
         <h2 id="about-title" class="about__heading">About me<span class="accent-text">.</span></h2>
-        <p class="about__lead">I’m <strong>{name}</strong> (JXCK), a Computer Science engineering student at {education}. I focus on DevOps, cloud infrastructure, and automation as I work toward DevSecOps.</p>
+        <p class="about__lead">I’m <strong>{name}</strong> (JXCK), a Computer Science engineering student at {education}. I focus on {professionalFocus} as I work toward DevSecOps.</p>
       </div>
     </section>
 

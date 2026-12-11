@@ -6,6 +6,8 @@ export const github = "https://github.com/Jxck007";
 export const linkedIn = "https://www.linkedin.com/in/jegadeesh-nandakumar/";
 export const name = "Jegadeesh Nandakumar";
 export const education = "Rajalakshmi Institute of Technology";
+export const graduationYear = 2028;
+export const professionalFocus = "DevOps, cloud infrastructure, and automation";
 export const description =
   "Jegadeesh Nandakumar (JXCK), Computer Science engineering student at Rajalakshmi Institute of Technology focused on DevOps, cloud infrastructure, and automation, progressing toward DevSecOps.";
 
