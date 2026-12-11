@@ -20,6 +20,6 @@ export const askProviders = [
     href: promptLink("https://www.perplexity.ai/search"),
     copy: false,
   },
-  { name: "Gemini", href: "https://gemini.google.com/app", copy: true },
   { name: "Claude", href: promptLink("https://claude.ai/new"), copy: false },
+  { name: "Gemini", href: "https://gemini.google.com/app", copy: true },
 ];
