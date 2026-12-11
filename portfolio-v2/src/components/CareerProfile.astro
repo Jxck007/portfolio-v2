@@ -1,4 +1,5 @@
 ---
+import { education, graduationYear } from "../data/seo";
 const credentials = [
   {
     title: "Student Automation Developer Associate",
@@ -34,8 +35,8 @@ const credentials = [
     <section id="education" aria-labelledby="education-title">
       <h2 id="education-title">Education<span class="accent-text">.</span></h2>
       <h3>B.E. Computer Science and Engineering</h3>
-      <p class="career-profile__org">Rajalakshmi Institute of Technology, Chennai</p>
-      <p class="career-profile__date">Started <time datetime="2024">2024</time> · Expected graduation <time datetime="2028">2028</time></p>
+      <p class="career-profile__org">{education}, Chennai</p>
+      <p class="career-profile__date">Started <time datetime="2024">2024</time> · Expected graduation <time datetime={String(graduationYear)}>{graduationYear}</time></p>
     </section>
     <section id="certifications" aria-labelledby="certifications-title">
       <h2 id="certifications-title">Certifications<span class="accent-text">.</span></h2>

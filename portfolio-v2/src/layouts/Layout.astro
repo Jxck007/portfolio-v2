@@ -34,6 +34,7 @@ const preview = process.env.SEO_PREVIEW === '1' ||
     <meta name="theme-color" content="#F2EEE7"/>
     <title>{title}</title>
     {canonical && <link rel="canonical" href={canonical}/>}
+    {portfolioHome && <link rel="alternate" type="text/markdown" href="/about.md" title="Public profile in Markdown"/>}
     <meta property="og:type" content="website"/>
     <meta property="og:site_name" content="JXCK"/>
     <meta property="og:title" content={title}/>
