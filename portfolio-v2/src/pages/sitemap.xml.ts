@@ -1,3 +1,4 @@
+import { articlePath, publishedArticles } from "../data/articles";
 import { publishedProjects } from "../data/projects";
 import { canonicalPageUrl, caseStudyPath } from "../data/seo";
 
@@ -7,6 +8,10 @@ export function GET() {
   const paths = [
     "/",
     ...publishedProjects.map((project) => caseStudyPath(project.slug)),
+    ...(publishedArticles.length ? ["/articles/"] : []),
+    ...publishedArticles.map(({ frontmatter }) =>
+      articlePath(frontmatter.slug),
+    ),
   ];
   const entries = paths
     .map((path) => `  <url><loc>${canonicalPageUrl(path)}</loc></url>`)
