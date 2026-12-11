@@ -192,6 +192,7 @@ button { cursor: pointer; }
 .section-heading h2, .contact h2 { max-width:980px; margin:0; font-size:clamp(41px,6.8vw,96px); font-weight:510; line-height:1.015; letter-spacing:-.055em; }
 .about__lead strong { font-weight:690; }
 .about__lead { max-width:44ch; margin:0; font-size:clamp(20px,2.8vw,35px); line-height:1.32; letter-spacing:-.04em; }
+.about__detail { max-width:65ch; margin:0; font-size:clamp(16px,1.6vw,21px); line-height:1.55; }
 /* Compact closing */
 .site-footer { width:min(calc(100% - var(--gutter)*2),var(--content)); margin-inline:auto; padding-block:26px 18px; }
 .site-footer__bottom { display:flex; align-items:center; justify-content:space-between; gap:18px; border-top:1px solid var(--line); padding-top:12px; color:var(--muted); font-size:11px; }

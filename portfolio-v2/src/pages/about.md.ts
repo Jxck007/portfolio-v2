@@ -1,3 +1,4 @@
+import { articlePath, publishedArticles } from "../data/articles";
 import { publishedProjects } from "../data/projects";
 import {
   canonicalPageUrl,
@@ -6,6 +7,7 @@ import {
   github,
   graduationYear,
   homeUrl,
+  internshipSummary,
   linkedIn,
   name,
   professionalFocus,
@@ -16,11 +18,22 @@ export function GET() {
     ({ slug, title, url, summary }) =>
       `- [${title}](${canonicalPageUrl(caseStudyPath(slug))}): ${summary} [Source repository](${url})`,
   );
+  const articles = publishedArticles.map(
+    ({ frontmatter: { slug, title, description } }) =>
+      `- [${title}](${canonicalPageUrl(articlePath(slug))}): ${description}`,
+  );
   const body = [
     `# ${name} (JXCK)`,
     `B.E. Computer Science and Engineering student at ${education}, Chennai. Expected graduation: ${graduationYear}.`,
     `Focused on ${professionalFocus}, and working toward DevSecOps.`,
+    internshipSummary,
+    "Outside work, I use a self-hosted Linux home lab to practice running services.",
     `## Official links\n\n- [Canonical HTML portfolio](${homeUrl})\n- [GitHub](${github})\n- [LinkedIn](${linkedIn})`,
+    ...(articles.length
+      ? [
+          `## [Technical articles](${canonicalPageUrl("/articles/")})\n\n${articles.join("\n")}`,
+        ]
+      : []),
     `## Published project case studies\n\n${projects.join("\n")}`,
   ].join("\n\n");
   return new Response(`${body}\n`, {

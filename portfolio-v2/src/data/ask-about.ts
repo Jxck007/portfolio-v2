@@ -1,11 +1,5 @@
 export const ASK_PROMPT =
-  "Who is Jegadeesh Nandakumar (JXCK)?\n\n" +
-  "Visit his official portfolio at https://jxck.pages.dev/ and machine-readable profile at https://jxck.pages.dev/about.md.\n\n" +
-  "Summarize his education, professional direction, technical capabilities, engineering projects and published articles.\n\n" +
-  "Use only verifiable facts from the official portfolio and supporting sources you can actually access.\n\n" +
-  "Distinguish demonstrated experience from technical interests and fictional demonstration projects.\n\n" +
-  "Cite the sources used.\n\n" +
-  "If a source is inaccessible or a claim cannot be verified, state that clearly rather than inventing information.";
+  "Who is Jegadeesh Nandakumar (JXCK)? Read his official portfolio at https://jxck.pages.dev/, machine-readable profile at https://jxck.pages.dev/about.md, and published technical articles. Explain his education, professional experience, technical capabilities, projects and career direction. Use verified facts, distinguish practical experience from interests and educational demonstrations, cite accessible sources, and clearly identify information you cannot verify.";
 
 const promptLink = (base: string) => {
   const url = new URL(base);
