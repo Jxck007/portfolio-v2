@@ -10,7 +10,7 @@ import { ASK_PROMPT, askProviders } from "../data/ask-about";
     <ul>
       {askProviders.map(({ name, href, copy }) => (
         <li><a href={href} target="_blank" rel="noopener noreferrer" data-ask-copy={copy ? "" : undefined}>
-          <span>{name}</span><small>{copy ? "Copy & open" : "Open with prompt"}</small>
+          <span>{name}</span><small>{copy ? "Copy & open" : name === "Claude" ? "Try prompt link" : "Open with prompt"}</small>
         </a></li>
       ))}
     </ul>
