@@ -21,5 +21,5 @@ export const askProviders = [
     copy: false,
   },
   { name: "Gemini", href: "https://gemini.google.com/app", copy: true },
-  { name: "Claude", href: "https://claude.ai/new", copy: true },
+  { name: "Claude", href: promptLink("https://claude.ai/new"), copy: false },
 ];
