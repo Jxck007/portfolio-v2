@@ -451,7 +451,7 @@ test("profile and case studies share canonical entity identifiers", async ({
   );
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
     "content",
-    `${origin}/social-preview.png`,
+    `${origin}/social-preview.png?v=2`,
   );
   const favicon = await page.locator('link[rel="icon"]').getAttribute("href");
   expect(favicon).toBe("/favicon.svg");

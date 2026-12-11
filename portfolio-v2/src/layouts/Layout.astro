@@ -13,7 +13,7 @@ const {
   portfolioHome = false,
 } = Astro.props;
 const canonical = indexable ? canonicalPageUrl(Astro.url.pathname) : undefined;
-const socialImage = new URL('/social-preview.png', Astro.site).href;
+const socialImage = new URL('/social-preview.png?v=2', Astro.site).href;
 const socialImageAlt = 'JXCK editorial wordmark and the line Thinking in systems. Building forward.';
 const links = [['About', 'about'], ['Experience', 'experience'], ['Education', 'education'], ['Certifications', 'certifications'], ['Stack', 'stack'], [portfolioHome ? 'Projects' : 'Work', 'work'], ['Contact', 'contact']];
 const preview = process.env.SEO_PREVIEW === '1' ||
