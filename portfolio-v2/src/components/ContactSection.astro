@@ -1,6 +1,7 @@
 ---
 import SpotlightCard from './vendor/react-bits/SpotlightCard.jsx';
 import ContactForm from './ContactForm.astro';
+import AskAbout from './AskAbout.astro';
 
 interface Props { linkedIn: string; resume: string }
 const { linkedIn, resume } = Astro.props;
@@ -26,6 +27,7 @@ const { linkedIn, resume } = Astro.props;
             <a href={linkedIn} target="_blank" rel="noreferrer">LinkedIn</a>
             <a href={resume} download>Resume PDF</a>
           </div>
+          <AskAbout />
         </div>
       </div>
       <div class="contact__form-wrap">
