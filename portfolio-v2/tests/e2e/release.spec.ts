@@ -422,6 +422,65 @@ test("sitemap and project routes remain valid; private utility is not indexed", 
   }
 });
 
+test("profile and case studies share canonical entity identifiers", async ({
+  page,
+}) => {
+  const origin = "https://jxck.pages.dev";
+  const person = { "@id": `${origin}/#person` };
+  const loadGraph = async () => {
+    const json = await page
+      .locator('script[type="application/ld+json"]')
+      .textContent();
+    return JSON.parse(json ?? "{}")["@graph"];
+  };
+
+  await page.goto("/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    `${origin}/`,
+  );
+  expect(await loadGraph()).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ "@type": "ProfilePage", mainEntity: person }),
+      expect.objectContaining({
+        "@type": "Person",
+        ...person,
+        alternateName: "JXCK",
+      }),
+    ]),
+  );
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    "content",
+    `${origin}/social-preview.png`,
+  );
+  const favicon = await page.locator('link[rel="icon"]').getAttribute("href");
+  expect(favicon).toBe("/favicon.svg");
+  expect((await page.request.get("/favicon.svg")).ok()).toBe(true);
+
+  await page.goto("/work/forge-resume/");
+  const canonical = `${origin}/work/forge-resume/`;
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    canonical,
+  );
+  expect(await loadGraph()).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        "@type": "CreativeWork",
+        url: canonical,
+        publisher: person,
+      }),
+      expect.objectContaining({
+        "@type": "BreadcrumbList",
+        "@id": `${canonical}#breadcrumbs`,
+      }),
+    ]),
+  );
+  await expect(
+    page.getByRole("link", { name: "JLPT Seat Watcher" }),
+  ).toHaveAttribute("href", "/work/jlpt-seat-watcher/");
+});
+
 test("the minimal alert swarm preserves real 404 and one recovery link", async ({
   page,
 }) => {
@@ -444,6 +503,7 @@ test("the minimal alert swarm preserves real 404 and one recovery link", async (
     "content",
     "noindex,nofollow",
   );
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   await expect(page.getByRole("navigation")).toHaveCount(0);
   await expect(page.getByRole("button")).toHaveCount(0);
   const theme = page.getByRole("switch", { name: "Dark appearance" });

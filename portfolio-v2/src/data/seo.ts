@@ -1,0 +1,18 @@
+export const canonicalOrigin = "https://jxck.pages.dev";
+export const homeUrl = `${canonicalOrigin}/`;
+export const personId = `${homeUrl}#person`;
+export const websiteId = `${homeUrl}#website`;
+export const github = "https://github.com/Jxck007";
+export const linkedIn = "https://www.linkedin.com/in/jegadeesh-nandakumar/";
+export const name = "Jegadeesh Nandakumar";
+export const education = "Rajalakshmi Institute of Technology";
+export const description =
+  "Jegadeesh Nandakumar (JXCK), Computer Science engineering student at Rajalakshmi Institute of Technology focused on DevOps, cloud infrastructure, and automation, progressing toward DevSecOps.";
+
+export function caseStudyPath(slug: string) {
+  return `/work/${slug}/`;
+}
+
+export function canonicalPageUrl(pathname: string) {
+  return new URL(`${pathname.replace(/\/+$/, "")}/`, canonicalOrigin).href;
+}

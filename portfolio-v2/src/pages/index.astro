@@ -7,30 +7,58 @@ import HeroArtwork from "../components/HeroArtwork";
 import PortfolioBackdrop from "../components/PortfolioBackdrop";
 import ContactSection from "../components/ContactSection.astro";
 import CareerProfile from "../components/CareerProfile.astro";
+import {
+  description,
+  education,
+  github,
+  homeUrl,
+  linkedIn,
+  name,
+  personId,
+  websiteId,
+} from "../data/seo";
 import "../styles/motion.css";
 import bustSource from "../assets/hero/jxck-portrait.webp?url";
 import bustLight from "../assets/hero/jxck-portrait-light.webp?url";
 import bustDark from "../assets/hero/jxck-portrait-dark.webp?url";
 const resume = `${import.meta.env.BASE_URL}documents/resume.pdf`;
-const linkedIn = "https://www.linkedin.com/in/jegadeesh-nandakumar/";
 const identity = {
   "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  mainEntity: {
-    "@type": "Person",
-    name: "Jegadeesh Nandakumar",
-    alternateName: "JXCK",
-    jobTitle: "Computer Science engineering student",
-    description: "Aspiring DevOps and cloud infrastructure engineer focused on automation and progressing toward DevSecOps.",
-    url: Astro.site?.href,
-    sameAs: ["https://github.com/Jxck007", linkedIn],
-  },
+  "@graph": [
+    {
+      "@type": "ProfilePage",
+      "@id": `${homeUrl}#profile`,
+      name: `${name} (JXCK)`,
+      url: homeUrl,
+      description,
+      isPartOf: { "@id": websiteId },
+      mainEntity: { "@id": personId },
+    },
+    {
+      "@type": "Person",
+      "@id": personId,
+      name,
+      alternateName: "JXCK",
+      description,
+      url: homeUrl,
+      affiliation: { "@type": "CollegeOrUniversity", name: education },
+      sameAs: [github, linkedIn],
+    },
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      name: "JXCK",
+      alternateName: name,
+      url: homeUrl,
+      publisher: { "@id": personId },
+    },
+  ],
 };
 ---
 
 <Layout
-  title="Jegadeesh Nandakumar (JXCK) — DevOps & Cloud Infrastructure"
-  description="Jegadeesh Nandakumar (JXCK), Computer Science engineering student focused on DevOps, cloud infrastructure and automation, progressing toward DevSecOps."
+  title={`${name} (JXCK) — DevOps & Cloud Infrastructure`}
+  description={description}
   jsonLd={identity}
   portfolioHome
 >
@@ -78,7 +106,7 @@ const identity = {
     <section id="about" class="about" aria-labelledby="about-title">
       <div class="intro-line" data-reveal>
         <h2 id="about-title" class="about__heading">About me<span class="accent-text">.</span></h2>
-        <p class="about__lead">I’m <strong>Jegadeesh Nandakumar</strong>, a computer science and engineering student. I like making deployments repeatable and giving teams enough visibility to catch problems before users do.</p>
+        <p class="about__lead">I’m <strong>{name}</strong> (JXCK), a Computer Science engineering student at {education}. I focus on DevOps, cloud infrastructure, and automation as I work toward DevSecOps.</p>
       </div>
     </section>
 

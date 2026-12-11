@@ -1,19 +1,106 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import {publishedProjects} from '../../data/projects';
-export function getStaticPaths(){return publishedProjects.map(project=>({params:{slug:project.slug},props:{project}}));}
-const {project}=Astro.props;
+import Layout from "../../layouts/Layout.astro";
+import { publishedProjects } from "../../data/projects";
+import { canonicalPageUrl, caseStudyPath, homeUrl, name, personId, websiteId } from "../../data/seo";
+
+export function getStaticPaths() {
+  return publishedProjects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const url = canonicalPageUrl(caseStudyPath(project.slug));
+const pageId = `${url}#page`;
+const caseStudyId = `${url}#case-study`;
+const breadcrumbId = `${url}#breadcrumbs`;
+const selectedWork = `${import.meta.env.BASE_URL}#work`;
+const altCaseStudies = publishedProjects.filter((other) => other.slug !== project.slug);
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "CreativeWork",
-  name: project.title,
-  description: project.summary,
-  url: new URL(Astro.url.pathname, Astro.site),
-  creator: { "@type": "Person", name: "Jegadeesh Nandakumar", alternateName: "JXCK", url: Astro.site?.href },
-  isBasedOn: project.url,
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": pageId,
+      name: project.title,
+      url,
+      isPartOf: { "@id": websiteId },
+      mainEntity: { "@id": caseStudyId },
+      breadcrumb: { "@id": breadcrumbId },
+    },
+    {
+      "@type": "CreativeWork",
+      "@id": caseStudyId,
+      name: project.title,
+      description: project.summary,
+      url,
+      publisher: { "@id": personId },
+      isBasedOn: project.url,
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": breadcrumbId,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Selected work", item: `${homeUrl}#work` },
+        { "@type": "ListItem", position: 2, name: project.title, item: url },
+      ],
+    },
+  ],
 };
 ---
-<Layout title={`${project.title} — JXCK`} description={project.summary} jsonLd={jsonLd}><main id="main" class="case"><a href={`${import.meta.env.BASE_URL}#work`}>← Selected work</a><section><p class="eyebrow">{project.kind}</p><h1>{project.title}</h1><p class="lede">{project.summary}</p><p class="case-tags">{project.tags} / {project.status}</p><figure class="case-visual"><img src={`${import.meta.env.BASE_URL}${project.image.replace(/^\//, "")}`} alt={project.imageAlt} width={project.imageSize?.width ?? 1280} height={project.imageSize?.height ?? 800} loading="lazy"/><figcaption>{project.visualCaption ?? (project.visualKind === "screenshot" ? "Actual public project capture" : "Source-derived technical illustration")}</figcaption></figure></section>{[['The question',project.problem],['The design choice',project.choice],['The failure boundary',project.risk],['What the evidence says',project.verification]].map(([title,text],i)=><section class="case-row"><span>0{i+1}</span><h2>{title}</h2><p>{text}</p></section>)}<section><h2>Inspect the source.</h2><p><a href={project.url}>Public repository ↗</a></p>{project.liveUrl && <p><a href={project.liveUrl}>Visit public demo ↗</a></p>}{project.sources.map(source=><p><a href={`${project.url}/blob/${project.evidenceCommit}/${source}`}>{source} ↗</a></p>)}<p class="section-note">Source links are pinned to the reviewed repository revision. This case study describes documented configuration, not a production audit.</p></section></main></Layout>
+<Layout title={`${project.title} — ${name} (JXCK)`} description={project.summary} jsonLd={jsonLd}>
+  <main id="main" class="case">
+    <a href={selectedWork}>← Selected work</a>
+    <section>
+      <p class="eyebrow">{project.kind}</p>
+      <h1>{project.title}</h1>
+      <p class="lede">{project.summary}</p>
+      <p class="case-tags">{project.tags} / {project.status}</p>
+      <figure class="case-visual">
+        <img
+          src={`${import.meta.env.BASE_URL}${project.image.replace(/^\//, "")}`}
+          alt={project.imageAlt}
+          width={project.imageSize?.width ?? 1280}
+          height={project.imageSize?.height ?? 800}
+          loading="lazy"
+        />
+        <figcaption>
+          {project.visualCaption ?? (project.visualKind === "screenshot"
+            ? "Actual public project capture"
+            : "Source-derived technical illustration")}
+        </figcaption>
+      </figure>
+    </section>
+    {[
+      ["The question", project.problem],
+      ["The design choice", project.choice],
+      ["The failure boundary", project.risk],
+      ["What the evidence says", project.verification],
+    ].map(([title, text], index) => (
+      <section class="case-row">
+        <span>0{index + 1}</span>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </section>
+    ))}
+    <section>
+      <h2>Inspect the source.</h2>
+      <p><a href={project.url}>Public repository ↗</a></p>
+      {project.liveUrl && <p><a href={project.liveUrl}>Visit public demo ↗</a></p>}
+      {project.sources.map((source) => (
+        <p><a href={`${project.url}/blob/${project.evidenceCommit}/${source}`}>{source} ↗</a></p>
+      ))}
+      <p class="section-note">Source links are pinned to the reviewed repository revision. This case study describes documented configuration, not a production audit.</p>
+    </section>
+    <section>
+      <h2>More case studies</h2>
+      <ul>
+        {altCaseStudies.map((other) => <li><a href={caseStudyPath(other.slug)}>{other.title}</a></li>)}
+      </ul>
+    </section>
+  </main>
+</Layout>
 <style>
 .case-visual { margin-inline:0; min-width:0; }
 .case-visual img { display:block; max-width:100%; height:auto; }

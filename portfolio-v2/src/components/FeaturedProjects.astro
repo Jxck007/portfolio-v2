@@ -2,6 +2,7 @@
 import ProjectFolder from "./ProjectFolder";
 import type { FolderProject } from "./ProjectFolder";
 import type { Project } from "../data/projects";
+import { caseStudyPath } from "../data/seo";
 import "../styles/featured-projects.css";
 
 interface Props {
@@ -44,7 +45,7 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
               <h4>{project.title}</h4>
               <p class="case-file__technology">{project.choice}</p>
               <p class="case-file__stack">{project.tags}</p>
-              <a class="case-file__link" href={`/work/${project.slug}/`} aria-label={`Read case study: ${project.title}`}>
+              <a class="case-file__link" href={caseStudyPath(project.slug)} aria-label={`Read case study: ${project.title}`}>
                 Read case study
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12 12 4M5 4h7v7" /></svg>
               </a>
