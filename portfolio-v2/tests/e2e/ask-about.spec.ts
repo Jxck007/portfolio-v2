@@ -22,11 +22,23 @@ test("Ask AI is accessible, encodes the prompt, and does not contact providers u
   await expect(details.getByRole("link", { name: /^ChatGPT/ })).toBeHidden();
   await trigger.focus();
   await trigger.press("Enter");
+  const actions = details.locator("ul a, button[data-copy-only]");
+  const labels = [
+    "ChatGPT Open with prompt",
+    "Perplexity Open with prompt",
+    "Claude Open with prompt",
+    "Gemini Copy & open",
+    "Copy AI prompt",
+  ];
+  await expect(actions).toHaveCount(labels.length);
+  for (const [index, label] of labels.entries()) {
+    await expect(actions.nth(index)).toHaveAccessibleName(label);
+  }
   const destinations = [
     ["ChatGPT", "https://chatgpt.com/", true],
     ["Perplexity", "https://www.perplexity.ai/search", true],
-    ["Gemini", "https://gemini.google.com/app", false],
     ["Claude", "https://claude.ai/new", true],
+    ["Gemini", "https://gemini.google.com/app", false],
   ] as const;
   for (const [name, target, encoded] of destinations) {
     const link = details.getByRole("link", { name: new RegExp(`^${name}`) });
@@ -37,7 +49,7 @@ test("Ask AI is accessible, encodes the prompt, and does not contact providers u
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
   await expect(
-    details.getByRole("link", { name: "Claude Try prompt link" }),
+    details.getByRole("link", { name: "Claude Open with prompt" }),
   ).not.toHaveAttribute("data-ask-copy");
   await expect(
     details.getByRole("link", { name: "Gemini Copy & open" }),
