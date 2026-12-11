@@ -36,8 +36,12 @@ test("Ask AI is accessible, encodes the prompt, and does not contact providers u
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
-  await expect(details.getByRole("link", { name: "Claude Try prompt link" })).not.toHaveAttribute("data-ask-copy");
-  await expect(details.getByRole("link", { name: "Gemini Copy & open" })).toHaveAttribute("data-ask-copy", "");
+  await expect(
+    details.getByRole("link", { name: "Claude Try prompt link" }),
+  ).not.toHaveAttribute("data-ask-copy");
+  await expect(
+    details.getByRole("link", { name: "Gemini Copy & open" }),
+  ).toHaveAttribute("data-ask-copy", "");
   await details.getByRole("button", { name: "Copy AI prompt" }).click();
   await expect(details.getByRole("status")).toHaveText("Prompt copied.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
