@@ -1,0 +1,76 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { articlePath, articlePreview, type ArticleFrontmatter, visibleArticles } from "../../data/articles";
+import { canonicalPageUrl, name, personId } from "../../data/seo";
+import type { MarkdownInstance } from "astro";
+
+export function getStaticPaths() {
+  return visibleArticles.length ? [
+    { params: { slug: undefined }, props: { article: null } },
+    ...visibleArticles.map((article) => ({ params: { slug: article.frontmatter.slug }, props: { article } })),
+  ] : [];
+}
+const { article } = Astro.props as { article: MarkdownInstance<ArticleFrontmatter> | null };
+const item = article?.frontmatter;
+const Content = article?.Content;
+const schema = item && item.publishedOn && !articlePreview ? {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: item.title,
+  description: item.description,
+  datePublished: item.publishedOn,
+  dateModified: item.updatedOn || item.publishedOn,
+  mainEntityOfPage: canonicalPageUrl(articlePath(item.slug)),
+  ...(item.coverPath ? { image: new URL(item.coverPath, Astro.site).href } : {}),
+  author: { "@type": "Person", "@id": personId, name, url: canonicalPageUrl("/") },
+} : undefined;
+---
+<Layout title={item ? `${item.title} | JXCK` : "Writing | JXCK"} description={item?.description ?? "Technical notes on infrastructure, automation and reliability."} jsonLd={schema} indexable={!articlePreview} socialImagePath={item?.coverPath} socialImageDescription={item?.coverPath ? item.title : undefined} socialType={item ? "article" : "website"} minimal>
+  <main id="main" class="writing">
+    <nav aria-label="Writing"><a href={item ? "/articles/" : "/"}>{item ? "All writing" : "Portfolio"}</a></nav>
+    {articlePreview && <p class="label">Private review build · not published</p>}
+    {item && Content ? (
+      <article>
+        <header>
+          <p class="label">{item.theme}</p>
+          <h1>{item.title}</h1>
+          <p class="summary">{item.description}</p>
+          <p>By <a href="/#about">{name}</a>{item.publishedOn && <> · <time datetime={item.publishedOn}>{item.publishedOn}</time></>}</p>
+        </header>
+        <figure aria-label="Workflow comparison">
+          {item.diagram.map((lane, index) => <div class="lane"><p>{item.laneLabels[index]}</p><ol>{lane.map((step) => <li>{step}</li>)}</ol></div>)}
+          <figcaption>{item.caption}</figcaption>
+        </figure>
+        <div class="prose"><Content /></div>
+        <footer class="writer"><strong>About the author</strong><p>Jegadeesh Nandakumar (JXCK) is a B.E. Computer Science and Engineering student at Rajalakshmi Institute of Technology, Chennai. He writes about DevOps, cloud infrastructure, and automation through projects readers can inspect and reproduce.</p></footer>
+      </article>
+    ) : (
+      <section>
+        <h1>Writing</h1>
+        <p class="summary">Notes on infrastructure, automation, and reliability.</p>
+        <ul>{visibleArticles.map(({ frontmatter }) => <li><a href={articlePath(frontmatter.slug)}>{frontmatter.title}</a><p>{frontmatter.description}</p></li>)}</ul>
+      </section>
+    )}
+  </main>
+</Layout>
+<style>
+.writing { width: min(100% - 2rem, 48rem); margin: 0 auto; padding: clamp(2rem, 7vw, 5rem) 0; }
+.writing nav { margin: 0 0 2rem; }
+.writing h1 { font-size: clamp(2rem, 6vw, 4.4rem); line-height: 1.06; letter-spacing: -.04em; margin: .6rem 0 1rem; }
+.summary { font-size: clamp(1.12rem, 2.5vw, 1.36rem); line-height: 1.55; }
+.label { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.writing :global(a) { text-decoration: underline; text-underline-offset: .18em; }
+.writing article header { margin-bottom: 1.8rem; }
+.writing figure { border: 1px solid currentColor; padding: 1rem; margin: 0 0 2rem; }
+.writing figure ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; list-style-position: inside; padding: 0; margin: 0 0 1rem; }
+.writing .lane p { font-size: .83rem; font-weight: 700; margin: 0 0 .35rem; }
+.writing figure li { padding: .48rem; border: 1px solid currentColor; overflow-wrap: anywhere; font-size: .86rem; }
+.writing figcaption { line-height: 1.5; }
+.writer { margin-top: 2rem; border-top: 1px solid currentColor; padding-top: 1rem; line-height: 1.55; }
+.prose { line-height: 1.7; overflow-wrap: anywhere; }
+.prose :global(p) { margin: 1.1rem 0; }
+.prose :global(table) { border-collapse: collapse; width: 100%; }
+.prose :global(th), .prose :global(td) { text-align: left; padding: .65rem; border: 1px solid currentColor; }
+.prose :global(pre) { max-width: 100%; overflow: auto; padding: 1rem; }
+@media (max-width: 34rem) { .writing figure ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

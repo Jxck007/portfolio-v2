@@ -3,6 +3,7 @@ import '@fontsource-variable/geist';
 import NavWordmark from '../components/NavWordmark.jsx';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { canonicalPageUrl, description as defaultDescription, name } from '../data/seo';
+import { publishedArticles } from '../data/articles';
 import '../styles/portfolio.css';
 const {
   title = `${name} (JXCK) — DevOps & Cloud Infrastructure`,
@@ -11,10 +12,13 @@ const {
   indexable = true,
   minimal = false,
   portfolioHome = false,
+  socialImagePath = "/social-preview.png?v=2",
+  socialImageDescription = "JXCK editorial wordmark and the line Thinking in systems. Building forward.",
+  socialType = "website",
 } = Astro.props;
 const canonical = indexable ? canonicalPageUrl(Astro.url.pathname) : undefined;
-const socialImage = new URL('/social-preview.png?v=2', Astro.site).href;
-const socialImageAlt = 'JXCK editorial wordmark and the line Thinking in systems. Building forward.';
+const socialImage = new URL(socialImagePath, Astro.site).href;
+const socialImageAlt = socialImageDescription;
 const links = [['About', 'about'], ['Experience', 'experience'], ['Education', 'education'], ['Certifications', 'certifications'], ['Stack', 'stack'], [portfolioHome ? 'Projects' : 'Work', 'work'], ['Contact', 'contact']];
 const preview = process.env.SEO_PREVIEW === '1' ||
   process.env.VERCEL_ENV === 'preview' ||
@@ -35,7 +39,7 @@ const preview = process.env.SEO_PREVIEW === '1' ||
     <title>{title}</title>
     {canonical && <link rel="canonical" href={canonical}/>}
     {portfolioHome && <link rel="alternate" type="text/markdown" href="/about.md" title="Public profile in Markdown"/>}
-    <meta property="og:type" content="website"/>
+    <meta property="og:type" content={socialType}/>
     <meta property="og:site_name" content="JXCK"/>
     <meta property="og:title" content={title}/>
     <meta property="og:description" content={description}/>
@@ -177,6 +181,7 @@ const preview = process.env.SEO_PREVIEW === '1' ||
       <div class="site-footer__bottom">
         <span>© {new Date().getFullYear()} Jegadeesh Nandakumar</span>
         <nav aria-label="Footer navigation">
+          {publishedArticles.length > 0 && <a href={`${import.meta.env.BASE_URL}articles/`}>Writing</a>}
           <a href={`${import.meta.env.BASE_URL}privacy/`}>Privacy</a>
           <a href="#main">Back to top ↑</a>
         </nav>
