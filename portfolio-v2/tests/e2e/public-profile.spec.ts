@@ -18,6 +18,9 @@ test("public Markdown shares verified identity without creating a second indexed
     "Jegadeesh Nandakumar",
     "Rajalakshmi Institute of Technology",
     "2028",
+    "AWS EC2 production infrastructure",
+    "pull request previews with isolated databases",
+    "self-hosted Linux home lab",
     "DevOps, cloud infrastructure, and automation",
     "https://github.com/Jxck007",
     "https://www.linkedin.com/in/jegadeesh-nandakumar/",
@@ -25,7 +28,9 @@ test("public Markdown shares verified identity without creating a second indexed
     expect(summary).toContain(fact);
     expect(home).toContain(fact);
   }
-  expect(summary).not.toContain("Embryo One");
+  expect(summary).toContain("Embryo One");
+  expect(summary).toContain("/articles/pr-preview-database-cleanup/");
+  expect(summary).toContain("/articles/verify-cloudflare-pages-release/");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).not.toContain("/about.md");
   expect(sitemap.match(/<loc>/g)).toHaveLength(8);

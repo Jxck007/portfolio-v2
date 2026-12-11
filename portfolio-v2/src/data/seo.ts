@@ -18,3 +18,6 @@ export function caseStudyPath(slug: string) {
 export function canonicalPageUrl(pathname: string) {
   return new URL(`${pathname.replace(/\/+$/, "")}/`, canonicalOrigin).href;
 }
+
+export const internshipSummary =
+  "During a three-month DevOps internship at Embryo One, I supported AWS EC2 production infrastructure, monitoring, and pull request previews with isolated databases.";

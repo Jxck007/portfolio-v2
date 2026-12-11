@@ -11,7 +11,9 @@ import {
   description,
   education,
   github,
+  graduationYear,
   homeUrl,
+  internshipSummary,
   linkedIn,
   name,
   personId,
@@ -107,7 +109,8 @@ const identity = {
     <section id="about" class="about" aria-labelledby="about-title">
       <div class="intro-line" data-reveal>
         <h2 id="about-title" class="about__heading">About me<span class="accent-text">.</span></h2>
-        <p class="about__lead">I’m <strong>{name}</strong> (JXCK), a Computer Science engineering student at {education}. I focus on {professionalFocus} as I work toward DevSecOps.</p>
+        <p class="about__lead">I’m <strong>{name}</strong> (JXCK), a B.E. Computer Science and Engineering student at {education} in Chennai, graduating in {graduationYear}. I focus on {professionalFocus} as I work toward DevSecOps.</p>
+        <p class="about__detail">{internshipSummary} Outside work, I use a self-hosted Linux home lab to practice running services, and share what I learn in my <a href="/articles/">technical articles</a>.</p>
       </div>
     </section>
 
