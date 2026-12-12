@@ -20,4 +20,10 @@ export function canonicalPageUrl(pathname: string) {
 }
 
 export const internshipSummary =
-  "During a three-month DevOps internship at Embryo One, I supported AWS EC2 production infrastructure, monitoring, and pull request previews with isolated databases.";
+  "During a three-month DevOps internship at Embryo One, I supported AWS EC2 production infrastructure, worked with GitHub Actions and production monitoring, and helped maintain pull request previews with isolated databases. I also worked with security scanning as part of CI.";
+
+export const homeLabSummary =
+  "For IGRIS Cinema, my self-hosted Linux home lab, I set up media services on an Android device and added checks for disk space and temperature.";
+
+export const careerDirection =
+  "I’m working toward DevSecOps by learning to bring security checks into the release process.";
