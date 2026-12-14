@@ -45,7 +45,7 @@ test("About displays one professional introduction", async ({ page }) => {
   const copy = page.locator("#about p");
   await expect(copy).toHaveCount(1);
   await expect(copy).toHaveText(
-    "I’m Jegadeesh Nandakumar (JXCK), a Computer Science and Engineering student at Rajalakshmi Institute of Technology in Chennai, graduating in 2028. I focus on DevOps, cloud infrastructure, and automation. During my internship at Embryo One, I supported AWS EC2 infrastructure, production monitoring, and pull request preview deployments.",
+    "I’m Jegadeesh Nandakumar (JXCK), a computer science student at RIT Chennai. I’m drawn to what happens after code is written: how it gets shipped, secured, and kept online. I’m learning DevOps and cloud infrastructure so I can build systems that are easy to deploy and recover when things go wrong.",
   );
   await expect(page.locator("#experience")).toContainText("Embryo One");
 });
