@@ -36,7 +36,7 @@ const jsonLd = {
       description: project.summary,
       url,
       publisher: { "@id": personId },
-      isBasedOn: project.url,
+      ...(project.url ? { isBasedOn: project.url } : {}),
     },
     {
       "@type": "BreadcrumbList",
@@ -58,13 +58,23 @@ const jsonLd = {
       <p class="lede">{project.summary}</p>
       <p class="case-tags">{project.tags} / {project.status}</p>
       <figure class="case-visual">
-        <img
-          src={`${import.meta.env.BASE_URL}${project.image.replace(/^\//, "")}`}
-          alt={project.imageAlt}
-          width={project.imageSize?.width ?? 1280}
-          height={project.imageSize?.height ?? 800}
-          loading="lazy"
-        />
+        <picture class:list={{ "case-architecture": project.slug === "igris-cinema" }}>
+          {project.slug === "igris-cinema" && (
+            <source
+              media="(max-width: 640px)"
+              srcset={`${import.meta.env.BASE_URL}project-visuals/igris-cinema-mobile.svg`}
+              width="440"
+              height="1076"
+            />
+          )}
+          <img
+            src={`${import.meta.env.BASE_URL}${project.image.replace(/^\//, "")}`}
+            alt={project.imageAlt}
+            width={project.imageSize?.width ?? 1280}
+            height={project.imageSize?.height ?? 800}
+            loading="lazy"
+          />
+        </picture>
         <figcaption>
           {project.visualCaption ?? (project.visualKind === "screenshot"
             ? "Actual public project capture"
@@ -84,7 +94,7 @@ const jsonLd = {
         <p>{text}</p>
       </section>
     ))}
-    <section>
+    {project.url && <section>
       <h2>Inspect the source.</h2>
       <p><a href={project.url}>Public repository ↗</a></p>
       {project.liveUrl && <p><a href={project.liveUrl}>Visit public demo ↗</a></p>}
@@ -92,7 +102,7 @@ const jsonLd = {
         <p><a href={`${project.url}/blob/${project.evidenceCommit}/${source}`}>{source} ↗</a></p>
       ))}
       <p class="section-note">Source links are pinned to the reviewed repository revision. This case study describes documented configuration, not a production audit.</p>
-    </section>
+    </section>}
     <section>
       <h2>More case studies</h2>
       <ul>
@@ -104,4 +114,5 @@ const jsonLd = {
 <style>
 .case-visual { margin-inline:0; min-width:0; }
 .case-visual img { display:block; max-width:100%; height:auto; }
+.case-architecture img { max-height: none; }
 </style>

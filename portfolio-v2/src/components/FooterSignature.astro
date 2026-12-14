@@ -1,0 +1,31 @@
+<div class="footer-signature" data-footer-signature>
+  <svg class="footer-signature__wordmark" viewBox="0 0 1024 280" width="1024" height="280" role="img" aria-label="JXCK" focusable="false" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+    <path d="M42 29 Q48 20 63 20 H235 Q257 20 253 42 L217 167 C198 226 158 258 101 258 C62 258 26 239 9 210 Q2 198 14 188 L57 159 Q64 153 72 164 C84 182 96 187 115 187 C134 187 151 174 158 151 L175 92 H27 Q17 92 22 80 Z" />
+    <path d="M270 22 H306 Q317 22 324 32 L355 77 L405 29 Q416 18 429 18 H481 Q494 18 485 30 L413 115 L476 210 Q483 221 470 228 L427 252 Q417 258 410 247 L361 176 L301 245 Q294 255 280 255 H220 Q210 255 219 245 L316 129 L251 45 Q238 29 255 24 Z" />
+    <path d="M720 36 Q730 46 719 53 L671 90 Q663 96 655 88 C643 78 630 72 611 72 C575 72 549 96 547 133 C544 174 573 198 610 198 Q638 198 659 178 L703 166 Q718 163 718 177 L715 215 Q680 257 608 260 C530 263 473 219 467 147 C460 80 508 19 578 11 C628 4 681 11 720 36 Z" />
+    <path d="M779 14 H823 Q835 14 831 28 L805 105 L914 22 Q924 15 939 15 H999 Q1010 15 1004 26 L911 125 L1010 224 Q1018 234 1008 241 L952 267 Q941 271 933 261 L851 177 L786 219 L775 250 Q773 259 758 259 H702 Q695 259 699 247 L756 30 Q759 14 779 14 Z" />
+  </svg>
+</div>
+
+<style>
+  .footer-signature { color: var(--ink); padding-block: clamp(25px, 5vw, 78px) clamp(22px, 4vw, 60px); }
+  .footer-signature__wordmark { display: block; inline-size: 96%; block-size: auto; margin-inline: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-signature[data-revealed] .footer-signature__wordmark { animation: footer-curtain 640ms var(--ease-out) both; }
+    @keyframes footer-curtain { from { clip-path: inset(0 0 82%); opacity: .72; } to { clip-path: inset(0); opacity: 1; } }
+  }
+</style>
+
+<script>
+  const marks = document.querySelectorAll('[data-footer-signature]');
+  if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-revealed', '');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .12 });
+    for (const mark of marks) observer.observe(mark);
+  }
+</script>

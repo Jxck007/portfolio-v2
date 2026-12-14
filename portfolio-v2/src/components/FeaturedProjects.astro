@@ -12,13 +12,13 @@ interface Props {
 const { projects } = Astro.props;
 const briefs: Record<string, string> = {
   "bill-ease": "A Tamil–English invoicing app with protected document delivery.",
-  "bloom-with-me": "A storybook garden game playable by touch, gesture, or voice.",
+  "igris-cinema": "Self-hosted Jellyfin on a repurposed Android phone, with startup automation and health monitoring.",
   "forge-resume": "A resume editor with local guest drafts, PDF export, and optional AI assistance.",
 };
 const folderProjects: FolderProject[] = projects.map((project) => ({
   title: project.title,
   detailsId: `case-file-${project.slug}`,
-  type: project.slug === "forge-resume" ? "Resume builder" : project.slug === "bloom-with-me" ? "Web game" : "Business app",
+  type: project.slug === "forge-resume" ? "Resume builder" : project.slug === "igris-cinema" ? "Home lab" : "Business app",
   image: project.image,
   imageSize: project.imageSize,
 }));
@@ -49,7 +49,7 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
                 Read case study
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12 12 4M5 4h7v7" /></svg>
               </a>
-              <a class="case-file__link" href={project.url} aria-label={`${project.title} on GitHub`}>GitHub</a>
+              {project.url && <a class="case-file__link" href={project.url} aria-label={`${project.title} on GitHub`}>GitHub</a>}
               {project.slug === "bloom-with-me" && project.liveUrl && (
                 <a class="case-file__link" href={project.liveUrl}>Try the garden</a>
               )}

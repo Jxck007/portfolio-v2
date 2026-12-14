@@ -33,7 +33,7 @@ const { linkedIn, resume } = Astro.props;
       <div class="contact__form-wrap">
         <ContactForm />
       </div>
-      <p id="contact-privacy-note" class="privacy-note">Formspree processes messages for a reply. <a href="/privacy/">Privacy notice</a>.</p>
+      <p id="contact-privacy-note" class="privacy-note">Messages sent via Formspree. <a href="/privacy/">Privacy notice</a>.</p>
     </div>
   </SpotlightCard>
 </section>
@@ -91,12 +91,12 @@ if (copy && navigator.clipboard) {
   .contact-email { gap: 0 6px; }
   .contact-email a, .contact-social a, .copy-email:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; }
   .contact-email a { font-weight: 590; font-size: clamp(14px, 2vw, 19px); }
-  .contact-social a, .privacy-note { color: var(--muted); font-size: 13px; }
+  .contact-social a { color: var(--muted); font-size: 13px; }
   .contact-social a:hover, .privacy-note a:hover, .copy-email:hover { color: var(--accent-contrast); }
   .copy-email { width: 44px; justify-content: center; background: transparent; border: 0; }
   .copy-status { color: var(--muted); font-size: 12px; }
   .copy-status:empty { position: absolute; }
-  .privacy-note { grid-area: privacy; max-width: 38ch; margin: 0; line-height: 1.5; }
+  .privacy-note { grid-area: privacy; max-width: 44ch; margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.5; }
   @media (max-width: 42.5rem) {
     .contact-composition {
       grid-template-columns: minmax(0, 1fr);

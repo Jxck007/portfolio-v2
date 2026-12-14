@@ -18,9 +18,6 @@ test("public Markdown shares verified identity without creating a second indexed
     "Jegadeesh Nandakumar",
     "Rajalakshmi Institute of Technology",
     "2028",
-    "AWS EC2 production infrastructure",
-    "pull request previews with isolated databases",
-    "self-hosted Linux home lab",
     "DevOps, cloud infrastructure, and automation",
     "https://github.com/Jxck007",
     "https://www.linkedin.com/in/jegadeesh-nandakumar/",
@@ -28,11 +25,46 @@ test("public Markdown shares verified identity without creating a second indexed
     expect(summary).toContain(fact);
     expect(home).toContain(fact);
   }
-  expect(summary).toContain("Embryo One");
+  for (const detail of [
+    "AWS EC2 production infrastructure",
+    "pull request previews with isolated databases",
+    "self-hosted Linux home lab",
+    "Embryo One",
+  ])
+    expect(summary).toContain(detail);
   expect(summary).toContain("/articles/pr-preview-database-cleanup/");
   expect(summary).toContain("/articles/verify-cloudflare-pages-release/");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).not.toContain("/about.md");
-  expect(sitemap.match(/<loc>/g)).toHaveLength(8);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(9);
   expect((await request.get("/missing-profile.md")).status()).toBe(404);
+});
+
+test("About displays one professional introduction", async ({ page }) => {
+  await page.goto("/#about");
+  const copy = page.locator("#about p");
+  await expect(copy).toHaveCount(1);
+  await expect(copy).toHaveText(
+    "I’m Jegadeesh Nandakumar (JXCK), a Computer Science and Engineering student at Rajalakshmi Institute of Technology in Chennai, graduating in 2028. I focus on DevOps, cloud infrastructure, and automation. During my internship at Embryo One, I supported AWS EC2 infrastructure, production monitoring, and pull request preview deployments.",
+  );
+  await expect(page.locator("#experience")).toContainText("Embryo One");
+});
+
+test("IGRIS Cinema is featured while Bloom With Me keeps its direct case-study route", async ({
+  page,
+  request,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#work");
+  const projects = page.locator("#work .case-file");
+  await expect(projects.first()).toContainText("IGRIS Cinema");
+  await expect(projects.filter({ hasText: "Bloom With Me" })).toHaveCount(0);
+  await page.goto("/work/igris-cinema/");
+  await expect(
+    page.getByRole("heading", { name: "IGRIS Cinema" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Public repository" }),
+  ).toHaveCount(0);
+  expect((await request.get("/work/bloom-with-me/")).ok()).toBe(true);
 });

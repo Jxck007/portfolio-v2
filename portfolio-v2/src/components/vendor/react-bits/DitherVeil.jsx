@@ -269,7 +269,10 @@ uniform float uHold;
 uniform vec3 uMatte;
 uniform float uKey;
 uniform float uCutout;
-uniform float uPaperPrint;
+uniform float uTonalPaper;
+uniform vec3 uGrainColor;
+uniform float uGrainDensity;
+uniform float uRoundGrain;
 uniform vec2 uSize;
 uniform vec4 uBursts[4];
 uniform float uBurstWidth;
@@ -344,21 +347,24 @@ void main() {
   } else {
     vec3 c = mix(uMatte, textureLod(tImage, sampleUv, uLod).rgb, framed);
     float t = uPattern == 1 ? blueNoise(cell) : (uPattern == 2 ? engraving(cell) : bayer(cell));
-    // Both themes use the same dot mask and reveal; only the ink changes.
+    // Both themes use the same pale dot mask and photo reveal.
     level = quantize(toned(c), t);
   }
 
-  vec3 color = mix(uInk, mix(uInk, mix(uPaper, uInk, uPaperPrint), level), max(framed, uKey));
+  vec3 color = mix(uInk, mix(uInk, uPaper, level), max(framed, uKey));
   vec3 backdrop = mix(uInk, uPaper, toned(uMatte));
   vec2 photoUv = imageUv(vUv);
   vec3 raw = texture(tImage, photoUv).rgb;
+  // The rest state uses the outer silhouette, not photographic luminance.
+  // The genuine photograph enters only through the pointer mask below.
+  color = mix(color, uGrainColor, uTonalPaper);
   float plain = uKey * (1.0 - smoothstep(0.05, 0.22, distance(raw, uMatte)));
   vec3 photo = mix(mix(uInk, backdrop, uKey), mix(raw, backdrop, plain), within(photoUv));
 
   vec2 point = vec2(cellUv.x, 1.0 - cellUv.y) * uSize;
   float mask = max(clamp(texture(tMask, cellUv).r * uHold, 0.0, 1.0), shockwave(point));
   float shown = mix(mask, 1.0 - mask, uReverse);
-  float order = bayer(cell.yx);
+  float order = mix(bayer(cell.yx), blueNoise(cell.yx), uRoundGrain);
   float low = order * (1.0 - uRim);
   color = mix(color, uRimColor, step(low, shown) * step(0.001, uRim));
   color = mix(color, photo, step(low + uRim, shown));
@@ -366,12 +372,23 @@ void main() {
   vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
   float spread = length((cellUv - 0.5) * aspect) / length(aspect * 0.5);
   float appear = step(spread * 0.72 + bayer(cell + vec2(3.0, 5.0)) * 0.28, uIntro * 1.001);
-  // A cutout preserves the photograph's real alpha instead of putting a matte
-  // behind it. In dithered areas, zero-level cells let the host backdrop through.
+  // Keep the photograph’s transparent edge and only reveal within the pointer mask.
   float silhouette = texture(tImage, photoUv).a * within(photoUv);
   float mixPhoto = step(low + uRim, shown);
   float dots = smoothstep(0.0, 0.45, level.r);
-  float alpha = mix(1.0, silhouette * mix(dots, 1.0, mixPhoto) * appear, uCutout);
+  float feather = smoothstep(0.0, 0.075, min(vUv.x, 1.0 - vUv.x));
+  float edge = mix(1.0, feather, uTonalPaper);
+  float centerWeight = 1.0 - smoothstep(0.08, 0.58, spread);
+  float density = clamp(mix(0.17, 0.29, centerWeight) + uGrainDensity, 0.0, 1.0);
+  float grain = step(1.0 - density, blueNoise(cell)) * 0.67;
+  // A cell may be occupied without painting the whole square. Leaving a
+  // transparent margin keeps neighboring beads from forming strips.
+  vec2 beadCenter = floor(center) + 0.5;
+  float radius = length((px - beadCenter) / uCell);
+  float bead = 1.0 - smoothstep(0.27, 0.40, radius);
+  grain *= mix(1.0, bead, uRoundGrain);
+  float treatment = mix(dots, grain, uTonalPaper);
+  float alpha = mix(1.0, silhouette * mix(treatment, 1.0, mixPhoto) * appear * edge, uCutout);
   fragColor = vec4(mix(uInk, color, appear), alpha);
 }
 `;
@@ -379,7 +396,10 @@ void main() {
 const DitherVeil = ({
   src,
   cutout = false,
-  paperPrint = false,
+  tonalPaper = false,
+  grainColor = '#806352',
+  grainDensity = 0,
+  roundGrain = false,
   fit = 'contain',
   pattern = 'floyd',
   pixelSize = 2,
@@ -407,7 +427,10 @@ const DitherVeil = ({
   useEffect(() => {
     settingsRef.current = {
       fit,
-      paperPrint,
+      tonalPaper,
+      grainColor,
+      grainDensity,
+      roundGrain,
       pattern,
       pixelSize,
       levels,
@@ -510,7 +533,10 @@ const DitherVeil = ({
       uMatte: { value: [0, 0, 0] },
       uKey: { value: 0 },
       uCutout: { value: cutout ? 1 : 0 },
-      uPaperPrint: { value: 0 },
+      uTonalPaper: { value: 0 },
+      uGrainColor: { value: [0.50, 0.39, 0.32] },
+      uGrainDensity: { value: 0 },
+      uRoundGrain: { value: 0 },
       uSize: { value: [1, 1] },
       uBursts: { value: Array.from({ length: MAX_BURSTS * 4 }, () => 0) },
       uBurstWidth: { value: 60 }
@@ -738,7 +764,10 @@ const DitherVeil = ({
       viewUniforms.uContrast.value = s.contrast;
       viewUniforms.uBrightness.value = s.brightness;
       viewUniforms.uReverse.value = s.reverse ? 1 : 0;
-      viewUniforms.uPaperPrint.value = s.paperPrint ? 1 : 0;
+      viewUniforms.uTonalPaper.value = s.tonalPaper ? 1 : 0;
+      viewUniforms.uGrainColor.value = hexToRgb(s.grainColor);
+      viewUniforms.uGrainDensity.value = s.grainDensity;
+      viewUniforms.uRoundGrain.value = s.roundGrain ? 1 : 0;
       const intro = image ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });

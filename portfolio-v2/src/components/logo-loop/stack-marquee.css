@@ -35,8 +35,12 @@
   width: var(--logoloop-logoHeight);
 }
 
-[data-theme="dark"] .stack-marquee img:is([data-icon="aws"], [data-icon="bash"], [data-icon="helm"], [data-icon="linux"]) {
-  filter: drop-shadow(0 0 0.85px #fff6e6);
+/* Low-contrast marks use a solid light treatment rather than a faint glow. */
+[data-theme="dark"] .stack-marquee img:is([data-icon="aws"], [data-icon="helm"], [data-icon="snyk"], [data-icon="trivy"], [data-icon="express"]) {
+  filter: brightness(0) invert(.88);
+}
+[data-theme="dark"] .stack-marquee img:is([data-icon="bash"], [data-icon="linux"]) {
+  filter: drop-shadow(0 0 .7px #ddd4cc);
 }
 
 .stack-marquee__controls {

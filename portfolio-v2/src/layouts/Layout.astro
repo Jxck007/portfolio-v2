@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/geist';
+import FooterSignature from '../components/FooterSignature.astro';
 import NavWordmark from '../components/NavWordmark.jsx';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { canonicalPageUrl, description as defaultDescription, name } from '../data/seo';
@@ -177,7 +178,8 @@ const preview = process.env.SEO_PREVIEW === '1' ||
       </script>
     </header></>}
     <slot/>
-    {!minimal && <footer class="site-footer">
+    {!minimal && <footer class:list={['site-footer', portfolioHome && 'site-footer--signature']}>
+      {portfolioHome && <FooterSignature />}
       <div class="site-footer__bottom">
         <span>© {new Date().getFullYear()} Jegadeesh Nandakumar</span>
         <nav aria-label="Footer navigation">

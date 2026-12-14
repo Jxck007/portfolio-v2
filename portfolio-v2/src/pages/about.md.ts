@@ -16,7 +16,7 @@ import {
 export function GET() {
   const projects = publishedProjects.map(
     ({ slug, title, url, summary }) =>
-      `- [${title}](${canonicalPageUrl(caseStudyPath(slug))}): ${summary} [Source repository](${url})`,
+      `- [${title}](${canonicalPageUrl(caseStudyPath(slug))}): ${summary}${url ? ` [Source repository](${url})` : ""}`,
   );
   const articles = publishedArticles.map(
     ({ frontmatter: { slug, title, description } }) =>

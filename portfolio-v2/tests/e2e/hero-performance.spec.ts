@@ -91,7 +91,7 @@ test("pointer theme wave starts at the switch and reaches the farthest corner", 
   await expect(root).toHaveAttribute("data-theme", "light");
 });
 
-test("light desktop uses the same fine pixel cells and reveals real color on hover", async ({
+test("light desktop hides facial details until pointer hover", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -113,7 +113,7 @@ test("light desktop uses the same fine pixel cells and reveals real color on hov
   await page.goto("/#main");
   const art = page.locator(".hero-artwork");
   const dither = art.locator(".hero-artwork__veil[data-ready] canvas");
-  await expect(art.locator(".hero-artwork__veil")).toHaveClass(/--paper-print/);
+  await expect(art.locator(".hero-artwork__veil")).toHaveClass(/--tonal-paper/);
   await expect(dither).toBeVisible({ timeout: 10000 });
   const sample = () =>
     dither.evaluate((element) => {
@@ -133,29 +133,30 @@ test("light desktop uses the same fine pixel cells and reveals real color on hov
         bytes,
       );
       let opaque = 0;
-      let color = 0;
+      let textured = 0;
+      let rowSpan = 0;
+      let maxRowSpan = 0;
       for (let i = 0; i < bytes.length; i += 4) {
-        if (bytes[i + 3] > 235) opaque++;
-        color +=
-          Math.max(bytes[i], bytes[i + 1], bytes[i + 2]) -
-          Math.min(bytes[i], bytes[i + 1], bytes[i + 2]);
+        if (bytes[i + 3] > 220) opaque++;
+        if ((i / 4) % width === 0) rowSpan = 0;
+        if (bytes[i + 3] > 64 && bytes[i + 3] < 200) {
+          textured++;
+          maxRowSpan = Math.max(maxRowSpan, ++rowSpan);
+        } else rowSpan = 0;
       }
-      return { opaque, color, pixels: width * height };
+      return { opaque, textured, maxRowSpan, pixels: width * height };
     });
   const base = await sample();
-  expect(base.opaque).toBeGreaterThan(base.pixels * 0.08);
-  expect(base.opaque).toBeLessThan(base.pixels * 0.78);
-  await art.hover({ position: { x: 160, y: 220 } });
-  await expect
-    .poll(async () => (await sample()).color)
-    .toBeGreaterThan(base.color + 1000);
-  await expect
-    .poll(async () => (await sample()).opaque)
-    .toBeGreaterThan(base.opaque + 500);
+  expect(base.opaque).toBe(0);
+  expect(base.textured).toBeGreaterThan(base.pixels * 0.035);
+  expect(base.maxRowSpan).toBeLessThanOrEqual(2);
+  expect(base.textured).toBeLessThan(base.pixels * 0.45);
+  await art.hover({ position: { x: 185, y: 220 } });
+  await expect.poll(async () => (await sample()).opaque).toBeGreaterThan(1400);
   await page.mouse.move(10, 10);
   await expect
     .poll(async () => (await sample()).opaque, { timeout: 8000 })
-    .toBe(base.opaque);
+    .toBe(0);
   await expect(art.locator("picture")).toBeHidden();
   const [copy, image] = await Promise.all([
     page.locator(".hero__statement").boundingBox(),
@@ -167,12 +168,18 @@ test("light desktop uses the same fine pixel cells and reveals real color on hov
   await page.locator("[data-theme-toggle]").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(art.locator(".hero-artwork__veil")).not.toHaveClass(
-    /--paper-print/,
+    /--tonal-paper/,
   );
-  await expect.poll(async () => (await sample()).opaque).toBe(base.opaque);
+  await expect.poll(async () => (await sample()).opaque).toBe(0);
+  await expect
+    .poll(async () => (await sample()).textured)
+    .toBeGreaterThan(base.pixels * 0.035);
+  await expect
+    .poll(async () => (await sample()).maxRowSpan)
+    .toBeLessThanOrEqual(2);
 });
 
-test("dark desktop restores the drawn pixel dither and changes pixels under a real hover", async ({
+test("dark desktop conceals the photo with grain and reveals it under a real hover", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -216,7 +223,8 @@ test("hero artwork is visible without WebGL", async ({ page }) => {
     });
   });
   await page.goto("/#main");
-  await expect(page.locator(".hero-artwork__base")).toBeVisible();
+  await expect(page.locator(".hero-artwork__mobile-light")).toBeVisible();
+  await expect(page.locator(".hero-artwork__base")).toBeHidden();
   await expect(page.locator(".hero-artwork canvas")).toHaveCount(0);
 });
 
@@ -235,6 +243,66 @@ test("refresh replays the slower intro and brings a scrolled page back to the he
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(10);
   await page.getByRole("button", { name: "Skip intro" }).click();
   await expect(opening).toBeHidden();
+});
+
+test("a fast Android-style swipe dismisses the intro and still scrolls", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "no-preference",
+    colorScheme: "dark",
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    const opening = page.locator("[data-opening]");
+    await expect(opening).toBeVisible();
+    await expect(page.locator("body > [data-opening]")).toHaveCount(1);
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: 190, y: 680 }],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: 190, y: 525 }],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: 190, y: 205 }],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect(opening).toBeHidden({ timeout: 550 });
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
+    await page.locator("footer").scrollIntoViewIfNeeded();
+    await expect(
+      page.locator("footer [data-footer-signature]"),
+    ).toBeInViewport();
+    await expect(opening).toBeHidden();
+  } finally {
+    await context.close();
+  }
+});
+
+test("the mouse wheel dismisses the intro without blocking scroll", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const opening = page.locator("[data-opening]");
+  await expect(opening).toBeVisible();
+  await page.mouse.move(200, 350);
+  await page.mouse.wheel(0, 700);
+  await expect(opening).toBeHidden({ timeout: 550 });
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
 });
 
 test("about has a visible heading and the editorial hero has heavy display weight", async ({
@@ -326,7 +394,7 @@ test("intro spaces the visible JXCK glyphs evenly and lights them in order", asy
   for (const gap of gaps) expect(gap).toBeGreaterThan(0.038);
   expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.023);
   const glyphs = page.locator(".hero__glyph");
-  await expect(glyphs.nth(2)).toHaveCSS("color", "rgb(255, 171, 136)");
+  await expect(glyphs.nth(2)).toHaveCSS("color", "rgb(255, 176, 145)");
   await expect(glyphs.nth(0)).toHaveCSS("color", "rgb(213, 210, 203)");
   await expect(glyphs.nth(3)).toHaveCSS("color", "rgb(213, 210, 203)");
   const cues = await page.locator(".hero__glint").evaluateAll((letters) =>
@@ -388,7 +456,10 @@ test("real touch context runs the hero intro and tap reveal without a GPU", asyn
     await expect(opening).toBeHidden();
     const art = page.locator(".hero-artwork");
     await art.scrollIntoViewIfNeeded();
-    await expect(art).toHaveAttribute("data-art-intro", "");
+    await expect(art).not.toHaveAttribute("data-art-intro", "");
+    const photoLayer = art.locator("picture");
+    await expect(photoLayer).toHaveCSS("animation-name", "none");
+    await expect(photoLayer).toHaveCSS("opacity", "0");
     await expect(art.locator("canvas")).toHaveCount(0);
     await art.tap({ position: { x: 136, y: 122 } });
     await expect(art).toHaveAttribute("data-art-touch", "active");
@@ -423,7 +494,7 @@ test("a thumb can sweep colors across the portrait without locking normal page s
     await page.goto("/#main");
     const art = page.locator(".hero-artwork");
     await art.scrollIntoViewIfNeeded();
-    await expect(art).toHaveAttribute("data-art-intro", "");
+    await expect(art).not.toHaveAttribute("data-art-intro", "");
     const box = await art.boundingBox();
     if (!box) throw new Error("Portrait has no bounds");
     const x = Math.round(box.x + box.width * 0.35);

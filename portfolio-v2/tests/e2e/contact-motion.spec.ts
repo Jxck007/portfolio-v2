@@ -21,7 +21,7 @@ for (const viewport of [
   { width: 1280, height: 720 },
   { width: 390, height: 844 },
 ]) {
-  test(`Send lifts, cruises, banks and becomes a tick inside the button at ${viewport.width}px`, async ({
+  test(`Plane stays level as air flows right to left and banks up-right inside the button at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -37,11 +37,24 @@ for (const viewport of [
       const plane = button.querySelector(".contact-plane");
       const sent = button.querySelector(".contact-send__sent");
       const shape = button.querySelector(".plane-body");
+      const glider = button.querySelector(".plane-glider");
+      const dash = button.querySelector(".contact-send__air path");
+      const airRoot = dash?.parentElement;
+      const airSamples: Array<{ x: number; centered: boolean }> = [];
+      let strayDashes = false;
+      let correctSilhouette = false;
       const checkPath = "M6 15 L9 18 L12 21 L24 9 L24 9";
       const planePath = "M3 12 L27 4 L20 25 L13 17 L3 12";
-      if (!plane || !sent || !shape) throw new Error("Missing button layers");
+      if (!plane || !sent || !shape || !glider || !dash || !airRoot)
+        throw new Error("Missing button layers");
       const { width, height } = button.getBoundingClientRect();
-      const positions: Array<{ x: number; y: number }> = [];
+      const positions: Array<{
+        x: number;
+        y: number;
+        blur: number;
+        angle: number;
+        time: number;
+      }> = [];
       const stage: string[] = [];
       const morphPaths: Array<string | null> = [];
       let prematureSuccess = false;
@@ -76,15 +89,36 @@ for (const viewport of [
           Number(getComputedStyle(plane).opacity) > 0.15
         ) {
           const box = plane.getBoundingClientRect();
+          const matrix = new DOMMatrix(getComputedStyle(plane).transform);
           positions.push({
-            x: box.left - buttonBox.left,
-            y: (box.top + box.height / 2 - buttonBox.top) / buttonBox.height,
+            x: (box.left + box.width / 2 - buttonBox.left) / width,
+            y: (box.top + box.height / 2 - buttonBox.top) / height,
+            blur:
+              Number.parseFloat(getComputedStyle(plane).filter.slice(5)) || 0,
+            angle: (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI,
+            time: performance.now(),
           });
           outsideButton ||=
-            box.left < buttonBox.left - 1 ||
-            box.right > buttonBox.right + 1 ||
-            box.top < buttonBox.top - 1 ||
-            box.bottom > buttonBox.bottom + 1;
+            !button.contains(plane) ||
+            getComputedStyle(button).overflow !== "hidden";
+        }
+        if (
+          getComputedStyle(airRoot).display !== "none" &&
+          Number(getComputedStyle(dash).opacity) > 0.15
+        ) {
+          strayDashes ||= state !== "flying";
+          const center = plane.getBoundingClientRect();
+          airSamples.push({
+            x: dash.getBoundingClientRect().left,
+            centered:
+              Math.abs(
+                center.left + center.width / 2 - buttonBox.left - width / 2,
+              ) < 1,
+          });
+          correctSilhouette ||=
+            getComputedStyle(glider).display !== "none" &&
+            getComputedStyle(shape).display === "none" &&
+            glider.querySelectorAll("path").length === 4;
         }
         const now = performance.now();
         if (state === "flying") {
@@ -132,6 +166,9 @@ for (const viewport of [
       });
       return {
         positions,
+        airSamples,
+        strayDashes,
+        correctSilhouette,
         stage,
         morphPaths,
         checkPath,
@@ -163,14 +200,28 @@ for (const viewport of [
       motion.stage.indexOf("success"),
     );
     const first = motion.positions[0];
-    const middle = motion.positions.find(({ x }) => x > motion.width * 0.42);
+    const hold = motion.positions.filter(
+      ({ x, y, angle }) =>
+        Math.abs(x - 0.5) < 0.005 &&
+        Math.abs(y - 0.5) < 0.02 &&
+        Math.abs(angle) < 0.5,
+    );
     const last = motion.positions.at(-1);
-    expect(first?.x).toBeLessThan(motion.width * 0.2);
-    expect(first?.y).toBeGreaterThan(0.62);
-    expect(middle?.y).toBeGreaterThan(0.44);
-    expect(middle?.y).toBeLessThan(0.56);
-    expect(last?.x).toBeGreaterThan(motion.width * 0.65);
-    expect(last?.y).toBeLessThan(0.4);
+    expect(first?.x).toBeLessThan(0.31);
+    expect(first?.y).toBeGreaterThan(0.6);
+    expect(motion.positions.every(({ blur }) => blur === 0)).toBe(true);
+    expect((hold.at(-1)?.time ?? 0) - (hold[0]?.time ?? 0)).toBeGreaterThan(
+      500,
+    );
+    expect(motion.correctSilhouette).toBe(true);
+    expect(motion.strayDashes).toBe(false);
+    expect(motion.airSamples.length).toBeGreaterThan(5);
+    expect(motion.airSamples.every(({ centered }) => centered)).toBe(true);
+    const airX = motion.airSamples.map(({ x }) => x);
+    expect(airX.every((x, i) => i === 0 || x <= airX[i - 1])).toBe(true);
+    expect(airX[0] - (airX.at(-1) ?? 0)).toBeGreaterThan(55);
+    expect(last?.x).toBeGreaterThan(0.69);
+    expect(last?.y).toBeLessThan(0.37);
     expect(
       motion.morphPaths.some(
         (path) =>
@@ -181,7 +232,8 @@ for (const viewport of [
     expect(motion.outsideButton).toBe(false);
     expect(motion.resized).toBe(false);
     expect(motion.sentAfterCheck).toBe(true);
-    expect(motion.flightHold).toBeGreaterThan(1100);
+    expect(motion.flightHold).toBeGreaterThan(1070);
+    expect(motion.flightHold).toBeLessThan(1440);
     expect(motion.centeredCheckHold).toBeGreaterThan(1700);
     expect(motion.sentHold).toBeGreaterThan(1750);
     expect(motion.everOverlapped).toBe(false);

@@ -8,7 +8,7 @@ export interface Project {
   choice: string;
   risk: string;
   verification: string;
-  url: string;
+  url: string | null;
   sources: string[];
   tags: string;
   image: string;
@@ -18,7 +18,7 @@ export interface Project {
   visualKind: "screenshot" | "architecture";
   status: string;
   liveUrl: string | null;
-  evidenceCommit: string;
+  evidenceCommit: string | null;
 }
 
 export const projects: Project[] = [
@@ -144,6 +144,31 @@ export const projects: Project[] = [
     evidenceCommit: "f7f164a388c054851ae1d0f3ab95fe2c6558a953",
   },
   {
+    slug: "igris-cinema",
+    title: "IGRIS Cinema",
+    kind: "08 / Self-hosted infrastructure",
+    summary: "A Jellyfin home lab running on a repurposed Android phone.",
+    problem:
+      "Can a spare Android phone run a media service while making its limited storage and thermal headroom visible?",
+    choice:
+      "Repurposed the phone as a Linux service host for Jellyfin. Automated service startup and tracked free disk space and device temperature to make the system easier to operate.",
+    risk: "A phone has tight storage and thermal limits. Automatic startup does not guarantee recovery after every interruption, and monitoring does not establish uptime.",
+    verification:
+      "Personal lab case study, paired with an architecture diagram. No public demo, benchmark, or uptime claim is presented.",
+    url: null,
+    sources: [],
+    tags: "Jellyfin · Android · Linux · Monitoring",
+    image: "/project-visuals/igris-cinema.svg",
+    imageAlt:
+      "Startup automation runs the lab on a Realme 6 with Android and Termux. Jellyfin streams the local library to playback clients. Seerr handles requests; the Control Center displays storage, temperature and battery readings. Tailscale provides private remote access.",
+    visualCaption:
+      "Home lab architecture: service startup, playback, private access and device monitoring.",
+    visualKind: "architecture",
+    status: "private home lab",
+    liveUrl: null,
+    evidenceCommit: null,
+  },
+  {
     slug: "bloom-with-me",
     title: "Bloom With Me",
     kind: "07 / Interactive web game",
@@ -229,7 +254,7 @@ export const projects: Project[] = [
 ];
 
 /** Keep the homepage lineup intentional without removing published case-study URLs. */
-const featuredSlugs = ["bill-ease", "bloom-with-me", "forge-resume"];
+const featuredSlugs = ["igris-cinema", "bill-ease", "forge-resume"];
 export const featuredProjects = featuredSlugs.flatMap((slug) =>
   projects.filter((project) => project.slug === slug),
 );
@@ -237,5 +262,6 @@ export const featuredProjects = featuredSlugs.flatMap((slug) =>
 export const publishedProjects = projects.filter(
   (project) =>
     featuredSlugs.includes(project.slug) ||
-    project.slug === "jlpt-seat-watcher",
+    project.slug === "jlpt-seat-watcher" ||
+    project.slug === "bloom-with-me",
 );

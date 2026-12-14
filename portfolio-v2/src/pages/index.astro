@@ -13,7 +13,6 @@ import {
   github,
   graduationYear,
   homeUrl,
-  internshipSummary,
   linkedIn,
   name,
   personId,
@@ -96,7 +95,7 @@ const identity = {
         </div>
         <div class="hero-artwork hero-artwork--bust" aria-hidden="true">
           <img class="hero-artwork__base" src={bustSource} alt="" width="640" height="746" fetchpriority="high" />
-          <img class="hero-artwork__mobile-light" src={bustLight} alt="" width="640" height="746" loading="lazy" />
+          <img class="hero-artwork__mobile-light" src={bustLight} alt="" width="640" height="746" decoding="async" />
           <img class="hero-artwork__mobile-dark" src={bustDark} alt="" width="640" height="746" loading="lazy" />
           <picture class="hero-artwork__touch">
             <img src={bustSource} alt="" width="640" height="746" decoding="async" />
@@ -109,8 +108,7 @@ const identity = {
     <section id="about" class="about" aria-labelledby="about-title">
       <div class="intro-line" data-reveal>
         <h2 id="about-title" class="about__heading">About me<span class="accent-text">.</span></h2>
-        <p class="about__lead">I’m <strong>{name}</strong> (JXCK), a B.E. Computer Science and Engineering student at {education} in Chennai, graduating in {graduationYear}. I focus on {professionalFocus} as I work toward DevSecOps.</p>
-        <p class="about__detail">{internshipSummary} Outside work, I use a self-hosted Linux home lab to practice running services, and share what I learn in my <a href="/articles/">technical articles</a>.</p>
+        <p class="about__lead">I’m <strong>{name}</strong> (JXCK), a Computer Science and Engineering student at {education} in Chennai, graduating in {graduationYear}. I focus on {professionalFocus}. During my internship at Embryo One, I supported AWS EC2 infrastructure, production monitoring, and pull request preview deployments.</p>
       </div>
     </section>
 
@@ -157,7 +155,6 @@ const identity = {
         const rect = artwork.getBoundingClientRect();
         layer.style.setProperty("--reveal-x", `${touch.clientX - rect.left}px`);
         layer.style.setProperty("--reveal-y", `${touch.clientY - rect.top}px`);
-        delete artwork.dataset.artIntro;
         artwork.dataset.artTouch = "active";
       };
       const cancel = () => {
@@ -198,16 +195,8 @@ const identity = {
         timer = window.setTimeout(stop, hold);
       }, passive);
       artwork.addEventListener("touchcancel", cancel, passive);
-      const observer = new IntersectionObserver(([entry]) => {
-        if (!entry?.isIntersecting) return;
-        artwork.dataset.artIntro = "";
-        observer.disconnect();
-      }, { threshold: .45 });
-      observer.observe(artwork);
       return () => {
         control.abort();
-        observer.disconnect();
-        delete artwork.dataset.artIntro;
         cancel();
       };
     });
@@ -224,18 +213,11 @@ const identity = {
         if (!seen) sessionStorage.setItem("jxck-intro-v25", "seen");
       } catch { return; }
       if (seen && !reload) return;
-      if (reload) {
-        const reset = () => window.scrollTo({top: 0, behavior: "instant"});
-        reset();
-        if (document.readyState !== "complete") {
-          window.addEventListener("load", () => requestAnimationFrame(reset), {once:true});
-        }
-        window.addEventListener("pageshow", () => requestAnimationFrame(reset), {once:true});
-      }
-
       const glyphs = hero.querySelectorAll(".hero__glyph");
       const glints = hero.querySelectorAll(".hero__glint");
       const details = hero.querySelectorAll(".hero__headline, .hero__role, .action--primary");
+      // The intro is viewport-wide, not part of the underlying scroll layer.
+      document.body.append(opening);
       opening.hidden = false;
       const controls = new AbortController();
       const options = {signal: controls.signal};
@@ -256,11 +238,43 @@ const identity = {
         .to(opening, {clipPath:"inset(0 0 100% 0)", duration:0.62, ease:"power3.inOut"}, 1.89)
         .from(details, {y:16, opacity:0, duration:0.48, stagger:0.045, ease:"power2.out"}, 1.96);
 
+      if (reload) {
+        const reset = () => {
+          if (!done) window.scrollTo({top: 0, behavior: "instant"});
+        };
+        reset();
+        const resetIfPlaying = () => requestAnimationFrame(reset);
+        if (document.readyState !== "complete") {
+          window.addEventListener("load", resetIfPlaying, {...options, once:true});
+        }
+        window.addEventListener("pageshow", resetIfPlaying, {...options, once:true});
+      }
+
+      // A swipe/scroll is an intentional skip. Don't consume the gesture or
+      // leave a fixed overlay above a page that is moving underneath it.
+      const originY = window.scrollY;
+      const passive = {...options, passive:true};
+      let fingerY: number | undefined;
+      window.addEventListener("touchstart", (event) => {
+        fingerY = event.touches.length === 1 ? event.touches[0]?.clientY : undefined;
+      }, passive);
+      window.addEventListener("touchmove", (event) => {
+        const finger = event.touches[0];
+        if (event.touches.length === 1 && finger && fingerY !== undefined &&
+          Math.abs(finger.clientY - fingerY) > 8) finish();
+      }, passive);
+      window.addEventListener("wheel", (event) => {
+        if (!event.ctrlKey && Math.abs(event.deltaY) > 0) finish();
+      }, passive);
+      window.addEventListener("scroll", () => {
+        if (Math.abs(window.scrollY - originY) > 2) finish();
+      }, passive);
+
       skip.addEventListener("click", () => finish(true), options);
       action?.addEventListener("focus", () => finish(), options);
       window.addEventListener("hashchange", () => finish(), options);
       window.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" || event.key === "Tab") finish();
+        if (["Escape", "Tab", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(event.key)) finish();
       }, options);
       return () => finish();
     });

@@ -162,8 +162,8 @@ test("the project folder opens, restores keyboard focus and routes a case file",
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#work");
   const folder = page.getByRole("button", { name: "Project archive folder" });
-  const bloom = page.getByRole("button", {
-    name: "Open project details: Bloom With Me",
+  const igris = page.getByRole("button", {
+    name: "Open project details: IGRIS Cinema",
   });
   const stage = page.locator(".case-files");
   const height = await stage.evaluate((el) => el.clientHeight);
@@ -183,15 +183,15 @@ test("the project folder opens, restores keyboard focus and routes a case file",
         : Infinity;
     })
     .toBeLessThan(8);
-  await expect(bloom).toBeVisible();
-  await bloom.focus();
-  await bloom.press("Escape");
+  await expect(igris).toBeVisible();
+  await igris.focus();
+  await igris.press("Escape");
   await expect(folder).toBeFocused();
   await expect(folder).toHaveAttribute("aria-expanded", "false");
   await folder.press("Space");
-  await bloom.locator("img").evaluate((image) => {
+  await igris.locator("img").evaluate((image) => {
     const visual = image.ownerDocument.querySelector<HTMLElement>(
-      "#case-file-bloom-with-me [data-case-visual] > img",
+      "#case-file-igris-cinema [data-case-visual] > img",
     );
     if (!visual) throw new Error("Missing the enlarged project image");
     const animate = visual.animate.bind(visual);
@@ -210,8 +210,8 @@ test("the project folder opens, restores keyboard focus and routes a case file",
       return result;
     };
   });
-  await bloom.press("Enter");
-  const detail = page.locator("#case-file-bloom-with-me");
+  await igris.press("Enter");
+  const detail = page.locator("#case-file-igris-cinema");
   await expect(detail).toHaveAttribute("open", "");
   const enlarged = detail.locator("[data-case-visual] > img");
   await expect(enlarged).toHaveAttribute(
@@ -236,13 +236,13 @@ test("the project folder opens, restores keyboard focus and routes a case file",
   ).toBeVisible();
   await expect(detail.locator("summary")).toBeFocused();
   await expect(detail.locator(".case-file__details")).toContainText(
-    "Bloom With Me",
+    "IGRIS Cinema",
   );
   await expect(stage.locator(".case-file__summary").first()).toBeHidden();
   expect(await stage.evaluate((el) => el.clientHeight)).toBe(height);
   await detail.locator("summary").press("Escape");
   await expect(detail).not.toHaveAttribute("open", "");
-  await expect(bloom).toBeFocused();
+  await expect(igris).toBeFocused();
 });
 
 test("project rows activate across their width and restore the open folder selection", async ({
@@ -251,14 +251,16 @@ test("project rows activate across their width and restore the open folder selec
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#work");
   const stage = page.locator(".case-files");
-  const row = stage.locator(".case-file").first();
+  const row = stage.locator(".case-file").filter({
+    has: page.getByRole("heading", { name: "BillEase", exact: true }),
+  });
   await row.click({ position: { x: 30, y: 34 } });
   const selected = page.locator("#case-file-bill-ease");
   const bill = page.getByRole("button", {
     name: "Open project details: BillEase",
   });
-  const bloom = page.getByRole("button", {
-    name: "Open project details: Bloom With Me",
+  const igris = page.getByRole("button", {
+    name: "Open project details: IGRIS Cinema",
   });
   const forge = page.getByRole("button", {
     name: /Open project details: Forge/,
@@ -272,19 +274,19 @@ test("project rows activate across their width and restore the open folder selec
   await expect(folder).toHaveAttribute("aria-expanded", "true");
   await expect(bill).toHaveAttribute("aria-current", "true");
   await expect(bill).toBeFocused();
-  await expect(bill).toHaveCSS("rotate", "-5deg");
-  await expect(bloom).toHaveCSS("rotate", "none");
+  await expect(bill).toHaveCSS("rotate", "none");
+  await expect(igris).toHaveCSS("rotate", "-5deg");
   await expect(forge).toHaveCSS("rotate", "5deg");
-  await bloom.click();
-  await expect(page.locator("#case-file-bloom-with-me")).toHaveAttribute(
+  await igris.click();
+  await expect(page.locator("#case-file-igris-cinema")).toHaveAttribute(
     "open",
     "",
   );
   await expect(stage.locator(".project-folder")).toBeHidden();
-  await page.getByLabel("Close project details: Bloom With Me").click();
+  await page.getByLabel("Close project details: IGRIS Cinema").click();
   await expect(folder).toHaveAttribute("aria-expanded", "true");
-  await expect(bloom).toHaveAttribute("aria-current", "true");
-  await expect(bloom).toBeFocused();
+  await expect(igris).toHaveAttribute("aria-current", "true");
+  await expect(igris).toBeFocused();
 });
 
 test("project folder opens with touch and offers all three case studies", async ({
@@ -317,17 +319,17 @@ test("project folder opens with touch and offers all three case studies", async 
       .toBe(3);
     const stage = page.locator(".case-files");
     expect((await stage.boundingBox())?.height).toBeLessThan(340);
-    const bloom = page.getByRole("button", {
-      name: "Open project details: Bloom With Me",
+    const igris = page.getByRole("button", {
+      name: "Open project details: IGRIS Cinema",
     });
-    const image = bloom.locator("img");
+    const image = igris.locator("img");
     await expect
       .poll(() =>
         image.evaluate((node) => (node as HTMLImageElement).naturalWidth),
       )
       .toBeGreaterThan(0);
-    await bloom.tap();
-    const detail = page.locator("#case-file-bloom-with-me");
+    await igris.tap();
+    const detail = page.locator("#case-file-igris-cinema");
     await expect(detail).toHaveAttribute("open", "");
     await expect(page.locator("#case-file-forge-resume")).not.toHaveAttribute(
       "open",
@@ -344,9 +346,9 @@ test("project folder opens with touch and offers all three case studies", async 
     await expect(stage.locator(".project-folder")).toBeHidden();
     await expect(stage.locator(".project-folder")).toHaveAttribute("inert", "");
     await expect(items).toHaveCount(0);
-    await page.getByLabel("Close project details: Bloom With Me").tap();
-    await expect(bloom).toHaveAttribute("aria-current", "true");
-    await expect(bloom).toBeFocused();
+    await page.getByLabel("Close project details: IGRIS Cinema").tap();
+    await expect(igris).toHaveAttribute("aria-current", "true");
+    await expect(igris).toBeFocused();
     await forge.tap();
     await expect(page.locator("#case-file-forge-resume")).toHaveAttribute(
       "open",
@@ -383,7 +385,7 @@ test("no JavaScript retains project choices and the native contact fallback", as
     project.getByRole("link", { name: "Read case study: BillEase" }),
   ).toBeVisible();
   await expect(
-    page.locator(".case-file").filter({ hasText: "Bloom With Me" }),
+    page.locator(".case-file").filter({ hasText: "IGRIS Cinema" }),
   ).toBeHidden();
   await project.locator("summary").click();
   await expect(project).not.toHaveAttribute("open", "");

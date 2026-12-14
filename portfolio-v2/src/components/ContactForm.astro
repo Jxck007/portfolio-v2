@@ -27,12 +27,24 @@ const ready = Boolean(formspree);
       <span class="contact-send__label" aria-hidden="true">Send message</span>
       <span class="contact-send__pending" aria-hidden="true">Sending…</span>
       <span class="contact-send__sent" aria-hidden="true">Sent!</span>
+      <svg class="contact-send__air" viewBox="0 0 180 54" aria-hidden="true" focusable="false">
+        <path d="M131 11h19"/>
+        <path d="M145 17h11"/>
+        <path d="M136 38h15"/>
+        <path d="M119 44h11"/>
+        <path d="M150 44h10"/>
+      </svg>
       <span class="contact-send__figure" aria-hidden="true">
         <svg class="contact-plane" viewBox="0 0 30 30" focusable="false">
-          <path class="plane-trail" d="M5 20 Q0 22 -10 22 M8 24 Q2 26 -4 26" />
           <path class="plane-body" d="M3 12 L27 4 L20 25 L13 17 L3 12"/>
           <path class="plane-crease" d="m13 17 14-13M13 17l-2 7 5-4"/>
           <path class="plane-lettermarks" d="M10 11h10m-10 4h10m-10 4h6"/>
+          <g class="plane-glider">
+            <path class="plane-glider__far" d="M2 5 29 15 8 14Z"/>
+            <path class="plane-glider__near" d="M29 15 2 25 8 16Z"/>
+            <path class="plane-glider__fold" d="M8 14 29 15 8 16 4 15Z"/>
+            <path class="plane-glider__score" d="M6 8.5 18 13M6.5 21.5 19 17.5"/>
+          </g>
         </svg>
       </span>
       <svg class="contact-send__error-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -54,7 +66,7 @@ const figure = button?.querySelector<HTMLElement>('.contact-send__figure');
 const sentLabel = button?.querySelector<HTMLElement>('.contact-send__sent');
 const body = plane?.querySelector<SVGPathElement>('.plane-body');
 const crease = plane?.querySelector<SVGPathElement>('.plane-crease');
-const trail = plane?.querySelector<SVGPathElement>('.plane-trail');
+const air = Array.from(button?.querySelectorAll<SVGPathElement>('.contact-send__air path') ?? []);
 const lettermarks = plane?.querySelector<SVGPathElement>('.plane-lettermarks');
 const readyText = "Sent! Your message was accepted for delivery.";
 const timeoutMs = 12000;
@@ -66,7 +78,7 @@ const folded = "M3 12 L27 4 L20 25 L13 17 L3 12";
 const check = "M6 15 L9 18 L12 21 L24 9 L24 9";
 let submitting = false;
 
-if (form && button && status && plane && figure && sentLabel && body && crease && trail && lettermarks) {
+if (form && button && status && plane && figure && sentLabel && body && crease && lettermarks) {
   let shake: Animation | undefined;
   let feedbackTimer: number | undefined;
   const clearErrorIcon = () => {
@@ -104,7 +116,7 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
     gsap.set(plane, { clearProps: 'opacity,transform' });
     gsap.set(body, { attr: { d: folded, 'stroke-width': 1.5 } });
     gsap.set(crease, { opacity: 1 });
-    gsap.set([trail, lettermarks], { opacity: 0 });
+    gsap.set(lettermarks, { opacity: 0 });
     gsap.set(sentLabel, { clearProps: 'opacity,transform' });
   };
   const animate = (timeline: gsap.core.Timeline, limit: number) =>
@@ -120,32 +132,28 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
     const buttonBox = button.getBoundingClientRect();
     const figureBox = figure.getBoundingClientRect();
     if (!buttonBox.width) return;
-    const startX = buttonBox.left + 14 - figureBox.left;
-    const progress = { t: 0 };
-    gsap.set(plane, { x: startX, y: 10, opacity: 0, rotation: -4, scale: 0.93 });
-    gsap.set(trail, { opacity: 0, x: 2 });
-    await animate(gsap.timeline({ paused: true })
-      .to(plane, { opacity: 1, duration: 0.14 }, 0)
-      .to(trail, { opacity: 0.68, x: 0, duration: 0.34, ease: 'power2.out' }, 0.20)
-      .to(progress, {
-        t: 1,
-        duration: 1.12,
-        ease: 'sine.inOut',
-        onUpdate: () => {
-          const t = progress.t;
-          // Lift off the lower left, cruise on the centreline, then bank upwards.
-          const departure = Math.max(0, 1 - t / 0.28);
-          const climb = Math.max(0, (t - 0.69) / 0.31);
-          const y = 10 * departure ** 2 - 10 * climb ** 2;
-          const tangent = Math.atan2((-20 * departure) / 0.28 - (20 * climb) / 0.31, -startX);
-          gsap.set(plane, {
-            x: startX * (1 - t),
-            y,
-            rotation: 12 + tangent * 180 / Math.PI,
-          });
-        },
-      }, 0.20)
-      .to(trail, { opacity: 0, x: -3, duration: 0.23 }, 1.14), 1550);
+    const anchor = figureBox.left + figureBox.width / 2;
+    const xAt = (fraction: number) => buttonBox.left + buttonBox.width * fraction - anchor;
+    const centerY = buttonBox.top + buttonBox.height / 2 - (figureBox.top + figureBox.height / 2);
+    // The two wing panels meet at a horizontal nose. Keep the glider still
+    // during the hold; only the air streams move across the button.
+    gsap.set(plane, { x: xAt(.12), y: centerY + 19, rotation: -27, opacity: 0, scale: .92 });
+    gsap.set(air, { x: 0, opacity: 0 });
+    const glide = gsap.timeline({ paused: true })
+      .to(plane, { x: xAt(.36), y: centerY + 5, opacity: 1, rotation: -11, duration: .24, ease: 'power2.out' }, 0)
+      .to(plane, { x: xAt(.50), y: centerY, scale: 1.36, rotation: 0, duration: .16, ease: 'sine.out' }, .24)
+      .to(plane, { x: xAt(.92), y: centerY - 36, rotation: -25, opacity: 0, duration: .21, ease: 'power2.in' }, 1);
+    // Stagger the dashes in the upper and lower lanes, never across the wings.
+    const offsets = [0, .10, .045, .13, .20];
+    air.forEach((dash, index) => {
+      const start = .40 + (offsets[index] ?? 0);
+      const duration = .39;
+      glide.to(dash, { x: -119, duration, ease: 'none' }, start)
+        .to(dash, { opacity: index % 2 ? .43 : .63, duration: .095, ease: 'sine.out' }, start)
+        .to(dash, { opacity: 0, duration: .12, ease: 'sine.in' }, start + duration - .12);
+    });
+    await animate(glide, 1430);
+    gsap.set(air, { clearProps: 'transform,opacity' });
   };
 
   let firstInvalid: HTMLInputElement | HTMLTextAreaElement | undefined;
@@ -251,15 +259,16 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
       const figureBox = figure.getBoundingClientRect();
       const centerX = buttonBox.left + buttonBox.width / 2 - (figureBox.left + figureBox.width / 2);
       const transition = animated && !motion.matches && !document.hidden;
+      gsap.set(plane, { x: centerX, y: 0, opacity: transition ? 0 : 1, rotation: 0, scale: .94 });
       setState('checking');
       if (transition) {
         await animate(gsap.timeline({ paused: true })
-          .to([crease, trail], { opacity: 0, duration: 0.13 }, 0)
-          .to(plane, { x: centerX, y: 0, rotation: 0, scale: 1, duration: 0.34, ease: 'power2.out' }, 0)
+          .to(crease, { opacity: 0, duration: 0.13 }, 0)
+          .to(plane, { opacity: 1, scale: 1, duration: 0.34, ease: 'power2.out' }, 0)
           .to(body, { attr: { d: check, 'stroke-width': 2.2 }, duration: 0.34, ease: 'power2.inOut' }, 0), 475);
       }
       gsap.set(plane, { x: centerX, y: 0, opacity: 1, rotation: 0, scale: 1 });
-      gsap.set([crease, trail, lettermarks], { opacity: 0 });
+      gsap.set([crease, lettermarks], { opacity: 0 });
       gsap.set(body, { attr: { d: check, 'stroke-width': 2.2 } });
       await waitForBeat(feedbackHoldMs);
       if (animated && !motion.matches && !document.hidden) {
@@ -330,9 +339,18 @@ if (form && button && status && plane && figure && sentLabel && body && crease &
     pointer-events: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
   }
   .contact-send[data-state="success"] .contact-send__sent { display: block; width: 100%; text-align: center; transform-origin: center; }
-  .plane-trail { stroke-width: 1; }
+  .contact-send__air { position: absolute; inset: 0; width: 100%; height: 100%; fill: none;
+    stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; pointer-events: none; }
+  .contact-send__air path, .plane-lettermarks { opacity: 0; }
+  .contact-send:not([data-state="flying"]) .contact-send__air,
+  .contact-send:not([data-state="flying"]) .plane-glider,
+  .contact-send[data-state="flying"] :is(.plane-body, .plane-crease) { display: none; }
+  .plane-glider { stroke-width: 1.1; }
+  .plane-glider__far { fill: currentColor; fill-opacity: .25; }
+  .plane-glider__near { fill: currentColor; fill-opacity: .08; }
+  .plane-glider__fold { fill: currentColor; fill-opacity: .65; stroke-width: .75; }
+  .plane-glider__score { stroke-width: .62; opacity: .7; }
   .contact-plane { display: block; width: 100%; height: 100%; overflow: visible; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-  .plane-trail, .plane-lettermarks { opacity: 0; }
   .contact-feedback { min-height: 20px; margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
   .contact-feedback[data-presentation="sr"] {
     height: 20px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
