@@ -80,6 +80,11 @@ button { cursor: pointer; }
   clip-path: inset(50%);
 }
 .accent-text { color: var(--accent-contrast); }
+.accent-text--editorial {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+}
 .skip {
   position: fixed;
   z-index: 40;
