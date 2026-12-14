@@ -2,12 +2,10 @@ import { articlePath, publishedArticles } from "../data/articles";
 import { publishedProjects } from "../data/projects";
 import {
   canonicalPageUrl,
-  careerDirection,
   caseStudyPath,
   education,
   github,
   graduationYear,
-  homeLabSummary,
   homeUrl,
   internshipSummary,
   linkedIn,
@@ -27,9 +25,9 @@ export function GET() {
   const body = [
     `# ${name} (JXCK)`,
     `B.E. Computer Science and Engineering student at ${education}, Chennai. Expected graduation: ${graduationYear}.`,
-    `My focus is ${professionalFocus}. I’m interested in how code gets deployed, how we know it’s healthy, and what happens when it fails.`,
+    `Focused on ${professionalFocus}, and working toward DevSecOps.`,
     internshipSummary,
-    `${homeLabSummary} ${careerDirection}`,
+    "Outside work, I use a self-hosted Linux home lab to practice running services.",
     `## Official links\n\n- [Canonical HTML portfolio](${homeUrl})\n- [GitHub](${github})\n- [LinkedIn](${linkedIn})`,
     ...(articles.length
       ? [
