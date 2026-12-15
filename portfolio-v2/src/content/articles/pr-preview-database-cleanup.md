@@ -11,13 +11,13 @@ coverPath: "/images/writing/pr-preview-database-cleanup.png"
 publishedOn: "2026-12-11"
 ---
 
-A preview is convenient when it is easy to create. It is safe to operate only when you can also tell which resources it owns and remove those resources without touching anything else.
+When a pull request closes, can you delete its preview database without touching another team’s work? To do that safely, you need to know which resources belong to that pull request.
 
 Use the pull request as the stable identity. A retry for PR 101 should reconcile PR 101’s database, not create a duplicate or reset records someone is using to review the change. Separate credentials and fictional seed data make the preview independent of production. Before returning a preview URL, run the migrations and test one useful read or write.
 
-The interesting failure is a close event that is delivered but does not finish cleanup. In the companion SQLite lab, two fictional PRs use separate database files. The review lab exercised five checks: changes in one file did not affect the other; reseeding did not duplicate or overwrite data; an injected deletion error left a retryable resource; a reopened PR was skipped; and repeating cleanup removed only the closed PR's database. The model rechecks status before deletion. That is not an atomic guarantee against a reopen in the gap between the check and the delete.
+In this lab, the close event arrives, but cleanup fails. In the companion SQLite lab, two fictional PRs use separate database files. The review lab exercised five checks: changes in one file did not affect the other; reseeding did not duplicate or overwrite data; an injected deletion error left a retryable resource; a reopened PR was skipped; and repeating cleanup removed only the closed PR's database. The lab checks the PR status again before deleting. A PR can still reopen between that check and the delete.
 
-A deployed version needs stronger safeguards: correlate resources with repo and PR identity, record cleanup outcomes, reconcile stale resources independently of webhook delivery, and use a generation check or another explicit coordination mechanism to keep a stale cleanup from touching a replacement preview. Treat least-privilege credentials, concurrency, and retries as deployment requirements. The local lab demonstrates file isolation and recovery behavior, not network isolation, cloud permissions, TTL cleanup, or the deployed race handling.
+In a deployed version, tie each resource to its repository and PR, log the cleanup result, and look for stale resources even if a webhook never arrives. Use a generation check or another coordination mechanism so an old cleanup job can’t delete a replacement preview. Treat least-privilege credentials, concurrency, and retries as deployment requirements. The lab shows how separate files and retries behave. It doesn’t test network isolation, cloud permissions, TTL cleanup, or races in a deployed system.
 
 [Download the fictional SQLite lab](/downloads/writing/JXCK-Preview-Database-Demo.py) and run it from its directory. It uses the standard library and temporary local files.
 

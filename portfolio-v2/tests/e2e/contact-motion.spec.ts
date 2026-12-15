@@ -408,7 +408,7 @@ test("contact fields have accessible required labels and privacy follows the mob
   const form = contact.getByRole("form", { name: "Send a note" });
   const note = contact.locator("#contact-privacy-note");
   await expect(contact.locator(".contact__context")).toHaveText(
-    "For collaborations or a good conversation.",
+    "I’m happy to talk about internships or projects we could work on together.",
   );
   await expect(form.getByText("All fields are required.")).toHaveCount(0);
   for (const label of ["Name", "Email", "Message"]) {

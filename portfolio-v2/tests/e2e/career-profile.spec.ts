@@ -11,7 +11,7 @@ test("the career profile shows verified experience, education and credential lin
   await expect(experience).toContainText("DevOps Intern");
   await expect(experience).toContainText("Dec 2026");
   await expect(experience.locator(".career-profile__summary")).toHaveText(
-    "Supported production cloud infrastructure, service monitoring, and preview deployments.",
+    "I helped keep cloud services running, monitor production, and set up preview deployments.",
   );
   await expect(experience).not.toContainText(
     /Amazon EC2|Grafana|isolated database|Kubernetes/,

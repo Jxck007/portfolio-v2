@@ -9,7 +9,7 @@ export const education = "Rajalakshmi Institute of Technology";
 export const graduationYear = 2028;
 export const professionalFocus = "DevOps, cloud infrastructure, and automation";
 export const description =
-  "Jegadeesh Nandakumar (JXCK), Computer Science engineering student at Rajalakshmi Institute of Technology focused on DevOps, cloud infrastructure, and automation, progressing toward DevSecOps.";
+  "Jegadeesh Nandakumar (JXCK) studies computer science at Rajalakshmi Institute of Technology and is learning DevOps, cloud infrastructure, and automation as a path toward DevSecOps.";
 
 export function caseStudyPath(slug: string) {
   return `/work/${slug}/`;
@@ -18,6 +18,9 @@ export function caseStudyPath(slug: string) {
 export function canonicalPageUrl(pathname: string) {
   return new URL(`${pathname.replace(/\/+$/, "")}/`, canonicalOrigin).href;
 }
+
+export const aboutFocus =
+  "I like figuring out what happens between a pull request and a running service. I’m learning DevOps and cloud infrastructure so I can ship changes safely and get things back online when they break.";
 
 export const internshipSummary =
   "During a three-month DevOps internship at Embryo One, I supported AWS EC2 production infrastructure, monitoring, and pull request previews with isolated databases.";

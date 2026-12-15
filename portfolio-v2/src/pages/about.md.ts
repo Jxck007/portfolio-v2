@@ -1,6 +1,7 @@
 import { articlePath, publishedArticles } from "../data/articles";
 import { publishedProjects } from "../data/projects";
 import {
+  aboutFocus,
   canonicalPageUrl,
   caseStudyPath,
   education,
@@ -24,17 +25,18 @@ export function GET() {
   );
   const body = [
     `# ${name} (JXCK)`,
-    `B.E. Computer Science and Engineering student at ${education}, Chennai. Expected graduation: ${graduationYear}.`,
-    `Focused on ${professionalFocus}, and working toward DevSecOps.`,
+    `I’m studying for a B.E. in Computer Science and Engineering at ${education} in Chennai. I expect to graduate in ${graduationYear}.`,
+    aboutFocus,
+    `My focus is ${professionalFocus}. I want to move toward DevSecOps.`,
     internshipSummary,
     "Outside work, I use a self-hosted Linux home lab to practice running services.",
-    `## Official links\n\n- [Canonical HTML portfolio](${homeUrl})\n- [GitHub](${github})\n- [LinkedIn](${linkedIn})`,
+    `## Links\n\n- [Portfolio](${homeUrl})\n- [GitHub](${github})\n- [LinkedIn](${linkedIn})`,
     ...(articles.length
       ? [
           `## [Technical articles](${canonicalPageUrl("/articles/")})\n\n${articles.join("\n")}`,
         ]
       : []),
-    `## Published project case studies\n\n${projects.join("\n")}`,
+    `## Project case studies\n\n${projects.join("\n")}`,
   ].join("\n\n");
   return new Response(`${body}\n`, {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
