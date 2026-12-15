@@ -32,9 +32,7 @@ test("public Markdown shares verified identity without creating a second indexed
     "Embryo One",
   ])
     expect(summary).toContain(detail);
-  expect(summary).toContain(
-    "watching logs and metrics after a deploy",
-  );
+  expect(summary).toContain("watching logs and metrics after a deploy");
   expect(summary).toContain("/articles/pr-preview-database-cleanup/");
   expect(summary).toContain("/articles/verify-cloudflare-pages-release/");
   const sitemap = await (await request.get("/sitemap.xml")).text();
