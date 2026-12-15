@@ -20,7 +20,7 @@ export function canonicalPageUrl(pathname: string) {
 }
 
 export const aboutFocus =
-  "I like figuring out what happens between a pull request and a running service. I’m learning DevOps and cloud infrastructure so I can ship changes safely and get things back online when they break.";
+  "I’m learning DevOps and cloud infrastructure, from getting a pull request into production to watching logs and metrics after a deploy. I want to get better at shipping changes safely and getting services back online when something breaks.";
 
 export const internshipSummary =
   "During a three-month DevOps internship at Embryo One, I supported AWS EC2 production infrastructure, monitoring, and pull request previews with isolated databases.";

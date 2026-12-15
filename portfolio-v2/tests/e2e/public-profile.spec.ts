@@ -33,7 +33,7 @@ test("public Markdown shares verified identity without creating a second indexed
   ])
     expect(summary).toContain(detail);
   expect(summary).toContain(
-    "I like figuring out what happens between a pull request and a running service.",
+    "watching logs and metrics after a deploy",
   );
   expect(summary).toContain("/articles/pr-preview-database-cleanup/");
   expect(summary).toContain("/articles/verify-cloudflare-pages-release/");
@@ -48,7 +48,7 @@ test("About displays one professional introduction", async ({ page }) => {
   const copy = page.locator("#about p");
   await expect(copy).toHaveCount(1);
   await expect(copy).toHaveText(
-    "I’m Jegadeesh Nandakumar (JXCK), a computer science student at RIT Chennai. I like figuring out what happens between a pull request and a running service. I’m learning DevOps and cloud infrastructure so I can ship changes safely and get things back online when they break.",
+    "I’m Jegadeesh Nandakumar (JXCK), a computer science student at RIT Chennai. I’m learning DevOps and cloud infrastructure, from getting a pull request into production to watching logs and metrics after a deploy. I want to get better at shipping changes safely and getting services back online when something breaks.",
   );
   await expect(page.locator("#experience")).toContainText("Embryo One");
 });
