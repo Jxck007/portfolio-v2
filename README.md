@@ -2,9 +2,9 @@
 
 Jegadeesh Nandakumar’s portfolio for DevOps, cloud infrastructure, and automation. The site includes engineering case studies for BillEase, Bloom With Me, and Forge Resume, along with a résumé and contact form.
 
-**[Live portfolio](https://jxck.pages.dev/)** · **[Download résumé](https://jxck.pages.dev/documents/resume.pdf)**
+**[Live portfolio](https://jxcks.dev/)** · **[Download résumé](https://jxcks.dev/documents/resume.pdf)**
 
-[![JXCK homepage preview: “Building systems that ship” beside a portrait](docs/media/portfolio-cover.png)](https://jxck.pages.dev/)
+[![JXCK homepage preview: “Building systems that ship” beside a portrait](docs/media/portfolio-cover.png)](https://jxcks.dev/)
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Astro serves the site at `http://127.0.0.1:4321`. The site builds to static HTML
 1. Open [`portfolio-v2/public/documents/`](https://github.com/Jxck007/portfolio-v2/tree/main/portfolio-v2/public/documents) in GitHub.
 2. Choose **Add file → Upload files**. Upload your new PDF named exactly **`resume.pdf`** in that folder. You are replacing a public file, so remove anything you do not want published and check its links before uploading.
 3. Commit to `main`, or open and merge a pull request if GitHub requires one. Wait for the `jxck` Cloudflare Pages production deployment to succeed.
-4. Reopen [`jxck.pages.dev/documents/resume.pdf`](https://jxck.pages.dev/documents/resume.pdf) in a private window to verify the new copy.
+4. Reopen [`jxcks.dev/documents/resume.pdf`](https://jxcks.dev/documents/resume.pdf) in a private window to verify the new copy.
 
 No code change is needed. Astro copies files in `public/` into the deployment as-is. The contact section links to `/documents/resume.pdf` with the browser’s `download` attribute, so the button downloads the PDF with the same filename. The direct URL also opens in a browser. This updates the website, not PDFs already sent to employers.
 

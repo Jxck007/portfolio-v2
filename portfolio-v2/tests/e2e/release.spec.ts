@@ -427,7 +427,7 @@ test("sitemap and project routes remain valid; private utility is not indexed", 
 test("profile and case studies share canonical entity identifiers", async ({
   page,
 }) => {
-  const origin = "https://jxck.pages.dev";
+  const origin = "https://jxcks.dev";
   const person = { "@id": `${origin}/#person` };
   const loadGraph = async () => {
     const json = await page

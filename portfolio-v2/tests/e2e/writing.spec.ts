@@ -20,7 +20,7 @@ test("homepage leads to the two canonical articles and the lab", async ({
     await page.locator(`main a[href="${path}"]`).click();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      `https://jxck.pages.dev${path}`,
+      `https://jxcks.dev${path}`,
     );
     const schema = JSON.parse(
       (await page
@@ -28,7 +28,7 @@ test("homepage leads to the two canonical articles and the lab", async ({
         .textContent()) || "{}",
     );
     expect(schema["@type"]).toBe("BlogPosting");
-    expect(schema.author["@id"]).toBe("https://jxck.pages.dev/#person");
+    expect(schema.author["@id"]).toBe("https://jxcks.dev/#person");
     await expect(page.locator("figure")).toBeVisible();
     await page.getByRole("link", { name: "All writing" }).click();
   }
@@ -39,8 +39,6 @@ test("homepage leads to the two canonical articles and the lab", async ({
   expect(await lab.text()).toContain("sqlite3");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   for (const slug of slugs) {
-    expect(sitemap).toContain(
-      `<loc>https://jxck.pages.dev/articles/${slug}/</loc>`,
-    );
+    expect(sitemap).toContain(`<loc>https://jxcks.dev/articles/${slug}/</loc>`);
   }
 });

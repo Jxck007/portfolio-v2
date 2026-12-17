@@ -1,6 +1,8 @@
 # Cloudflare Pages
 
-Production: [jxck.pages.dev](https://jxck.pages.dev/)
+Production: [jxcks.dev](https://jxcks.dev/)
+
+The old `jxck.pages.dev` host should permanently redirect to the same path on `jxcks.dev`, preserving query parameters. Apply the host redirect only after the new deployment serves its canonical URLs and sitemap from the custom domain. If switching domains again, update the source metadata and redirect together while the custom domain is still under your control.
 
 | Setting | Value |
 | --- | --- |

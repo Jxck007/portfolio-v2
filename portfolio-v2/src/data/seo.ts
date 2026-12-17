@@ -1,4 +1,4 @@
-export const canonicalOrigin = "https://jxck.pages.dev";
+export const canonicalOrigin = "https://jxcks.dev";
 export const homeUrl = `${canonicalOrigin}/`;
 export const personId = `${homeUrl}#person`;
 export const websiteId = `${homeUrl}#website`;

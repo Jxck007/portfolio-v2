@@ -1,6 +1,6 @@
 # Security
 
-Report a portfolio issue privately to the contact address on [jxck.pages.dev](https://jxck.pages.dev/#contact). Do not post secrets, private messages, or personal records in a GitHub issue.
+Report a portfolio issue privately to the contact address on [jxcks.dev](https://jxcks.dev/#contact). Do not post secrets, private messages, or personal records in a GitHub issue.
 
 - The application is static. Formspree accepts the contact form; its public endpoint is not a credential. Browser responses are used to confirm acceptance, not inbox delivery.
 - Cloudflare Pages serves headers from `public/_headers`, including form destination restrictions, frame protection, and browser permissions restrictions. There is no custom API or server credential required.

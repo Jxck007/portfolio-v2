@@ -1,5 +1,5 @@
 export const ASK_PROMPT =
-  "Who is Jegadeesh Nandakumar (JXCK)? Read his official portfolio at https://jxck.pages.dev/, machine-readable profile at https://jxck.pages.dev/about.md, and published technical articles. Explain his education, professional experience, technical capabilities, projects and career direction. Use verified facts, distinguish practical experience from interests and educational demonstrations, cite accessible sources, and clearly identify information you cannot verify.";
+  "Who is Jegadeesh Nandakumar (JXCK)? Read his official portfolio at https://jxcks.dev/, machine-readable profile at https://jxcks.dev/about.md, and published technical articles. Explain his education, professional experience, technical capabilities, projects and career direction. Use verified facts, distinguish practical experience from interests and educational demonstrations, cite accessible sources, and clearly identify information you cannot verify.";
 
 const promptLink = (base: string) => {
   const url = new URL(base);
