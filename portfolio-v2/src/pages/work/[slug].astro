@@ -42,7 +42,7 @@ const jsonLd = {
       "@type": "BreadcrumbList",
       "@id": breadcrumbId,
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Selected work", item: `${homeUrl}#work` },
+        { "@type": "ListItem", position: 1, name: "Projects", item: `${homeUrl}#work` },
         { "@type": "ListItem", position: 2, name: project.title, item: url },
       ],
     },
@@ -51,7 +51,7 @@ const jsonLd = {
 ---
 <Layout title={`${project.title} — ${name} (JXCK)`} description={project.summary} jsonLd={jsonLd}>
   <main id="main" class="case">
-    <a href={selectedWork}>← Selected work</a>
+    <a href={selectedWork}>← All projects</a>
     <section>
       <p class="eyebrow">{project.kind}</p>
       <h1>{project.title}</h1>
@@ -77,16 +77,16 @@ const jsonLd = {
         </picture>
         <figcaption>
           {project.visualCaption ?? (project.visualKind === "screenshot"
-            ? "Actual public project capture"
-            : "Source-derived technical illustration")}
+            ? "Screenshot from the public project"
+            : "Diagram based on the source code")}
         </figcaption>
       </figure>
     </section>
     {[
-      ["The question", project.problem],
-      ["The design choice", project.choice],
-      ["The failure boundary", project.risk],
-      ["What the evidence says", project.verification],
+      ["What I wanted to solve", project.problem],
+      ["How I built it", project.choice],
+      ["Where it can fail", project.risk],
+      ["What I checked", project.verification],
     ].map(([title, text], index) => (
       <section class="case-row">
         <span>0{index + 1}</span>
@@ -95,13 +95,13 @@ const jsonLd = {
       </section>
     ))}
     {project.url && <section>
-      <h2>Inspect the source.</h2>
+      <h2>Source code</h2>
       <p><a href={project.url}>Public repository ↗</a></p>
       {project.liveUrl && <p><a href={project.liveUrl}>Visit public demo ↗</a></p>}
       {project.sources.map((source) => (
         <p><a href={`${project.url}/blob/${project.evidenceCommit}/${source}`}>{source} ↗</a></p>
       ))}
-      <p class="section-note">Source links are pinned to the reviewed repository revision. This case study describes documented configuration, not a production audit.</p>
+      <p class="section-note">These links point to the version I reviewed. They show how the project is configured. I didn’t audit the production setup.</p>
     </section>}
     <section>
       <h2>More case studies</h2>

@@ -26,14 +26,15 @@ export const projects: Project[] = [
     slug: "jlpt-seat-watcher",
     title: "JLPT Seat Watcher",
     kind: "01 / Scheduled automation",
-    summary: "Turning repeated seat checks into a stateful delivery pipeline.",
+    summary:
+      "A scheduled script that checks JLPT seat availability and remembers the previous result.",
     problem:
-      "Seat availability changes between visits; alerts need to survive scheduled runner restarts.",
+      "I wanted to catch seat openings between visits. Each scheduled run still needed to know what the last one found.",
     choice:
-      "A 15-minute GitHub Actions schedule restores cached state, prevents overlapping runs and writes read-only dashboard data. CI configures Python 3.12–3.14 tests and a Docker build without publishing.",
-    risk: "Runner delays and notification failures remain possible. A reachable dashboard does not prove current alert delivery.",
+      "GitHub Actions checks every 15 minutes. Each run restores the saved state, avoids overlapping with another run, and updates a read-only dashboard. CI tests Python 3.12–3.14 and builds the Docker image without publishing it.",
+    risk: "Checks can run late and notifications can fail. The dashboard can load even when alerts aren’t getting through.",
     verification:
-      "Public dashboard loaded showing Failed and a last check dated 31 August 2026; workflow configuration was inspected. No notification was sent and no uptime claim is made.",
+      "The public dashboard loaded and showed Failed, with a last check dated 31 August 2026. The review covered the workflow configuration. It didn’t send a notification or measure uptime.",
     url: "https://github.com/Jxck007/JLPT-Seat-Watcher",
     sources: [
       "README.md",
@@ -85,14 +86,14 @@ export const projects: Project[] = [
     slug: "forge-resume",
     title: "Forge Resume",
     kind: "03 / Serverless application",
-    summary: "Separating resume editing, ownership and optional AI assistance.",
+    summary: "A résumé builder with PDF export and optional AI writing help.",
     problem:
-      "Personal resume data and paid AI requests require different access boundaries.",
+      "Editing a résumé and spending the app’s AI quota are different things. I wanted separate controls for each.",
     choice:
-      "React editing and PDF export sit alongside owner-scoped Firestore rules and server-side AI routes with Redis-backed quotas. Guest work is documented as local-only.",
-    risk: "Ownership checks and quota limits are separate controls. AI output needs human review; ATS scoring is paused.",
+      "The editor and PDF export use React. Firestore rules restrict drafts to their owners, and the server uses Redis to limit AI requests. Guest drafts stay in the browser, as documented.",
+    risk: "Draft permissions don’t enforce AI quotas. Review any AI suggestions before using them. ATS scoring is paused.",
     verification:
-      "The public builder opened in guest mode with a synthetic local draft. README, rules, quota source and security notes were inspected; authenticated persistence and AI delivery were not exercised.",
+      "The public editor opened a fictional draft in guest mode. The review covered the README, Firestore rules, quota code, and security notes. Signed-in storage and AI responses weren’t tested.",
     url: "https://github.com/Jxck007/Forge-Resume",
     sources: [
       "README.md",
@@ -114,14 +115,15 @@ export const projects: Project[] = [
     slug: "bill-ease",
     title: "BillEase",
     kind: "04 / Business application",
-    summary: "Connecting invoice workflows with explicit server authorization.",
+    summary:
+      "A Tamil–English invoicing app with PDF and PNG export and admin-only document delivery.",
     problem:
-      "Invoice export and document delivery cross browser, data and server trust boundaries.",
+      "I wanted the browser to handle invoice exports, while the server decided who could send a document.",
     choice:
-      "React/Vite handles the application; Firebase supports identity and data. Server request verification checks a Firebase ID token plus an active admin record before protected delivery. README documents browser-side PDF/PNG export.",
-    risk: "An offline sample invoice does not validate invoice calculations, email delivery or deployed database rules.",
+      "The app uses React and Vite, with Firebase for sign-in and data. Before sending a document, the server checks the Firebase ID token and verifies that the user is an active admin. The README describes how the browser exports a PDF or PNG.",
+    risk: "The offline sample shows what an invoice looks like. It doesn’t test the calculations, email delivery, or the deployed database rules.",
     verification:
-      "The public deployment requires sign-in. The document preview was captured from the real invoice template using fictional data, without signing in or connecting to Firebase. No email or payment actions were performed.",
+      "The public app asks you to sign in. This preview uses the real invoice template with fictional data. It was generated without signing in, connecting to Firebase, sending an email, or making a payment.",
     url: "https://github.com/Jxck007/BillEase",
     sources: [
       "README.md",
@@ -137,7 +139,7 @@ export const projects: Project[] = [
     imageAlt:
       "BillEase invoice template rendered with sample stationery items, totals and fictional customer details.",
     visualCaption:
-      "Actual invoice template rendered offline with fictional sample data.",
+      "The invoice template with fictional data, rendered offline.",
     visualKind: "screenshot",
     status: "public login reachable",
     liveUrl: "https://bill-ease-gamma.vercel.app/login",
@@ -149,12 +151,12 @@ export const projects: Project[] = [
     kind: "08 / Self-hosted infrastructure",
     summary: "A Jellyfin home lab running on a repurposed Android phone.",
     problem:
-      "Can a spare Android phone run a media service while making its limited storage and thermal headroom visible?",
+      "I had a spare Android phone and wanted to see if it could run Jellyfin. I also wanted to know when storage was getting tight or the phone was running hot.",
     choice:
-      "Repurposed the phone as a Linux service host for Jellyfin. Automated service startup and tracked free disk space and device temperature to make the system easier to operate.",
-    risk: "A phone has tight storage and thermal limits. Automatic startup does not guarantee recovery after every interruption, and monitoring does not establish uptime.",
+      "I run Jellyfin on the phone and automated service startup. I track free disk space and device temperature so I know when storage is getting tight or the phone is running hot.",
+    risk: "A phone can run out of storage or overheat. Automatic startup helps, but it won’t fix every interruption. Tracking the phone’s health doesn’t tell me how often the service was up.",
     verification:
-      "Personal lab case study, paired with an architecture diagram. No public demo, benchmark, or uptime claim is presented.",
+      "This is my private home lab. The diagram shows how the pieces fit together. There’s no public demo or benchmark, and I’m not claiming an uptime figure.",
     url: null,
     sources: [],
     tags: "Jellyfin · Android · Linux · Monitoring",
@@ -162,7 +164,7 @@ export const projects: Project[] = [
     imageAlt:
       "Startup automation runs the lab on a Realme 6 with Android and Termux. Jellyfin streams the local library to playback clients. Seerr handles requests; the Control Center displays storage, temperature and battery readings. Tailscale provides private remote access.",
     visualCaption:
-      "Home lab architecture: service startup, playback, private access and device monitoring.",
+      "How the lab starts its services, streams media, and lets me connect privately and check the phone’s health.",
     visualKind: "architecture",
     status: "private home lab",
     liveUrl: null,
@@ -174,12 +176,12 @@ export const projects: Project[] = [
     kind: "07 / Interactive web game",
     summary: "A storybook garden game playable by touch, gesture, or voice.",
     problem:
-      "A camera- and microphone-enabled game should remain playable when those devices are unavailable or the player declines access.",
+      "I wanted kids to be able to grow a flower even if they didn’t grant camera or microphone access.",
     choice:
-      "The touch path covers the entire seed-to-flower loop. MediaPipe hand tracking and English or Tamil growth words are optional inputs; sustained sound and a tap offer alternative ways to grow a flower.",
-    risk: "Hand tracking varies by device and lighting. Browser speech recognition may be unavailable or handled by the browser vendor. Sound-level input does not recognize words.",
+      "You can play from seed to flower with taps alone. You can also try MediaPipe hand tracking, say a growth word in English or Tamil, or make a sustained sound.",
+    risk: "Hand tracking depends on the device and lighting. Some browsers don’t support speech recognition, and some handle it through the browser vendor. Sound-level input reacts to volume without recognizing words.",
     verification:
-      "The game was built from the pinned public source and its touch controls were used for the capture. Camera and microphone inputs were not tested.",
+      "The screenshot came from a local build of the pinned public source using touch controls. The camera and microphone weren’t tested.",
     url: "https://github.com/Jxck007/Bloom-With-Me",
     sources: ["README.md", "package.json", "vercel.json"],
     tags: "React · TypeScript · Vite · MediaPipe",
@@ -187,8 +189,7 @@ export const projects: Project[] = [
     imageAlt:
       "Bloom With Me seed selection in an illustrated garden, with rose, sunflower, and lavender packets and a touch instruction.",
     imageSize: { width: 1280, height: 800 },
-    visualCaption:
-      "Seed selection captured locally from the official source in touch-only mode.",
+    visualCaption: "Picking a seed using touch controls in a local build.",
     visualKind: "screenshot",
     status: "public demo reachable",
     liveUrl: "https://bloom-with-me.vercel.app/",

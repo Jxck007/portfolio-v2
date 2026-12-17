@@ -8,6 +8,7 @@ import PortfolioBackdrop from "../components/PortfolioBackdrop";
 import ContactSection from "../components/ContactSection.astro";
 import CareerProfile from "../components/CareerProfile.astro";
 import {
+  aboutFocus,
   description,
   education,
   github,
@@ -106,7 +107,7 @@ const identity = {
     <section id="about" class="about" aria-labelledby="about-title">
       <div class="intro-line" data-reveal>
         <h2 id="about-title" class="about__heading">About me<span class="accent-text">.</span></h2>
-        <p class="about__lead">I’m <strong>{name} (JXCK)</strong>, a computer science student at RIT Chennai. I’m drawn to what happens after code is written: how it gets shipped, secured, and kept online. I’m learning DevOps and cloud infrastructure so I can build systems that are easy to deploy and recover when things go wrong.</p>
+        <p class="about__lead">I’m <strong>{name} (JXCK)</strong>, a computer science student at RIT Chennai. {aboutFocus}</p>
       </div>
     </section>
 
@@ -114,7 +115,7 @@ const identity = {
 
     <section id="stack" class="stack" aria-labelledby="stack-title">
       <div class="section-heading stack-heading" data-reveal>
-        <h2 id="stack-title">Built around <span class="accent-text accent-text--editorial">delivery.</span></h2>
+        <h2 id="stack-title">Tools I <span class="accent-text accent-text--editorial">use.</span></h2>
       </div>
       <div data-reveal><TechnologyMatrix /></div>
     </section>

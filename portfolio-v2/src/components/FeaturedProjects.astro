@@ -11,9 +11,9 @@ interface Props {
 
 const { projects } = Astro.props;
 const briefs: Record<string, string> = {
-  "bill-ease": "A Tamil–English invoicing app with protected document delivery.",
-  "igris-cinema": "Self-hosted Jellyfin on a repurposed Android phone, with startup automation and health monitoring.",
-  "forge-resume": "A resume editor with local guest drafts, PDF export, and optional AI assistance.",
+  "bill-ease": "An invoicing app in Tamil and English. Only admins can send documents.",
+  "igris-cinema": "I turned a spare Android phone into a Jellyfin server and set it up to start on its own.",
+  "forge-resume": "Edit a résumé and export it to PDF. Guest drafts stay in the browser, and AI help is optional.",
 };
 const folderProjects: FolderProject[] = projects.map((project) => ({
   title: project.title,
