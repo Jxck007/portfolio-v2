@@ -16,7 +16,7 @@ const { linkedIn, resume } = Astro.props;
         <p class="contact__context">For collaborations or a good conversation.</p>
         <div class="contact-links" aria-label="Public contact links">
           <div class="contact-email">
-            <a href="mailto:jdnk007@gmail.com">jdnk007@gmail.com</a>
+            <a href="mailto:hello@jxcks.dev">hello@jxcks.dev</a>
             <button type="button" class="copy-email" data-copy-email aria-label="Copy email" hidden>
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
             </button>
@@ -46,7 +46,7 @@ if (copy && navigator.clipboard) {
     const status = copy.parentElement?.querySelector<HTMLElement>(".copy-status");
     if (!status) return;
     try {
-      await navigator.clipboard.writeText("jdnk007@gmail.com");
+      await navigator.clipboard.writeText("hello@jxcks.dev");
       status.textContent = "Email copied.";
     } catch {
       status.textContent = "Use the email link to contact me.";
