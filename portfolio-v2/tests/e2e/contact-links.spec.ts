@@ -8,8 +8,8 @@ test("owner-approved contact links, clipboard and resume download", async ({
   await page.goto("/");
   const contact = page.locator("#contact");
   await expect(
-    contact.getByRole("link", { name: "jdnk007@gmail.com" }),
-  ).toHaveAttribute("href", "mailto:jdnk007@gmail.com");
+    contact.getByRole("link", { name: "hello@jxcks.dev" }),
+  ).toHaveAttribute("href", "mailto:hello@jxcks.dev");
   await expect(contact.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
     "href",
     "https://www.linkedin.com/in/jegadeesh-nandakumar/",
@@ -17,7 +17,7 @@ test("owner-approved contact links, clipboard and resume download", async ({
   await contact.getByRole("button", { name: "Copy email" }).click();
   await expect(contact.locator(".copy-status")).toHaveText("Email copied.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "jdnk007@gmail.com",
+    "hello@jxcks.dev",
   );
   const resume = await page.request.get("/documents/resume.pdf");
   expect(resume.ok()).toBe(true);
