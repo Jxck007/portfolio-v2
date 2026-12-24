@@ -1,0 +1,104 @@
+import { expect, test } from "@playwright/test";
+
+const entries = [
+  {
+    project: "cpu-inference-lab",
+    article: "cpu-only-llama-cpp-benchmark",
+    text: "18.14 tokens/s",
+  },
+  {
+    project: "igris-cinema",
+    article: "operating-an-arm64-android-home-lab",
+    text: "Termux:Boot",
+  },
+  {
+    project: "career-os",
+    article: "idempotent-application-recovery",
+    text: "integration proof in progress",
+  },
+  {
+    project: "inbox-monitor",
+    article: "privacy-first-inbox-sync",
+    text: "15-minute schedule",
+  },
+];
+
+test("engineering notes and case studies are mutually discoverable", async ({
+  page,
+  request,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/#work");
+  const home = await page.locator("#work").textContent();
+  for (const title of [
+    "CPU Inference Lab",
+    "Career OS",
+    "Private Inbox Monitor",
+  ])
+    expect(home).toContain(title);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const { project, article, text } of entries) {
+    const casePath = `/work/${project}/`;
+    const notePath = `/articles/${article}/`;
+    expect(sitemap).toContain(`<loc>https://jxcks.dev${casePath}</loc>`);
+    expect(sitemap).toContain(
+      `<loc>https://jxcks.dev${notePath}</loc><lastmod>2026-12-24</lastmod>`,
+    );
+    const result = await page.goto(casePath);
+    expect(result?.status()).toBe(200);
+    await expect(page.locator("main")).toContainText(text);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `https://jxcks.dev${casePath}`,
+    );
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "index,follow",
+    );
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("main img")).toHaveAttribute("alt", /.+/);
+    const img = await page.locator("main img").getAttribute("src");
+    expect(img && (await request.get(img)).ok()).toBe(true);
+    const note = page.locator(`main a[href="${notePath}"]`);
+    await expect(note).toBeVisible();
+    await note.click();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `https://jxcks.dev${notePath}`,
+    );
+    await expect(
+      page.locator(`main a[href="${casePath}"]`).last(),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});
+
+test("private and unfinished projects are not advertised as live services", async ({
+  request,
+}) => {
+  const paths = [
+    "/work/career-os/",
+    "/work/inbox-monitor/",
+    "/articles/idempotent-application-recovery/",
+    "/articles/privacy-first-inbox-sync/",
+    "/about.md",
+  ];
+  for (const path of paths) {
+    const response = await request.get(path);
+    expect(response.ok()).toBe(true);
+    const body = await response.text();
+    expect(body).not.toContain("mail.jxcks.dev");
+    expect(body).not.toContain("career.jxcks.dev");
+    expect(body).not.toContain("github.com/Jxck007/career-os");
+  }
+});

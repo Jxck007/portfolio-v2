@@ -26,7 +26,7 @@ test("public Markdown shares verified identity without creating a second indexed
     expect(home).toContain(fact);
   }
   for (const detail of [
-    "AWS EC2 production infrastructure",
+    "production cloud infrastructure",
     "pull request previews with isolated databases",
     "self-hosted Linux home lab",
     "Embryo One",
@@ -36,7 +36,7 @@ test("public Markdown shares verified identity without creating a second indexed
   expect(summary).toContain("/articles/verify-cloudflare-pages-release/");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).not.toContain("/about.md");
-  expect(sitemap.match(/<loc>/g)).toHaveLength(9);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(16);
   expect((await request.get("/missing-profile.md")).status()).toBe(404);
 });
 

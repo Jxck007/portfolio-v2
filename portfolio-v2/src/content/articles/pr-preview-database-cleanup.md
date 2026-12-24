@@ -9,6 +9,7 @@ caption: "Fictional local experiment. The retry checks the simulated PR state; t
 laneLabels: ["Closed preview", "Unrelated preview"]
 coverPath: "/images/writing/pr-preview-database-cleanup.png"
 publishedOn: "2026-12-11"
+updatedOn: "2026-12-24"
 ---
 
 A preview is convenient when it is easy to create. It is safe to operate only when you can also tell which resources it owns and remove those resources without touching anything else.
@@ -26,3 +27,5 @@ python JXCK-Preview-Database-Demo.py
 ```
 
 Expect five `PASS` lines. The two files are deleted on exit; the lab does not contact GitHub or a database server.
+
+For a related workflow-recovery problem, see [reconciling an interrupted submission](/articles/idempotent-application-recovery/).

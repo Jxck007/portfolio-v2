@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { publishedProjects } from "../../data/projects";
+import { articlePath, publishedArticles } from "../../data/articles";
 import { canonicalPageUrl, caseStudyPath, homeUrl, name, personId, websiteId } from "../../data/seo";
 
 export function getStaticPaths() {
@@ -17,6 +18,7 @@ const caseStudyId = `${url}#case-study`;
 const breadcrumbId = `${url}#breadcrumbs`;
 const selectedWork = `${import.meta.env.BASE_URL}#work`;
 const altCaseStudies = publishedProjects.filter((other) => other.slug !== project.slug);
+const relatedWriting = publishedArticles.filter(({ frontmatter }) => frontmatter.relatedCase === project.slug);
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -102,6 +104,10 @@ const jsonLd = {
         <p><a href={`${project.url}/blob/${project.evidenceCommit}/${source}`}>{source} ↗</a></p>
       ))}
       <p class="section-note">Source links are pinned to the reviewed repository revision. This case study describes documented configuration, not a production audit.</p>
+    </section>}
+    {relatedWriting.length > 0 && <section>
+      <h2>Technical notes</h2>
+      <ul>{relatedWriting.map(({ frontmatter }) => <li><a href={articlePath(frontmatter.slug)}>{frontmatter.title}</a></li>)}</ul>
     </section>}
     <section>
       <h2>More case studies</h2>

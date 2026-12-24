@@ -1,7 +1,8 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { articlePath, articlePreview, type ArticleFrontmatter, visibleArticles } from "../../data/articles";
-import { canonicalPageUrl, name, personId } from "../../data/seo";
+import { canonicalPageUrl, caseStudyPath, name, personId } from "../../data/seo";
+import { publishedProjects } from "../../data/projects";
 import type { MarkdownInstance } from "astro";
 
 export function getStaticPaths() {
@@ -13,6 +14,8 @@ export function getStaticPaths() {
 const { article } = Astro.props as { article: MarkdownInstance<ArticleFrontmatter> | null };
 const item = article?.frontmatter;
 const Content = article?.Content;
+const relatedProject = publishedProjects.find((project) => project.slug === item?.relatedCase);
+const relatedArticles = visibleArticles.filter(({ frontmatter }) => frontmatter.slug !== item?.slug && item?.tags.some((tag) => frontmatter.tags.includes(tag))).slice(0, 3);
 const schema = item && item.publishedOn && !articlePreview ? {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
@@ -42,13 +45,18 @@ const schema = item && item.publishedOn && !articlePreview ? {
           <figcaption>{item.caption}</figcaption>
         </figure>
         <div class="prose"><Content /></div>
+        {(relatedProject || relatedArticles.length > 0) && <section class="related">
+          <h2>Keep exploring</h2>
+          {relatedProject && <p><a href={caseStudyPath(relatedProject.slug)}>Project case study: {relatedProject.title}</a></p>}
+          {relatedArticles.length > 0 && <ul>{relatedArticles.map(({ frontmatter }) => <li><a href={articlePath(frontmatter.slug)}>{frontmatter.title}</a></li>)}</ul>}
+        </section>}
         <footer class="writer"><strong>About the author</strong><p>Jegadeesh Nandakumar (JXCK) is a B.E. Computer Science and Engineering student at Rajalakshmi Institute of Technology, Chennai. He writes about DevOps, cloud infrastructure, and automation through projects readers can inspect and reproduce.</p></footer>
       </article>
     ) : (
       <section>
         <h1>Writing</h1>
         <p class="summary">Notes on infrastructure, automation, and reliability.</p>
-        <ul>{visibleArticles.map(({ frontmatter }) => <li><a href={articlePath(frontmatter.slug)}>{frontmatter.title}</a><p>{frontmatter.description}</p></li>)}</ul>
+        <ul>{[...visibleArticles].sort((a, b) => (b.frontmatter.publishedOn ?? "").localeCompare(a.frontmatter.publishedOn ?? "")).map(({ frontmatter }) => <li><a href={articlePath(frontmatter.slug)}>{frontmatter.title}</a><p>{frontmatter.description}</p>{frontmatter.publishedOn && <time datetime={frontmatter.publishedOn}>{frontmatter.publishedOn}</time>}</li>)}</ul>
       </section>
     )}
   </main>
@@ -66,6 +74,9 @@ const schema = item && item.publishedOn && !articlePreview ? {
 .writing .lane p { font-size: .83rem; font-weight: 700; margin: 0 0 .35rem; }
 .writing figure li { padding: .48rem; border: 1px solid currentColor; overflow-wrap: anywhere; font-size: .86rem; }
 .writing figcaption { line-height: 1.5; }
+.related { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.related h2 { margin-top: 0; }
+.related li { margin-block: .5rem; }
 .writer { margin-top: 2rem; border-top: 1px solid currentColor; padding-top: 1rem; line-height: 1.55; }
 .prose { line-height: 1.7; overflow-wrap: anywhere; }
 .prose :global(p) { margin: 1.1rem 0; }

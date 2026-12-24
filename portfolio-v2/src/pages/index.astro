@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { featuredProjects } from "../data/projects";
+import { featuredProjects, publishedProjects } from "../data/projects";
+import { articlePath, publishedArticles } from "../data/articles";
 import FeaturedProjects from "../components/FeaturedProjects.astro";
 import TechnologyMatrix from "../components/TechnologyMatrix.astro";
 import HeroArtwork from "../components/HeroArtwork";
@@ -8,6 +9,7 @@ import PortfolioBackdrop from "../components/PortfolioBackdrop";
 import ContactSection from "../components/ContactSection.astro";
 import CareerProfile from "../components/CareerProfile.astro";
 import {
+  caseStudyPath,
   description,
   education,
   github,
@@ -22,6 +24,8 @@ import bustSource from "../assets/hero/jxck-portrait.webp?url";
 import bustLight from "../assets/hero/jxck-portrait-light.webp?url";
 import bustDark from "../assets/hero/jxck-portrait-dark.webp?url";
 const resume = `${import.meta.env.BASE_URL}documents/resume.pdf`;
+const additionalProjects = publishedProjects.filter((project) => !featuredProjects.some((featured) => featured.slug === project.slug));
+const recentWriting = [...publishedArticles].sort((a, b) => (b.frontmatter.publishedOn ?? "").localeCompare(a.frontmatter.publishedOn ?? "")).slice(0, 4);
 const identity = {
   "@context": "https://schema.org",
   "@graph": [
@@ -124,6 +128,21 @@ const identity = {
         <h2 id="work-title">Projects<span class="accent-text">.</span></h2>
       </div>
       <div data-reveal><FeaturedProjects projects={featuredProjects} /></div>
+      <div class="work-index" data-reveal>
+        <div>
+          <h3>More case studies</h3>
+          <ul>
+            {additionalProjects.map((project) => <li><a href={caseStudyPath(project.slug)}>{project.title} <span aria-hidden="true">↗</span></a><p>{project.summary}</p><small>{project.status}</small></li>)}
+          </ul>
+        </div>
+        <div>
+          <h3>Writing</h3>
+          <ul>
+            {recentWriting.map(({ frontmatter }) => <li><a href={articlePath(frontmatter.slug)}>{frontmatter.title} <span aria-hidden="true">↗</span></a><p>{frontmatter.description}</p></li>)}
+          </ul>
+          <a class="work-index__all" href="/articles/">All technical writing <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
     </section>
 
     <div data-reveal><ContactSection linkedIn={linkedIn} resume={resume} /></div>
@@ -315,3 +334,18 @@ const identity = {
     });
   </script>
 </Layout>
+
+<style>
+.work-index { margin-block-start: clamp(48px, 8vw, 110px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 7vw, 100px); }
+.work-index > div { min-width: 0; }
+.work-index h3 { margin: 0 0 1.1rem; font-size: clamp(26px, 3.3vw, 42px); font-weight: 550; line-height: 1.1; letter-spacing: -.045em; }
+.work-index ul { list-style: none; margin: 0; padding: 0; }
+.work-index li { border-block-start: 1px solid var(--line); padding: 1rem 0; }
+.work-index li a, .work-index__all { display: inline-flex; align-items: baseline; gap: .4rem; font-weight: 650; font-size: 1.08rem; }
+.work-index li a { min-height: 44px; padding-block: .4rem; }
+.work-index a:is(:hover, :focus-visible) { color: var(--accent-contrast); }
+.work-index li p { margin: .15rem 0; max-width: 54ch; }
+.work-index small { color: var(--muted); font-size: .82rem; }
+.work-index__all { margin-top: .7rem; padding-block: .5rem; min-height: 44px; }
+@media (max-width: 760px) { .work-index { grid-template-columns: minmax(0, 1fr); } }
+</style>
