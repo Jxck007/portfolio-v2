@@ -75,6 +75,17 @@ test("engineering notes and case studies are mutually discoverable", async ({
     await expect(
       page.locator(`main a[href="${casePath}"]`).last(),
     ).toBeVisible();
+    if (project === "cpu-inference-lab") {
+      await expect(
+        page.locator("main h2").filter({
+          hasText: "Reproducing a CPU-only measurement",
+        }),
+      ).toBeVisible();
+      await expect(page.locator("main pre")).toContainText("llama-bench");
+      await expect(page.locator("main")).toContainText(
+        "not a reconstruction of the original run",
+      );
+    }
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

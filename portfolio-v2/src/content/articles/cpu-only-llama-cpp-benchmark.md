@@ -27,6 +27,24 @@ These were actual local generation measurements, not vendor figures. Peak proces
 
 A separate tool-bearing request exposed a different problem: repeated prompt processing and a tool-discovery loop made the whole request much slower than the raw token rate suggested. A short model request completed, but reliable tool execution remained unfinished. Keeping model benchmarks and whole-task measurements separate made that limitation clearer.
 
+## Reproducing a CPU-only measurement
+
+The commands below are a suggested fresh Linux test using the [official CPU build instructions](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md#cpu-build) and [llama-bench reference](https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md). They use a GGUF model file you already have permission to use. Start in a clean llama.cpp source checkout, with CMake and a C++ compiler available.
+
+```bash
+git rev-parse HEAD
+cmake -B build-cpu -DCMAKE_BUILD_TYPE=Release
+cmake --build build-cpu --parallel 2 --target llama-bench
+sha256sum model.gguf
+/usr/bin/time -v ./build-cpu/bin/llama-bench \
+  -m model.gguf -ngl 0 -t 4 -p 512 -n 128 -r 3 -o json \
+  > benchmark.json
+```
+
+The model filename is a placeholder. Set GPU layers to zero for CPU execution; the example uses four threads, 512 prompt tokens, 128 generated tokens and three repetitions. Save the build revision, model digest, JSON output and the maximum resident set size reported by GNU time. Confirm that the backend in the result is CPU, and compare prompt-processing and generation rows separately.
+
+These suggested command flags are not a reconstruction of the original run. The exact source revision, thread count, context settings and full original command line were not preserved in the public record, so the recorded rates above are measured evidence, not an independently reproduced fixed-configuration baseline. A fresh run can differ; preserve the raw results for comparison instead of adjusting them to match the table. The [CPU Inference Lab case study](/work/cpu-inference-lab/) summarizes the hardware, models and verified limits.
+
 ## A practical measurement checklist
 
 1. Record CPU, usable RAM, runtime and exact model/quantization.
