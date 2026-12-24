@@ -3,9 +3,13 @@ import { expect, test } from "@playwright/test";
 const slugs = [
   "verify-cloudflare-pages-release",
   "pr-preview-database-cleanup",
+  "cpu-only-llama-cpp-benchmark",
+  "operating-an-arm64-android-home-lab",
+  "idempotent-application-recovery",
+  "privacy-first-inbox-sync",
 ];
 
-test("homepage leads to the two canonical articles and the lab", async ({
+test("homepage leads to all canonical articles and the lab", async ({
   page,
   request,
 }) => {
@@ -14,7 +18,7 @@ test("homepage leads to the two canonical articles and the lab", async ({
   const footer = page.getByRole("navigation", { name: "Footer navigation" });
   await footer.getByRole("link", { name: "Writing", exact: true }).click();
   await expect(page).toHaveURL(/\/articles\/$/);
-  await expect(page.locator("main li")).toHaveCount(2);
+  await expect(page.locator("main li")).toHaveCount(slugs.length);
   for (const slug of slugs) {
     const path = `/articles/${slug}/`;
     await page.locator(`main a[href="${path}"]`).click();

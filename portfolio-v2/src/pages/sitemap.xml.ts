@@ -5,16 +5,22 @@ import { canonicalPageUrl, caseStudyPath } from "../data/seo";
 export const prerender = true;
 
 export function GET() {
-  const paths = [
-    "/",
-    ...publishedProjects.map((project) => caseStudyPath(project.slug)),
-    ...(publishedArticles.length ? ["/articles/"] : []),
-    ...publishedArticles.map(({ frontmatter }) =>
-      articlePath(frontmatter.slug),
-    ),
+  const pages: { path: string; lastmod?: string }[] = [
+    { path: "/" },
+    ...publishedProjects.map((project) => ({
+      path: caseStudyPath(project.slug),
+    })),
+    ...(publishedArticles.length ? [{ path: "/articles/" }] : []),
+    ...publishedArticles.map(({ frontmatter }) => ({
+      path: articlePath(frontmatter.slug),
+      lastmod: frontmatter.updatedOn || frontmatter.publishedOn || undefined,
+    })),
   ];
-  const entries = paths
-    .map((path) => `  <url><loc>${canonicalPageUrl(path)}</loc></url>`)
+  const entries = pages
+    .map(
+      ({ path, lastmod }) =>
+        `  <url><loc>${canonicalPageUrl(path)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`,
+    )
     .join("\n");
 
   return new Response(

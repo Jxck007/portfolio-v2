@@ -147,14 +147,15 @@ export const projects: Project[] = [
     slug: "igris-cinema",
     title: "IGRIS Cinema",
     kind: "08 / Self-hosted infrastructure",
-    summary: "A Jellyfin home lab running on a repurposed Android phone.",
+    summary:
+      "An ARM64 Android home lab for Jellyfin, service supervision, private access and device health monitoring.",
     problem:
       "Can a spare Android phone run a media service while making its limited storage and thermal headroom visible?",
     choice:
-      "Repurposed the phone as a Linux service host for Jellyfin. Automated service startup and tracked free disk space and device temperature to make the system easier to operate.",
-    risk: "A phone has tight storage and thermal limits. Automatic startup does not guarantee recovery after every interruption, and monitoring does not establish uptime.",
+      "Repurposed a Realme 6 as an ARM64 Linux service host with Termux. Jellyfin serves the media library, runit supervises services, Termux:Boot starts them after restart, and Tailscale provides private access. Storage and thermal readings are part of the operating view.",
+    risk: "A phone has tight storage and thermal limits. Boot automation does not guarantee recovery after every interruption. Private Tailscale connectivity is not an outbound VPN gateway, and monitoring does not establish uptime.",
     verification:
-      "Personal lab case study, paired with an architecture diagram. No public demo, benchmark, or uptime claim is presented.",
+      "Personal device lab, with private connectivity and supervised service startup configured. The architecture illustration shows the intended boundaries; no public demo, uptime guarantee, AI inference or training claim is made for this phone.",
     url: null,
     sources: [],
     tags: "Jellyfin · Android · Linux · Monitoring",
@@ -251,6 +252,87 @@ export const projects: Project[] = [
     liveUrl: null,
     evidenceCommit: "835c8f81389141237188149ad55ff868ea75e5bf",
   },
+  {
+    slug: "cpu-inference-lab",
+    title: "CPU Inference Lab",
+    kind: "09 / Local AI systems",
+    summary:
+      "Running and measuring three quantized language models on an 8 GB CPU-only laptop with llama.cpp.",
+    problem:
+      "Can small specialist models run on ordinary laptop hardware without a discrete GPU, and what do generation speed and memory measurements actually establish?",
+    choice:
+      "Used CPU-only llama.cpp with quantized GGUF models and separate coding, reasoning and GUI-oriented specialists. The lab separates prompt processing, generation and memory measurements, and experiments with guarded context sizing instead of allocating an untested maximum context.",
+    risk: "Generation throughput is not complete task latency. Large prompts and repeated tool calls can stall a workflow even when generation is responsive. The GUI-oriented benchmark was text-only; it does not establish visual control accuracy. No fine-tuning was performed.",
+    verification:
+      "On an AMD Ryzen 3 7320U laptop with roughly 8 GB RAM, recorded generation rates were 18.14 tokens/s for Qwen Coder 1.5B, 12.92 for LFM3 1.7B and 16.74 for GUI-Owl 2B in local runs. Measured peak process RSS was roughly 1.66–1.78 GiB. These are observed lab runs, not a universal benchmark. End-to-end agent reliability remains under test.",
+    url: null,
+    sources: [],
+    tags: "llama.cpp · Linux · GGUF · CPU benchmarking",
+    image: "/project-visuals/cpu-inference-lab.svg",
+    imageSize: { width: 1280, height: 720 },
+    imageAlt:
+      "Technical illustration of three quantized models running on the same CPU-only laptop, with measured generation rates and a separate memory and latency check.",
+    visualCaption:
+      "Recorded generation measurements from the personal lab; no GPU training or GUI accuracy claim.",
+    visualKind: "architecture",
+    status: "working inference experiments",
+    liveUrl: null,
+    evidenceCommit: null,
+  },
+  {
+    slug: "career-os",
+    title: "Career OS",
+    kind: "10 / Workflow infrastructure",
+    summary:
+      "A private, in-progress career workflow with versioned evidence, documents, simulated actions and recovery.",
+    problem:
+      "An application workflow needs to distinguish the employer's role from repeated listings, store the exact document version, and recover interrupted actions without sending the same application twice.",
+    choice:
+      "The integration proof separates domain ownership from a worker through a typed API. SQLite stores opportunities, evidence, profile versions and simulated submission intent. Eligibility rules precede ranking; document generation, receipt reconciliation and encrypted backup are tested independently.",
+    risk: "A passing component test does not establish an end-to-end deployment. Model-backed evaluation still has to pass factual validation. Live submissions, personal records and private repository access are deliberately excluded from this public case study.",
+    verification:
+      "Verified a one-page upstream browser PDF export with embedded fonts and stable digest, duplicate-prevention and restart recovery in an isolated Docker owner/worker proof, and encrypted clean restoration. A free model request reached the transport but its advisory failed factual validation. The full integration milestone and public deployment remain incomplete.",
+    url: null,
+    sources: [],
+    tags: "Python · SQLite · Docker Compose · PDF validation",
+    image: "/project-visuals/career-os.svg",
+    imageSize: { width: 1280, height: 720 },
+    imageAlt:
+      "A conceptual pipeline linking employer evidence, deterministic eligibility, versioned documents, simulated intent and reconciliation, with a separate backup and restore boundary.",
+    visualCaption:
+      "Integration-proof architecture; private project in development, not a deployed hiring service.",
+    visualKind: "architecture",
+    status: "integration proof in progress",
+    liveUrl: null,
+    evidenceCommit: null,
+  },
+  {
+    slug: "inbox-monitor",
+    title: "Private Inbox Monitor",
+    kind: "11 / Serverless automation",
+    summary:
+      "A scheduled, read-only important-mail workflow with a private dashboard and normalized delivery state.",
+    problem:
+      "Reading several inboxes manually creates repeated work. An inbox monitor needs to collect relevant messages while avoiding broad access, unnecessary copies and misleading refresh indicators.",
+    choice:
+      "Separate scheduled Google Apps Script jobs read each configured account. Scoped write-only HTTPS endpoints accept selected messages into a Cloudflare D1 database. Cloudflare Access and an additional owner identity check protect the dashboard. The refresh control fetches the most recent synchronized dashboard state, not a direct Gmail fetch.",
+    risk: "A successful dashboard response does not prove a new mailbox read occurred. Sync timestamps distinguish fresh from stale data. Credentials, mailbox identifiers, original message content and private links are not part of the public case study.",
+    verification:
+      "All three configured account jobs were verified running independently on a 15-minute schedule, including autonomous runs after setup. The dashboard's security and refresh states were tested with synthetic data, and direct unauthenticated access was rejected or redirected. No public inbox demo or mail data is published.",
+    url: null,
+    sources: [],
+    tags: "Google Apps Script · Cloudflare Workers · D1 · Access",
+    image: "/project-visuals/inbox-monitor.svg",
+    imageSize: { width: 1280, height: 720 },
+    imageAlt:
+      "Architecture showing isolated account scripts writing selected messages to a private store with an authenticated dashboard reader and per-account sync status.",
+    visualCaption:
+      "Privacy-preserving architecture illustration. No actual mailbox contents or account identifiers.",
+    visualKind: "architecture",
+    status: "private automation verified",
+    liveUrl: null,
+    evidenceCommit: null,
+  },
 ];
 
 /** Keep the homepage lineup intentional without removing published case-study URLs. */
@@ -263,5 +345,8 @@ export const publishedProjects = projects.filter(
   (project) =>
     featuredSlugs.includes(project.slug) ||
     project.slug === "jlpt-seat-watcher" ||
-    project.slug === "bloom-with-me",
+    project.slug === "bloom-with-me" ||
+    project.slug === "cpu-inference-lab" ||
+    project.slug === "career-os" ||
+    project.slug === "inbox-monitor",
 );
