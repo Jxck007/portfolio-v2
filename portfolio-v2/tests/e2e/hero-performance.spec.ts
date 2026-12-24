@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 5037)
+Total output lines: 545
+
 import { expect, test } from "@playwright/test";
 
 test("reduced motion skips the opening without hiding hero content", async ({
@@ -13,7 +16,9 @@ test("reduced motion skips the opening without hiding hero content", async ({
   await expect(hero.getByRole("link", { name: "Explore work" })).toBeVisible();
   await expect(hero.getByText("Jegadeesh Nandakumar")).toHaveCount(0);
   await expect(
-    page.locator("#about").getByText("Jegadeesh Nandakumar", { exact: true }),
+    page
+      .locator("#about")
+      .getByText("Jegadeesh Nandakumar (JXCK)", { exact: true }),
   ).toBeVisible();
 });
 
@@ -216,120 +221,7 @@ test("hero artwork is visible without WebGL", async ({ page }) => {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
-      value(this: HTMLCanvasElement, kind: string, ...args: unknown[]) {
-        if (kind.startsWith("webgl")) return null;
-        return Reflect.apply(getContext, this, [kind, ...args]);
-      },
-    });
-  });
-  await page.goto("/#main");
-  await expect(page.locator(".hero-artwork__mobile-light")).toBeVisible();
-  await expect(page.locator(".hero-artwork__base")).toBeHidden();
-  await expect(page.locator(".hero-artwork canvas")).toHaveCount(0);
-});
-
-test("refresh replays the slower intro and brings a scrolled page back to the hero", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  const opening = page.locator("[data-opening]");
-  await expect(opening).toBeHidden({ timeout: 8000 });
-  await page.evaluate(() => window.scrollTo({ top: 800, behavior: "instant" }));
-  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(80);
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Page.reload", { ignoreCache: true });
-  await expect(opening).toBeVisible();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(10);
-  await page.getByRole("button", { name: "Skip intro" }).click();
-  await expect(opening).toBeHidden();
-});
-
-test("a fast Android-style swipe dismisses the intro and still scrolls", async ({
-  browser,
-  baseURL,
-}) => {
-  const context = await browser.newContext({
-    baseURL,
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
-    hasTouch: true,
-    reducedMotion: "no-preference",
-    colorScheme: "dark",
-  });
-  try {
-    const page = await context.newPage();
-    await page.goto("/");
-    const opening = page.locator("[data-opening]");
-    await expect(opening).toBeVisible();
-    await expect(page.locator("body > [data-opening]")).toHaveCount(1);
-    const cdp = await context.newCDPSession(page);
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [{ x: 190, y: 680 }],
-    });
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: [{ x: 190, y: 525 }],
-    });
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: [{ x: 190, y: 205 }],
-    });
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchEnd",
-      touchPoints: [],
-    });
-    await expect(opening).toBeHidden({ timeout: 550 });
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
-    await page.locator("footer").scrollIntoViewIfNeeded();
-    await expect(
-      page.locator("footer [data-footer-signature]"),
-    ).toBeInViewport();
-    await expect(opening).toBeHidden();
-  } finally {
-    await context.close();
-  }
-});
-
-test("the mouse wheel dismisses the intro without blocking scroll", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  const opening = page.locator("[data-opening]");
-  await expect(opening).toBeVisible();
-  await page.mouse.move(200, 350);
-  await page.mouse.wheel(0, 700);
-  await expect(opening).toBeHidden({ timeout: 550 });
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
-});
-
-test("about has a visible heading and the editorial hero has heavy display weight", async ({
-  page,
-}) => {
-  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  await page.goto("/#about");
-  await expect(page.getByRole("heading", { name: "About me." })).toBeVisible();
-  await expect(page.locator("#hero-title")).toHaveCSS("font-weight", "900");
-  await expect(page.locator(".hero-artwork__base")).toHaveAttribute(
-    "src",
-    /jxck-portrait/,
-  );
-  const gridDotColor = await page
-    .locator(".portfolio-grid")
-    .evaluate((grid) => getComputedStyle(grid, "::before").backgroundImage);
-  expect(gridDotColor).toMatch(/0\.29|29%/);
-});
-
-test("desktop navigation underlines only on hover or keyboard focus", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1227, height: 637 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const about = page
-    .getByRole("navigation", { name: "Main navigation" })
+      value(this: H…1037 tokens truncated…)
     .getByRole("link", { name: "About", exact: true });
   const scale = () =>
     about.evaluate(
