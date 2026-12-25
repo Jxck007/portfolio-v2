@@ -96,6 +96,49 @@ const jsonLd = {
         <p>{text}</p>
       </section>
     ))}
+    {project.slug === "igris-cinema" && (
+      <section class="recovery-evidence" aria-labelledby="recovery-heading">
+        <p class="eyebrow">MEASURED / DECEMBER 2026</p>
+        <h2 id="recovery-heading">Recovery after process termination.</h2>
+        <div class="recovery-stats">
+          <div><strong>11</strong><span>monitored services</span></div>
+          <div><strong>9</strong><span>private web interfaces</span></div>
+          <div><strong>12/12</strong><span>isolated updater tests</span></div>
+        </div>
+        <p class="recovery-method">
+          I sent SIGTERM to supervised processes and timed recovery using service-specific health checks. SSH used a separate management path and an actual banner probe rather than only a port check. The other service rows are individual observations, not averages.
+        </p>
+        <table class="recovery-table">
+          <caption>Single-device observations; elapsed seconds to recovery</caption>
+          <thead><tr><th scope="col">Service or path</th><th scope="col">Time (s)</th><th scope="col">Observation</th></tr></thead>
+          <tbody>
+            {[
+              ["SSH", "1.83", "Median of 3: 1.88, 1.83, 1.76"],
+              ["Jellyfin", "8.63", "Single trial"],
+              ["Seerr", "16.19", "Single trial"],
+              ["Radarr", "1.36", "Single trial"],
+              ["Sonarr", "1.48", "Single trial"],
+              ["qBittorrent", "3.47", "Single trial"],
+              ["Control Center", "1.52", "Single trial"],
+              ["Bazarr", "21.74", "Single trial"],
+              ["Legacy SSH tunnel", "3.28", "After watchdog invocation"],
+            ].map(([service, duration, trial]) => (
+              <tr><th scope="row">{service}</th><td>{duration}</td><td>{trial}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="section-note">
+          The external watchdog's five-minute polling interval adds detection time. These timings do not measure host availability, end-to-end user latency or service recovery after a device reboot.
+        </p>
+        <h3>Operational choices</h3>
+        <ul>
+          <li><strong>Observability:</strong> historical SQLite telemetry, with missing Android counters stored as null; approximately 81.3 KB dashboard assets at the documented measurement point and no external frontend JavaScript dependencies.</li>
+          <li><strong>Updates:</strong> check versions, defer when the package lock is busy, and verify the running version after an install; the twelve tests isolate updater behavior.</li>
+          <li><strong>Backup and recovery:</strong> separate the configuration from the media library; configuration backup and restore are operating practices, not evidence that automated restore or rollback was proven.</li>
+        </ul>
+        <p class="section-note">The public repository records the design and recovery experiment; live deployment code, accounts, private addresses and operational logs are intentionally not published.</p>
+      </section>
+    )}
     {project.url && <section>
       <h2>Inspect the source.</h2>
       <p><a href={project.url}>Public repository ↗</a></p>
@@ -103,7 +146,7 @@ const jsonLd = {
       {project.sources.map((source) => (
         <p><a href={`${project.url}/blob/${project.evidenceCommit}/${source}`}>{source} ↗</a></p>
       ))}
-      <p class="section-note">Source links are pinned to the reviewed repository revision. This case study describes documented configuration, not a production audit.</p>
+      <p class="section-note">{project.evidenceCommit ? "Source links are pinned to the reviewed repository revision." : "The repository documents the experiment and its limitations."} This case study is not a production audit.</p>
     </section>}
     {relatedWriting.length > 0 && <section>
       <h2>Technical notes</h2>
@@ -121,4 +164,25 @@ const jsonLd = {
 .case-visual { margin-inline:0; min-width:0; }
 .case-visual img { display:block; max-width:100%; height:auto; }
 .case-architecture img { max-height: none; }
+.recovery-evidence h2 { font-size:clamp(32px,5.5vw,62px); font-weight:500; letter-spacing:-0.055em; line-height:1.02; margin:15px 0 25px; }
+.recovery-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:24px 0; }
+.recovery-stats > div { padding:20px 16px; border:1px solid var(--line); }
+.recovery-stats strong { display:block; font-size:clamp(30px,5.5vw,57px); line-height:1.1; letter-spacing:-0.06em; font-weight:520; }
+.recovery-stats span { display:block; color:var(--muted); font-size:0.86rem; margin-top:8px; }
+.recovery-method { max-width:74ch; }
+.recovery-table { width:100%; border-collapse:collapse; table-layout:fixed; margin-block:28px; text-align:left; font-size:clamp(0.78rem,1.7vw,1rem); }
+.recovery-table caption { text-align:left; color:var(--muted); padding-bottom:12px; font-size:0.85rem; }
+.recovery-table :is(th,td) { border-top:1px solid var(--line); padding:13px 10px 13px 0; overflow-wrap:break-word; vertical-align:top; }
+.recovery-table th { font-weight:600; }
+.recovery-table :is(th,td):nth-child(2) { width:19%; font-variant-numeric:tabular-nums; }
+.recovery-table :is(th,td):first-child { width:36%; }
+.recovery-evidence h3 { margin-top:30px; }
+.recovery-evidence ul { padding-inline-start:1.25em; max-width:74ch; }
+.recovery-evidence li { padding-block:6px; }
+@media(max-width:640px) {
+  .recovery-stats { grid-template-columns:1fr; gap:8px; }
+  .recovery-stats > div { display:flex; align-items:baseline; gap:16px; padding:15px; }
+  .recovery-stats span { margin-top:0; }
+  .recovery-table :is(th,td) { padding-right:6px; }
+}
 </style>

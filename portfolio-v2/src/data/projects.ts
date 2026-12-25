@@ -146,28 +146,28 @@ export const projects: Project[] = [
   {
     slug: "igris-cinema",
     title: "IGRIS Cinema",
-    kind: "08 / Self-hosted infrastructure",
+    kind: "08 / ARM64 infrastructure & reliability lab",
     summary:
-      "I turned a Realme 6 into a private ARM64 media server, monitored 11 services and measured how quickly they recovered after termination.",
+      "I repurposed an older Android phone as a private ARM64 home server, monitored 11 services and measured recovery after controlled process failures.",
     problem:
-      "An SSH port could accept connections while the daemon failed to respond. How could I tell whether the phone was actually usable after a failure?",
+      "An SSH port accepted TCP connections while the daemon could fail to respond. On resource-constrained hardware, process liveness, actual application health and network reachability needed separate checks.",
     choice:
-      "I used runit for process supervision and added an SSH banner check to Guardian. A Termux service collects battery, temperature and service history in SQLite. Nine web interfaces are reachable through Tailscale without a laptop SSH tunnel.",
-    risk: "Android can suspend the host environment. A successful service restart does not establish recovery after a phone reboot or Wi-Fi loss.",
+      "Termux and Termux:Boot run the phone-hosted Linux services; runit supervises processes. Guardian uses an SSH banner probe and service-specific health checks, while a lightweight Python control center records bounded device and service telemetry in SQLite. Tailscale MagicDNS and a phone-hosted proxy expose nine private web interfaces to authorized clients without a laptop tunnel. An optional laptop watchdog recovers legacy SSH tunnels.",
+    risk: "Android power management, Wi-Fi loss, first unlock and constrained storage can still interrupt the host. The package updater can defer when another process holds the package-manager lock; a version check is not a successful install. Cold-boot recovery, long-term availability and unattended rollback are not established. Some optional integrations still require the laptop.",
     verification:
-      "In three controlled termination tests, SSH recovered in 1.88, 1.83 and 1.76 seconds. Jellyfin recovered in 8.63 seconds and Seerr in 16.19 seconds. These are single-device measurements.",
+      "Controlled SIGTERM tests produced a median SSH recovery of 1.83 seconds across three trials. Seven other service restarts took 1.36–21.74 seconds, including a 1.52-second Control Center recovery. Nine private web entry points loaded; reachability is not proof of authenticated transactions. Twelve isolated smart updater tests passed; these were not a full-device update or restore test.",
     url: "https://github.com/Jxck007/igris-cinema",
-    sources: [],
-    tags: "Android · Termux · runit · Tailscale · SQLite",
+    sources: ["README.md", "docs/architecture.svg"],
+    tags: "ARM64 · Android · Termux · runit · Tailscale · Python · SQLite",
     image: "/project-visuals/igris-cinema.svg",
     imageAlt:
-      "Startup automation runs the lab on a Realme 6 with Android and Termux. Jellyfin streams the local library to playback clients. Seerr handles requests; the Control Center displays storage, temperature and battery readings. Tailscale provides private remote access.",
+      "Architecture diagram: authorized clients reach a private Tailscale network and phone-hosted proxy. Termux:Boot and runit start and supervise ARM64 services; Guardian probes application health and writes SQLite telemetry for the Control Center. An optional laptop watchdog maintains legacy SSH tunnels.",
     visualCaption:
-      "Home lab architecture: service startup, playback, private access and device monitoring.",
+      "Sanitized architecture: private access, supervision and observability have separate responsibilities.",
     visualKind: "architecture",
-    status: "private home lab",
+    status: "private, measured reliability lab",
     liveUrl: null,
-    evidenceCommit: null,
+    evidenceCommit: "24f353051ab2a33800d6810f7264574d9c7ac41d",
   },
   {
     slug: "bloom-with-me",

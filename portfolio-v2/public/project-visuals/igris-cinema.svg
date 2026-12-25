@@ -1,56 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-labelledby="title desc"><title id="title">IGRIS Cinema deployment architecture</title><desc id="desc">Startup automation starts services on a Realme 6 running Android and Termux. Jellyfin reads the local media library and streams to playback clients. Seerr is the request interface. The Control Center reports free disk, temperature and battery from the phone. Tailscale provides private remote access to the lab.</desc>
-<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#4D4037"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1l6 4-6 4" stroke="context-stroke" stroke-width="1.5" fill="none" stroke-linejoin="round"/></marker></defs>
-<rect width="100%" height="100%" fill="#191715"/><rect width="100%" height="100%" fill="url(#grid)" opacity=".5"/><g font-family="system-ui, sans-serif">
-<text x="49" y="50" fill="#FFB08D" font-weight="750" font-size="18" letter-spacing="3">JXCK / HOME LAB</text>
-<text x="45" y="119" fill="#F8F0E8" font-weight="800" font-size="63" letter-spacing="-1.7">IGRIS Cinema</text>
-<text x="48" y="150" fill="#C9BDB1" font-weight="500" font-size="21" letter-spacing="0">Deployment architecture</text>
-<path d="M48 180h1184" stroke="#675044"/>
-<rect x="353" y="213" width="548" height="476" rx="19" fill="#261F1B" stroke="#8D654E" stroke-width="1.3"/>
-<g transform="translate(375 236) scale(1.7083333333333333)" fill="none" stroke="#ACD9A6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="1" width="14" height="22" rx="3"/><path d="M9 4h6m-5 16h4M8 14a4 4 0 0 1 8 0Zm1-4L8 8m7 2 1-2"/></g>
-<text x="433" y="258" fill="#F8F0E8" font-weight="790" font-size="34" letter-spacing="0">Realme 6 host</text>
-<g transform="translate(377 286) scale(1.0416666666666667)" fill="none" stroke="#ACD9A6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="m6 8 4 4-4 4m7 0h5"/></g>
-<text x="433" y="306" fill="#C9BDB1" font-weight="500" font-size="21" letter-spacing="0">Android + Termux Linux environment</text>
-<rect x="42" y="362" width="250" height="104" rx="14" fill="#221D19" stroke="#5D4C40" stroke-width="1.3"/>
-<g transform="translate(57 378) scale(1.4166666666666667)" fill="none" stroke="#FFB08D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v8m-5-5a8 8 0 1 0 10 0"/></g>
-<text x="108" y="392" fill="#F8F0E8" font-weight="730" font-size="23" letter-spacing="0">Startup</text>
-<text x="108" y="415" fill="#C9BDB1" font-weight="500" font-size="17" letter-spacing="0">Automation starts</text>
-<text x="108" y="437" fill="#C9BDB1" font-weight="500" font-size="17" letter-spacing="0">services on the host</text>
-<path d="M293 414h59" stroke="#FFB08D" stroke-width="2" fill="none" marker-end="url(#arr)"/>
-<rect x="382" y="353" width="490" height="93" rx="14" fill="#221D19" stroke="#5D4C40" stroke-width="1.3"/>
-<g transform="translate(397 369) scale(1.4166666666666667)" fill="none" stroke="#FFB08D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></g>
-<text x="448" y="383" fill="#F8F0E8" font-weight="730" font-size="23" letter-spacing="0">Local media library</text>
-<text x="448" y="406" fill="#C9BDB1" font-weight="500" font-size="17" letter-spacing="0">Device storage holds media files</text>
-<path d="M514 447v43" stroke="#FFB08D" stroke-width="2" fill="none" marker-end="url(#arr)"/>
-<text x="526" y="476" fill="#FFB08D" font-weight="650" font-size="16" letter-spacing="0">media files</text>
-<rect x="382" y="495" width="258" height="91" rx="14" fill="#221D19" stroke="#5D4C40" stroke-width="1.3"/>
-<g transform="translate(397 511) scale(1.4166666666666667)" fill="none" stroke="#CAB3FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 23 21H1Z M12 9l6 10H6Z"/></g>
-<text x="448" y="525" fill="#F8F0E8" font-weight="730" font-size="23" letter-spacing="0">Jellyfin</text>
-<text x="448" y="548" fill="#C9BDB1" font-weight="500" font-size="17" letter-spacing="0">Indexes and streams</text>
-<rect x="660" y="495" width="212" height="91" rx="14" fill="#221D19" stroke="#5D4C40" stroke-width="1.3"/>
-<g transform="translate(675 511) scale(1.4166666666666667)" fill="none" stroke="#CAB3FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M8 10h4m-2-2v4"/></g>
-<text x="726" y="525" fill="#F8F0E8" font-weight="730" font-size="23" letter-spacing="0">Seerr</text>
-<text x="726" y="548" fill="#C9BDB1" font-weight="500" font-size="17" letter-spacing="0">Request interface</text>
-<rect x="382" y="604" width="490" height="67" rx="14" fill="#221D19" stroke="#5D4C40" stroke-width="1.3"/>
-<g transform="translate(397 620) scale(1.4166666666666667)" fill="none" stroke="#ACD9A6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M5 14h4l2-5 3 7 2-3h3"/></g>
-<text x="448" y="634" fill="#F8F0E8" font-weight="730" font-size="23" letter-spacing="0">Control Center</text>
-<text x="448" y="657" fill="#C9BDB1" font-weight="500" font-size="17" letter-spacing="0">Free disk · temperature · battery</text>
-<path d="M375 306h-9v335h15" stroke="#ACD9A6" stroke-width="2" fill="none" stroke-dasharray="5 6" marker-end="url(#arr)"/>
-<rect x="971" y="348" width="267" height="95" rx="14" fill="#221D19" stroke="#5D4C40" stroke-width="1.3"/>
-<g transform="translate(986 364) scale(1.4166666666666667)" fill="none" stroke="#9DDCEB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10m-7-14 5 3-5 3Z"/></g>
-<text x="1037" y="378" fill="#F8F0E8" font-weight="730" font-size="23" letter-spacing="0">Playback clients</text>
-<text x="1037" y="401" fill="#C9BDB1" font-weight="500" font-size="17" letter-spacing="0">Watch via Jellyfin</text>
-<path d="M512 587v10h433v-200h20" stroke="#FFB08D" stroke-width="2" fill="none" marker-end="url(#arr)"/>
-<text x="968" y="472" fill="#FFB08D" font-weight="650" font-size="16" letter-spacing="0">Video stream</text>
-<rect x="971" y="505" width="267" height="94" rx="14" fill="#221D19" stroke="#5D4C40" stroke-width="1.3"/>
-<g transform="translate(986 521) scale(1.4166666666666667)" fill="none" stroke="#9DDCEB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h10M5 7v10m14-10v10M7 19h10m-9-9 4 4 4-4"/></g>
-<text x="1037" y="535" fill="#F8F0E8" font-weight="730" font-size="23" letter-spacing="0">Tailscale</text>
-<text x="1037" y="558" fill="#C9BDB1" font-weight="500" font-size="17" letter-spacing="0">Private remote access</text>
-<path d="M1239 551h20V285H901" stroke="#9DDCEB" stroke-width="2" fill="none" stroke-dasharray="5 6" marker-end="url(#arr)"/>
-<path d="M48 717h1184" stroke="#675044"/>
-<path d="M50 756h35" stroke="#FFB08D" stroke-width="2" fill="none" marker-end="url(#arr)"/>
-<text x="96" y="762" fill="#C9BDB1" font-weight="650" font-size="17" letter-spacing="0">Startup or media path</text>
-<path d="M438 756h35" stroke="#ACD9A6" stroke-width="2" fill="none" stroke-dasharray="5 6" marker-end="url(#arr)"/>
-<text x="484" y="762" fill="#C9BDB1" font-weight="650" font-size="17" letter-spacing="0">Device health</text>
-<path d="M758 756h35" stroke="#9DDCEB" stroke-width="2" fill="none" stroke-dasharray="5 6" marker-end="url(#arr)"/>
-<text x="804" y="762" fill="#C9BDB1" font-weight="650" font-size="17" letter-spacing="0">Private access path</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-labelledby="title desc">
+<title id="title">IGRIS Cinema — ARM64 service reliability architecture</title>
+<desc id="desc">Authorized private clients access the phone-hosted proxy via Tailscale MagicDNS. The Android and Termux host starts services using Termux:Boot and runit, while Guardian probes application health. A Python Control Center shows SQLite telemetry. An optional laptop watchdog checks legacy SSH tunnels; it is not needed for the phone-hosted private web access. Diagram has no actual addresses or operational logs.</desc>
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#4D4037"/></pattern><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1l7 4-7 4" stroke="context-stroke" stroke-width="1.5" fill="none" stroke-linejoin="round"/></marker></defs>
+<rect width="1280" height="800" fill="#191715"/>
+<rect width="1280" height="800" fill="url(#grid)" opacity=".5"/>
+<g font-family="system-ui, sans-serif">
+<text x="45" y="48" fill="#FFB08D" font-weight="750" font-size="18" text-anchor="start">JXCK / PERSONAL INFRASTRUCTURE LAB</text>
+<text x="45" y="111" fill="#F8F0E8" font-weight="800" font-size="58" text-anchor="start">IGRIS Cinema</text>
+<text x="48" y="145" fill="#C9BDB1" font-weight="550" font-size="23" text-anchor="start">ARM64 deployment &amp; service reliability</text>
+<path d="M48 174H1232" stroke="#675044" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="42" y="237" width="253" height="92" rx="12" fill="#221D19" stroke="#5D4C40" stroke-width="1.5"/>
+<text x="57" y="265" fill="#9DDCEB" font-weight="700" font-size="23" text-anchor="start">Authorized clients</text>
+<text x="57" y="290" fill="#C9BDB1" font-weight="500" font-size="16" text-anchor="start">Phone / browser / laptop</text>
+<rect x="42" y="382" width="253" height="92" rx="12" fill="#221D19" stroke="#5D4C40" stroke-width="1.5"/>
+<text x="57" y="410" fill="#9DDCEB" font-weight="700" font-size="23" text-anchor="start">Private network</text>
+<text x="57" y="435" fill="#C9BDB1" font-weight="500" font-size="16" text-anchor="start">Tailscale / MagicDNS</text>
+<path d="M168 330V380" stroke="#9DDCEB" stroke-width="2" fill="none" marker-end="url(#a)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="349" y="205" width="647" height="510" rx="19" fill="#261F1B" stroke="#8D654E" stroke-width="1.5"/>
+<text x="375" y="246" fill="#F8F0E8" font-weight="750" font-size="30" text-anchor="start">Android / ARM64 host</text>
+<text x="375" y="274" fill="#C9BDB1" font-weight="550" font-size="20" text-anchor="start">Termux Linux userspace</text>
+<rect x="376" y="306" width="287" height="82" rx="12" fill="#221D19" stroke="#5D4C40" stroke-width="1.5"/>
+<text x="391" y="334" fill="#9DDCEB" font-weight="700" font-size="21" text-anchor="start">Phone-hosted proxy</text>
+<text x="391" y="359" fill="#C9BDB1" font-weight="500" font-size="15" text-anchor="start">9 private web entry points</text>
+<rect x="684" y="306" width="286" height="82" rx="12" fill="#221D19" stroke="#5D4C40" stroke-width="1.5"/>
+<text x="699" y="334" fill="#FFB08D" font-weight="700" font-size="21" text-anchor="start">Termux:Boot + runit</text>
+<text x="699" y="359" fill="#C9BDB1" font-weight="500" font-size="15" text-anchor="start">Startup and supervision</text>
+<rect x="376" y="428" width="594" height="87" rx="12" fill="#221D19" stroke="#5D4C40" stroke-width="1.5"/>
+<text x="391" y="456" fill="#FFB08D" font-weight="700" font-size="23" text-anchor="start">Supervised applications</text>
+<text x="391" y="481" fill="#C9BDB1" font-weight="500" font-size="16" text-anchor="start">Playback, requests, media management and control</text>
+<rect x="376" y="556" width="287" height="88" rx="12" fill="#221D19" stroke="#5D4C40" stroke-width="1.5"/>
+<text x="391" y="584" fill="#ACD9A6" font-weight="700" font-size="22" text-anchor="start">Guardian</text>
+<text x="391" y="609" fill="#C9BDB1" font-weight="500" font-size="15" text-anchor="start">Application + SSH banner checks</text>
+<rect x="684" y="556" width="286" height="88" rx="12" fill="#221D19" stroke="#5D4C40" stroke-width="1.5"/>
+<text x="699" y="584" fill="#ACD9A6" font-weight="700" font-size="21" text-anchor="start">SQLite + control view</text>
+<text x="699" y="609" fill="#C9BDB1" font-weight="500" font-size="15" text-anchor="start">Bounded device / service history</text>
+<path d="M295 428H321V347H375" stroke="#9DDCEB" stroke-width="2" fill="none" marker-end="url(#a)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M519 389V426" stroke="#9DDCEB" stroke-width="2" fill="none" marker-end="url(#a)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M827 389V426" stroke="#FFB08D" stroke-width="2" fill="none" marker-end="url(#a)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 554V516" stroke="#ACD9A6" stroke-width="2" fill="none" stroke-dasharray="6 6" marker-end="url(#a)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M664 600H683" stroke="#ACD9A6" stroke-width="2" fill="none" stroke-dasharray="6 6" marker-end="url(#a)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="377" y="674" fill="#C9BDB1" font-weight="550" font-size="16" text-anchor="start">11 monitored services · missing counters stay null</text>
+<rect x="1024" y="386" width="213" height="105" rx="12" fill="#221D19" stroke="#5D4C40" stroke-width="1.5"/>
+<text x="1039" y="414" fill="#CAB3FF" font-weight="700" font-size="20" text-anchor="start">Laptop watchdog</text>
+<text x="1039" y="439" fill="#C9BDB1" font-weight="500" font-size="15" text-anchor="start">Optional legacy</text>
+<text x="1039" y="460" fill="#C9BDB1" font-weight="500" font-size="15" text-anchor="start">SSH tunnel recovery</text>
+<path d="M1024 437H997" stroke="#CAB3FF" stroke-width="2" fill="none" stroke-dasharray="6 6" marker-end="url(#a)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 742H1232" stroke="#675044" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="772" fill="#9DDCEB" font-weight="700" font-size="16" text-anchor="start">ACCESS</text>
+<text x="137" y="772" fill="#FFB08D" font-weight="700" font-size="16" text-anchor="start">SUPERVISION</text>
+<text x="292" y="772" fill="#ACD9A6" font-weight="700" font-size="16" text-anchor="start">HEALTH / TELEMETRY</text>
+<text x="521" y="772" fill="#CAB3FF" font-weight="700" font-size="16" text-anchor="start">OPTIONAL</text>
+<text x="1231" y="772" fill="#C9BDB1" font-weight="500" font-size="16" text-anchor="end">Sanitized topology · no uptime claim</text>
 </g></svg>

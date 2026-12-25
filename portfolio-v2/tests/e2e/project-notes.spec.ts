@@ -10,6 +10,7 @@ const entries = [
     project: "igris-cinema",
     article: "operating-an-arm64-android-home-lab",
     text: "Termux:Boot",
+    updatedOn: "2026-12-25",
   },
   {
     project: "career-os",
@@ -43,12 +44,12 @@ test("engineering notes and case studies are mutually discoverable", async ({
     ),
   ).toBe(true);
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const { project, article, text } of entries) {
+  for (const { project, article, text, updatedOn } of entries) {
     const casePath = `/work/${project}/`;
     const notePath = `/articles/${article}/`;
     expect(sitemap).toContain(`<loc>https://jxcks.dev${casePath}</loc>`);
     expect(sitemap).toContain(
-      `<loc>https://jxcks.dev${notePath}</loc><lastmod>2026-12-24</lastmod>`,
+      `<loc>https://jxcks.dev${notePath}</loc><lastmod>${updatedOn || "2026-12-24"}</lastmod>`,
     );
     const result = await page.goto(casePath);
     expect(result?.status()).toBe(200);
