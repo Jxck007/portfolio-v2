@@ -63,9 +63,11 @@ test("engineering notes and case studies are mutually discoverable", async ({
       "index,follow",
     );
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator("main img")).toHaveAttribute("alt", /.+/);
-    const img = await page.locator("main img").getAttribute("src");
-    expect(img && (await request.get(img)).ok()).toBe(true);
+    for (const image of await page.locator("main img").all()) {
+      await expect(image).toHaveAttribute("alt", /.+/);
+      const src = await image.getAttribute("src");
+      expect(src && (await request.get(src)).ok()).toBe(true);
+    }
     const note = page.locator(`main a[href="${notePath}"]`);
     await expect(note).toBeVisible();
     await note.click();
