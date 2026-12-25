@@ -47,5 +47,35 @@ for (const width of [320, 390, 1440]) {
       ),
     ).toBe(true);
     await expect(page.locator("main")).toContainText("Cold-boot recovery");
+    const gallery = page.getByRole("region", {
+      name: "Inside the running Control Center.",
+    });
+    await expect(gallery.getByRole("img")).toHaveCount(3);
+    await expect(gallery).toContainText("11/11");
+    await expect(gallery).toContainText("6d 3h");
+    await expect(gallery).toContainText("qBittorrent unavailable");
+    await expect(gallery).toContainText("87.39%");
+    for (const screenshot of await gallery.getByRole("img").all()) {
+      await screenshot.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() =>
+          screenshot.evaluate((element) => {
+            const img = element as HTMLImageElement;
+            return img.complete && img.naturalWidth > 0;
+          }),
+        )
+        .toBe(true);
+    }
+    for (const link of await gallery.getByRole("link").all()) {
+      const href = await link.getAttribute("href");
+      expect(href).toMatch(/^\/project-visuals\/igris-cinema-evidence\//);
+      if (!href) throw new Error("Missing larger screenshot link");
+      expect((await request.get(href)).ok()).toBe(true);
+    }
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
   });
 }

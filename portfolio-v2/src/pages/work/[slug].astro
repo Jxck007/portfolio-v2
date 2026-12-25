@@ -97,6 +97,47 @@ const jsonLd = {
       </section>
     ))}
     {project.slug === "igris-cinema" && (
+      <section class="operations-gallery" aria-labelledby="operations-heading">
+        <p class="eyebrow">FIELD NOTES / SANITIZED INTERFACE CAPTURES</p>
+        <h2 id="operations-heading">Inside the running Control Center.</h2>
+        <p class="operations-intro">These are actual interface captures, not conceptual mockups. Identifying details and private network information were redacted before publication. The views record separate observations; they do not establish continuous availability or guaranteed recovery.</p>
+        {[
+          {
+            file: "dashboard.png",
+            width: 1267,
+            height: 666,
+            title: "01 / Host overview",
+            alt: "Control Center dashboard showing 11 of 11 services running at capture and host uptime of six days and three hours.",
+            caption: "The dashboard displayed 11/11 supervised services and 6d 3h of host uptime at 00:23:43 IST; it also showed no active incidents. Host uptime does not establish service availability over the same period.",
+          },
+          {
+            file: "apps.png",
+            width: 1273,
+            height: 654,
+            title: "02 / Application connections",
+            alt: "Control Center applications view listing managed service interfaces, with private addresses and account details redacted.",
+            caption: "The application view groups managed interfaces in one place. Reachability at a point in time is not proof of a successful authenticated workflow.",
+          },
+          {
+            file: "services.png",
+            width: 1275,
+            height: 660,
+            title: "03 / Service health and incidents",
+            alt: "Control Center services view showing service health and reported uptime measurements, including a qBittorrent availability issue.",
+            caption: "The services view last checked at 00:25:45 displayed qBittorrent unavailable and 87.39% historical uptime with the 1h view selected. The underlying calculation window was not independently established; this is an actual recorded fault, not evidence of flawless availability.",
+          },
+        ].map((item) => (
+          <figure class="operations-capture">
+            <h3>{item.title}</h3>
+            <a class="capture-link" href={`${import.meta.env.BASE_URL}project-visuals/igris-cinema-evidence/${item.file}`} aria-label={`Open larger screenshot: ${item.title}`}>
+              <img src={`${import.meta.env.BASE_URL}project-visuals/igris-cinema-evidence/${item.file}`} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
+            </a>
+            <figcaption>{item.caption}</figcaption>
+          </figure>
+        ))}
+      </section>
+    )}
+    {project.slug === "igris-cinema" && (
       <section class="recovery-evidence" aria-labelledby="recovery-heading">
         <p class="eyebrow">MEASURED / DECEMBER 2026</p>
         <h2 id="recovery-heading">Recovery after process termination.</h2>
@@ -164,6 +205,13 @@ const jsonLd = {
 .case-visual { margin-inline:0; min-width:0; }
 .case-visual img { display:block; max-width:100%; height:auto; }
 .case-architecture img { max-height: none; }
+.operations-gallery h2 { font-size:clamp(32px,5.5vw,62px); font-weight:500; letter-spacing:-0.055em; line-height:1.02; margin:15px 0 25px; }
+.operations-intro { max-width:74ch; }
+.operations-capture { margin:32px 0 0; min-width:0; }
+.operations-capture h3 { margin:0 0 12px; font-size:clamp(18px,2.1vw,25px); font-weight:520; }
+.capture-link { display:block; overflow:hidden; border:1px solid var(--line); background:var(--raised); }
+.operations-capture img { display:block; width:100%; height:auto; }
+.operations-capture figcaption { margin-top:11px; max-width:90ch; color:var(--muted); font-size:0.92rem; }
 .recovery-evidence h2 { font-size:clamp(32px,5.5vw,62px); font-weight:500; letter-spacing:-0.055em; line-height:1.02; margin:15px 0 25px; }
 .recovery-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:24px 0; }
 .recovery-stats > div { padding:20px 16px; border:1px solid var(--line); }
