@@ -65,6 +65,6 @@ test("IGRIS Cinema is featured while Bloom With Me keeps its direct case-study r
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Public repository" }),
-  ).toHaveCount(0);
+  ).toHaveAttribute("href", "https://github.com/Jxck007/igris-cinema");
   expect((await request.get("/work/bloom-with-me/")).ok()).toBe(true);
 });
