@@ -156,7 +156,7 @@ export const projects: Project[] = [
     risk: "Android can suspend the host environment. A successful service restart does not establish recovery after a phone reboot or Wi-Fi loss.",
     verification:
       "In three controlled termination tests, SSH recovered in 1.88, 1.83 and 1.76 seconds. Jellyfin recovered in 8.63 seconds and Seerr in 16.19 seconds. These are single-device measurements.",
-    url: null,
+    url: "https://github.com/Jxck007/igris-cinema",
     sources: [],
     tags: "Android · Termux · runit · Tailscale · SQLite",
     image: "/project-visuals/igris-cinema.svg",
