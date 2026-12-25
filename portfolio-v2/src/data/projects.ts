@@ -148,17 +148,17 @@ export const projects: Project[] = [
     title: "IGRIS Cinema",
     kind: "08 / Self-hosted infrastructure",
     summary:
-      "An ARM64 Android home lab for Jellyfin, service supervision, private access and device health monitoring.",
+      "I turned a Realme 6 into a private ARM64 media server, monitored 11 services and measured how quickly they recovered after termination.",
     problem:
-      "Can a spare Android phone run a media service while making its limited storage and thermal headroom visible?",
+      "An SSH port could accept connections while the daemon failed to respond. How could I tell whether the phone was actually usable after a failure?",
     choice:
-      "Repurposed a Realme 6 as an ARM64 Linux service host with Termux. Jellyfin serves the media library, runit supervises services, Termux:Boot starts them after restart, and Tailscale provides private access. Storage and thermal readings are part of the operating view.",
-    risk: "A phone has tight storage and thermal limits. Boot automation does not guarantee recovery after every interruption. Private Tailscale connectivity is not an outbound VPN gateway, and monitoring does not establish uptime.",
+      "I used runit for process supervision and added an SSH banner check to Guardian. A Termux service collects battery, temperature and service history in SQLite. Nine web interfaces are reachable through Tailscale without a laptop SSH tunnel.",
+    risk: "Android can suspend the host environment. A successful service restart does not establish recovery after a phone reboot or Wi-Fi loss.",
     verification:
-      "Personal device lab, with private connectivity and supervised service startup configured. The architecture illustration shows the intended boundaries; no public demo, uptime guarantee, AI inference or training claim is made for this phone.",
+      "In three controlled termination tests, SSH recovered in 1.88, 1.83 and 1.76 seconds. Jellyfin recovered in 8.63 seconds and Seerr in 16.19 seconds. These are single-device measurements.",
     url: null,
     sources: [],
-    tags: "Jellyfin · Android · Linux · Monitoring",
+    tags: "Android · Termux · runit · Tailscale · SQLite",
     image: "/project-visuals/igris-cinema.svg",
     imageAlt:
       "Startup automation runs the lab on a Realme 6 with Android and Termux. Jellyfin streams the local library to playback clients. Seerr handles requests; the Control Center displays storage, temperature and battery readings. Tailscale provides private remote access.",
