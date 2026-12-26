@@ -143,17 +143,17 @@ test("project archive shows all three titles and direct reduced-motion links", a
   await expect(stage.getByRole("button", { name: "Next project" })).toHaveCount(
     0,
   );
-  const firstEntry = stage.getByRole("article", { name: "Forge Resume" });
+  const firstEntry = stage.getByRole("article", { name: "Career OS" });
   if (!((await firstEntry.locator("details").getAttribute("open")) === "")) {
     await firstEntry.locator("summary").click();
   }
   await expect(stage.locator("details[open]")).toHaveCount(1);
   const first = stage.getByRole("link", {
-    name: /Read case study: Forge Resume/,
+    name: /Read case study: Career OS/,
   });
   await first.focus();
   await first.press("Enter");
-  await expect(page).toHaveURL(/\/work\/forge-resume\/$/);
+  await expect(page).toHaveURL(/\/work\/career-os\/$/);
 });
 
 test("the project folder opens, restores keyboard focus and routes a case file", async ({
@@ -227,7 +227,7 @@ test("the project folder opens, restores keyboard focus and routes a case file",
     "background-color",
     "rgba(0, 0, 0, 0)",
   );
-  await expect(page.locator("#case-file-forge-resume")).not.toHaveAttribute(
+  await expect(page.locator("#case-file-career-os")).not.toHaveAttribute(
     "open",
     "",
   );
@@ -252,18 +252,18 @@ test("project rows activate across their width and restore the open folder selec
   await page.goto("/#work");
   const stage = page.locator(".case-files");
   const row = stage.locator(".case-file").filter({
-    has: page.getByRole("heading", { name: "BillEase", exact: true }),
+    has: page.getByRole("heading", { name: "CPU Inference Lab", exact: true }),
   });
   await row.click({ position: { x: 30, y: 34 } });
-  const selected = page.locator("#case-file-bill-ease");
-  const bill = page.getByRole("button", {
-    name: "Open project details: BillEase",
+  const selected = page.locator("#case-file-cpu-inference-lab");
+  const cpu = page.getByRole("button", {
+    name: "Open project details: CPU Inference Lab",
   });
   const igris = page.getByRole("button", {
     name: "Open project details: IGRIS Cinema",
   });
-  const forge = page.getByRole("button", {
-    name: /Open project details: Forge/,
+  const career = page.getByRole("button", {
+    name: /Open project details: Career OS/,
   });
   const folder = page.getByRole("button", { name: "Project archive folder" });
   await expect(selected).toHaveAttribute("open", "");
@@ -272,11 +272,11 @@ test("project rows activate across their width and restore the open folder selec
   await stage.click({ position: { x: 4, y: 4 } });
   await expect(stage.locator("details[open]")).toHaveCount(0);
   await expect(folder).toHaveAttribute("aria-expanded", "true");
-  await expect(bill).toHaveAttribute("aria-current", "true");
-  await expect(bill).toBeFocused();
-  await expect(bill).toHaveCSS("rotate", "none");
+  await expect(cpu).toHaveAttribute("aria-current", "true");
+  await expect(cpu).toBeFocused();
+  await expect(cpu).toHaveCSS("rotate", "none");
   await expect(igris).toHaveCSS("rotate", "-5deg");
-  await expect(forge).toHaveCSS("rotate", "5deg");
+  await expect(career).toHaveCSS("rotate", "5deg");
   await igris.click();
   await expect(page.locator("#case-file-igris-cinema")).toHaveAttribute(
     "open",
@@ -331,7 +331,7 @@ test("project folder opens with touch and offers all three case studies", async 
     await igris.tap();
     const detail = page.locator("#case-file-igris-cinema");
     await expect(detail).toHaveAttribute("open", "");
-    await expect(page.locator("#case-file-forge-resume")).not.toHaveAttribute(
+    await expect(page.locator("#case-file-career-os")).not.toHaveAttribute(
       "open",
       "",
     );
@@ -340,8 +340,8 @@ test("project folder opens with touch and offers all three case studies", async 
     ).toBeVisible();
     await detail.locator(".case-file__technology").tap();
     await expect(detail).toHaveAttribute("open", "");
-    const forge = page.getByRole("button", {
-      name: /Open project details: Forge/,
+    const career = page.getByRole("button", {
+      name: /Open project details: Career OS/,
     });
     await expect(stage.locator(".project-folder")).toBeHidden();
     await expect(stage.locator(".project-folder")).toHaveAttribute("inert", "");
@@ -349,8 +349,8 @@ test("project folder opens with touch and offers all three case studies", async 
     await page.getByLabel("Close project details: IGRIS Cinema").tap();
     await expect(igris).toHaveAttribute("aria-current", "true");
     await expect(igris).toBeFocused();
-    await forge.tap();
-    await expect(page.locator("#case-file-forge-resume")).toHaveAttribute(
+    await career.tap();
+    await expect(page.locator("#case-file-career-os")).toHaveAttribute(
       "open",
       "",
     );
@@ -358,7 +358,7 @@ test("project folder opens with touch and offers all three case studies", async 
     await stage.tap({ position: { x: 4, y: 4 } });
     await expect(stage.locator("details[open]")).toHaveCount(0);
     await expect(folder).toHaveAttribute("aria-expanded", "true");
-    await expect(forge).toHaveAttribute("aria-current", "true");
+    await expect(career).toHaveAttribute("aria-current", "true");
     expect((await stage.boundingBox())?.height).toBeLessThan(340);
   } finally {
     await context.close();
@@ -378,11 +378,11 @@ test("no JavaScript retains project choices and the native contact fallback", as
   await expect(page.locator("#work article")).toHaveCount(
     featuredProjects.length,
   );
-  const project = page.locator("#case-file-bill-ease");
+  const project = page.locator("#case-file-cpu-inference-lab");
   await project.locator("summary").click();
   await expect(project).toHaveAttribute("open", "");
   await expect(
-    project.getByRole("link", { name: "Read case study: BillEase" }),
+    project.getByRole("link", { name: "Read case study: CPU Inference Lab" }),
   ).toBeVisible();
   await expect(
     page.locator(".case-file").filter({ hasText: "IGRIS Cinema" }),
@@ -642,9 +642,9 @@ test("tablet project copy and critical links fit below the interactive folder", 
   await page.goto("/#work");
   await page.getByRole("button", { name: "Project archive folder" }).click();
   await page
-    .getByRole("button", { name: "Open project details: BillEase" })
+    .getByRole("button", { name: "Open project details: CPU Inference Lab" })
     .click();
-  const detail = page.locator("#case-file-bill-ease");
+  const detail = page.locator("#case-file-cpu-inference-lab");
   await expect(detail).toHaveAttribute("open", "");
   const content = detail.locator(".case-file__copy");
   const [copy, stage] = await Promise.all([
@@ -657,6 +657,6 @@ test("tablet project copy and critical links fit below the interactive folder", 
     (stage?.y ?? 0) + (stage?.height ?? 0),
   );
   await expect(
-    detail.getByRole("link", { name: "Read case study: BillEase" }),
+    detail.getByRole("link", { name: "Read case study: CPU Inference Lab" }),
   ).toBeVisible();
 });

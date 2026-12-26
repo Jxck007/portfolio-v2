@@ -7,6 +7,7 @@ export const prerender = true;
 export function GET() {
   const pages: { path: string; lastmod?: string }[] = [
     { path: "/" },
+    { path: "/work/" },
     ...publishedProjects.map((project) => ({
       path: caseStudyPath(project.slug),
     })),

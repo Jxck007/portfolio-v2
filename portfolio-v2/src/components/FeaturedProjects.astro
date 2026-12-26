@@ -11,14 +11,14 @@ interface Props {
 
 const { projects } = Astro.props;
 const briefs: Record<string, string> = {
-  "bill-ease": "A Tamil–English invoicing app with protected document delivery.",
+  "cpu-inference-lab": "Three quantized language models benchmarked on an ordinary 8 GB laptop.",
+  "career-os": "Private workflow prototype for job discovery, evidence-based documents and receipt tracking.",
   "igris-cinema": "A private ARM64 Android home lab with measured service recovery, process supervision and health monitoring.",
-  "forge-resume": "A resume editor with local guest drafts, PDF export, and optional AI assistance.",
 };
 const folderProjects: FolderProject[] = projects.map((project) => ({
   title: project.title,
   detailsId: `case-file-${project.slug}`,
-  type: project.slug === "forge-resume" ? "Resume builder" : project.slug === "igris-cinema" ? "Home lab" : "Business app",
+  type: project.slug === "cpu-inference-lab" ? "Local AI lab" : project.slug === "igris-cinema" ? "Home lab" : "Workflow systems",
   image: project.image,
   imageSize: project.imageSize,
 }));

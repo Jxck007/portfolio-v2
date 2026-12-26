@@ -153,7 +153,8 @@
 .case-file__technology { max-inline-size: 58ch; margin-block: 0 .65rem; }
 @media (prefers-reduced-motion: no-preference) {
   .case-files[data-enhanced="true"] {
-    --case-stage-size: clamp(31rem, 44vw, 37rem);
+    /* Keep the three longer technical titles on one stable desktop canvas. */
+    --case-stage-size: clamp(37rem, 46vw, 39rem);
     --case-folder-offset: translateX(27%);
     position: relative;
     isolation: isolate;
