@@ -9,6 +9,7 @@ laneLabels: ["Preparing an action","Recovering an action"]
 caption: "The worker can time out after dispatch. The durable owner must not infer that nothing happened."
 relatedCase: "career-os"
 publishedOn: "2026-12-24"
+updatedOn: "2026-12-27"
 ---
 
 A workflow can lose its connection after it has dispatched an external action. A simple retry may seem reasonable, but it can repeat an action that succeeded before the interruption. For the Career OS integration proof, a repeated application is the useful failure scenario.
@@ -27,10 +28,12 @@ A unique key and a transaction help prevent two workers from starting the same i
 
 ## Evidence from the integration proof
 
-The current work has verified duplicate prevention and restart recovery in an isolated Docker application/worker setup. An encrypted backup was restored into a clean volume with application state and document hashes preserved. The upstream browser renderer produced an actual one-page PDF, with extracted text, embedded fonts and an unchanged digest on reopening.
+The initial integration proof verified duplicate prevention and restart recovery in an isolated application/worker setup. An encrypted backup was restored into a clean volume with application state and document hashes preserved. The upstream browser renderer produced an actual one-page PDF with extracted text, embedded fonts and an unchanged digest on reopening.
 
-These tests use synthetic records and simulated submission actions. They did not send a real internship application. Actual model-assisted evaluation has not yet passed the complete validation gate, so it is not part of a claimed end-to-end result. No public deployment is available yet.
+A later private single-owner HTTPS prototype added version-bound packet preparation, reviewed receipt attachment, explicit historical import approval, and a mailbox metadata review queue. The operator must select an exact receipt or reconcile an unknown result; a message with an ambiguous identity does not automatically change the application state. Replaying the same normalized record is safe because the owner ledger checks the exact stable opportunity and receipt evidence.
 
-A good integration test crosses the boundaries between components, not just isolated helpers. Those boundaries are why the [Career OS case study](/work/career-os/) remains labelled as work in progress.
+At the 27 December consolidation checkpoint, the private main CI ran 184 tests: 183 passed and one optional parser-only integration test was skipped. This covers synthetic fixtures, not 183 actual applications. Owner login, restart persistence and encrypted fixture recovery were verified. No real applications were sent, no actual applicant history was imported, and live mailbox transport was not connected in the fixture. Actual model-assisted evaluation still needs its factual validation gate.
+
+The [Career OS case study](/work/career-os/) is now a tested private prototype. It still needs an authorized persistent host, scoped mailbox transport, actual reviewed owner data and model permission before it can be called an operational personal system. No public deployment is claimed.
 
 For a different kind of reconciliation problem, see the [local preview-database cleanup experiment](/articles/pr-preview-database-cleanup/), which exercises retryable deletion and makes a similar distinction between observed state and assumptions.

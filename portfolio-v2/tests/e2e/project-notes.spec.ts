@@ -10,7 +10,6 @@ const entries = [
     project: "igris-cinema",
     article: "operating-an-arm64-android-home-lab",
     text: "Termux:Boot",
-    updatedOn: "2026-12-25",
   },
   {
     project: "career-os",
@@ -71,16 +70,35 @@ test("engineering notes and case studies are mutually discoverable", async ({
     ),
   ).toBe(true);
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const { project, article, text, updatedOn } of entries) {
+  for (const { project, article, text } of entries) {
     const casePath = `/work/${project}/`;
     const notePath = `/articles/${article}/`;
-    expect(sitemap).toContain(`<loc>https://jxcks.dev${casePath}</loc>`);
     expect(sitemap).toContain(
-      `<loc>https://jxcks.dev${notePath}</loc><lastmod>${updatedOn || "2026-12-24"}</lastmod>`,
+      `<loc>https://jxcks.dev${casePath}</loc><lastmod>2026-12-27</lastmod>`,
+    );
+    expect(sitemap).toContain(
+      `<loc>https://jxcks.dev${notePath}</loc><lastmod>2026-12-27</lastmod>`,
     );
     const result = await page.goto(casePath);
     expect(result?.status()).toBe(200);
     await expect(page.locator("main")).toContainText(text);
+    await expect(page.locator(".evidence-date time")).toHaveAttribute(
+      "datetime",
+      "2026-12-27",
+    );
+    const caseSchema = JSON.parse(
+      (await page
+        .locator('script[type="application/ld+json"]')
+        .textContent()) || "{}",
+    );
+    expect(caseSchema["@graph"]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          "@type": "CreativeWork",
+          dateModified: "2026-12-27",
+        }),
+      ]),
+    );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       `https://jxcks.dev${casePath}`,
@@ -98,6 +116,16 @@ test("engineering notes and case studies are mutually discoverable", async ({
     const note = page.locator(`main a[href="${notePath}"]`);
     await expect(note).toBeVisible();
     await note.click();
+    await expect(
+      page.locator('article header time[datetime="2026-12-27"]'),
+    ).toBeVisible();
+    const articleSchema = JSON.parse(
+      (await page
+        .locator('script[type="application/ld+json"]')
+        .textContent()) || "{}",
+    );
+    expect(articleSchema.datePublished).toBe("2026-12-24");
+    expect(articleSchema.dateModified).toBe("2026-12-27");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       `https://jxcks.dev${notePath}`,
@@ -142,4 +170,34 @@ test("private and unfinished projects are not advertised as live services", asyn
     expect(body).not.toContain("career.jxcks.dev");
     expect(body).not.toContain("github.com/Jxck007/career-os");
   }
+});
+
+test("December checkpoints describe verified evidence and known limits", async ({
+  request,
+}) => {
+  const career = await (await request.get("/work/career-os/")).text();
+  expect(career).toContain("183 passed");
+  expect(career).toContain("one optional parser-only");
+  expect(career).not.toContain("github.com/Jxck007/career-os");
+  const cpu = await (
+    await request.get("/articles/cpu-only-llama-cpp-benchmark/")
+  ).text();
+  expect(cpu).toContain("not a fine-tuning result");
+  expect(cpu).toContain("originals rather than chase");
+  const inbox = await (
+    await request.get("/articles/privacy-first-inbox-sync/")
+  ).text();
+  expect(inbox).toContain("not yet a live Career OS inbox integration");
+  const release = await (
+    await request.get("/articles/verify-cloudflare-pages-release/")
+  ).text();
+  expect(release).toContain("100 Playwright tests");
+  expect(release).toContain("17 URLs");
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain(
+    "<loc>https://jxcks.dev/articles/verify-cloudflare-pages-release/</loc><lastmod>2026-12-27</lastmod>",
+  );
+  expect(sitemap).toContain(
+    "<loc>https://jxcks.dev/articles/pr-preview-database-cleanup/</loc><lastmod>2026-12-24</lastmod>",
+  );
 });

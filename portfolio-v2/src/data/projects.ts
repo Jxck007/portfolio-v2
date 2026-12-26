@@ -19,6 +19,7 @@ export interface Project {
   status: string;
   liveUrl: string | null;
   evidenceCommit: string | null;
+  updatedOn?: string;
 }
 
 export const projects: Project[] = [
@@ -155,12 +156,14 @@ export const projects: Project[] = [
       "Termux and Termux:Boot run the phone-hosted Linux services; runit supervises processes. Guardian uses an SSH banner probe and service-specific health checks, while a lightweight Python control center records bounded device and service telemetry in SQLite. Tailscale MagicDNS and a phone-hosted proxy expose nine private web interfaces to authorized clients without a laptop tunnel. An optional laptop watchdog recovers legacy SSH tunnels.",
     risk: "Android power management, Wi-Fi loss, first unlock and constrained storage can still interrupt the host. The package updater can defer when another process holds the package-manager lock; a version check is not a successful install. Cold-boot recovery, long-term availability and unattended rollback are not established. Some optional integrations still require the laptop.",
     verification:
-      "Controlled SIGTERM tests produced a median SSH recovery of 1.83 seconds across three trials. Seven other service restarts took 1.36–21.74 seconds, including a 1.52-second Control Center recovery. Nine private web entry points loaded; reachability is not proof of authenticated transactions. Twelve isolated smart updater tests passed; these were not a full-device update or restore test.",
+      "Controlled SIGTERM tests produced a median SSH recovery of 1.83 seconds across three trials. Seven other service restarts took 1.36–21.74 seconds, including a 1.52-second Control Center recovery. Nine private web entry points loaded; reachability is not proof of authenticated transactions. Twelve isolated smart updater tests passed; these were not a full-device update or restore test. Separate redacted interface captures recorded 11/11 supervised services at one moment and an unavailable service in another view; they are observations, not a continuous availability record.",
     url: "https://github.com/Jxck007/igris-cinema",
     sources: [
       "README.md",
       "docs/architecture.svg",
       "docs/SCREENSHOT-EVIDENCE.md",
+      "docs/RECOVERY-AND-TESTING.md",
+      "docs/OPERATIONS.md",
     ],
     tags: "ARM64 · Android · Termux · runit · Tailscale · Python · SQLite",
     image: "/project-visuals/igris-cinema.svg",
@@ -172,6 +175,7 @@ export const projects: Project[] = [
     status: "private, measured reliability lab",
     liveUrl: null,
     evidenceCommit: "577a1b1c5686df03dbadbfb4cc71abf37fd53403",
+    updatedOn: "2026-12-27",
   },
   {
     slug: "bloom-with-me",
@@ -266,9 +270,9 @@ export const projects: Project[] = [
       "Can small specialist models run on ordinary laptop hardware without a discrete GPU, and what do generation speed and memory measurements actually establish?",
     choice:
       "Used CPU-only llama.cpp with quantized GGUF models and separate coding, reasoning and GUI-oriented specialists. The lab separates prompt processing, generation and memory measurements, and experiments with guarded context sizing instead of allocating an untested maximum context.",
-    risk: "Generation throughput is not complete task latency. Large prompts and repeated tool calls can stall a workflow even when generation is responsive. The GUI-oriented benchmark was text-only; it does not establish visual control accuracy. These baseline measurements used pre-trained quantized models, not fine-tuning; later candidate experiments are outside this verified benchmark.",
+    risk: "Generation throughput is not complete task latency. Large prompts and repeated tool calls can stall a workflow even when generation is responsive. The GUI-oriented benchmark was text-only; it does not establish visual control accuracy. These baseline measurements used pre-trained quantized models, not fine-tuning. Later model comparison work is tracked separately; raw logs and exact checkpoint provenance are required before reporting a new benchmark or promoting a candidate.",
     verification:
-      "On an AMD Ryzen 3 7320U laptop with roughly 8 GB RAM, recorded generation rates were 18.14 tokens/s for Qwen Coder 1.5B, 12.92 for LFM3 1.7B and 16.74 for GUI-Owl 2B in local runs. Measured peak process RSS was roughly 1.66–1.78 GiB. These are observed lab runs, not a universal benchmark. End-to-end agent reliability remains under test.",
+      "On an AMD Ryzen 3 7320U laptop with roughly 8 GB RAM, recorded generation rates were 18.14 tokens/s for Qwen Coder 1.5B, 12.92 for LFM3 1.7B and 16.74 for GUI-Owl 2B in local runs. Measured peak process RSS was roughly 1.66–1.78 GiB. These are observed lab runs, not a universal benchmark. Later comparison work distinguished CPU and Vulkan performance, context retrieval, functional task accuracy and memory. No candidate promotion or live desktop action reliability is claimed; the original measurements above remain the published baseline.",
     url: null,
     sources: [],
     tags: "llama.cpp · Linux · GGUF · CPU benchmarking",
@@ -282,6 +286,7 @@ export const projects: Project[] = [
     status: "working inference experiments",
     liveUrl: null,
     evidenceCommit: null,
+    updatedOn: "2026-12-27",
   },
   {
     slug: "career-os",
@@ -292,10 +297,10 @@ export const projects: Project[] = [
     problem:
       "An application workflow needs to distinguish the employer's role from repeated listings, store the exact document version, and recover interrupted actions without sending the same application twice.",
     choice:
-      "A typed owner/worker architecture uses SQLite for opportunities, evidence, versioned documents and reviewed receipt reconciliation. Deterministic eligibility precedes ranking; a private owner console covers discovery, packet preparation, exact review and recovery.",
+      "A typed owner/worker architecture uses SQLite for opportunities, provenance, versioned documents and reviewed receipt reconciliation. Deterministic eligibility precedes ranking. The private owner console supports reviewed source discovery, packet preparation, explicit approval, receipt recording, historical-review previews, and evidence-based learning and interview practice.",
     risk: "Automated submission, live mailbox ingestion, actual owner-data migration and private hosting are not established. Model-backed evaluation remains gated by factual validation and authorized provider access. No personal records or private repository access are published.",
     verification:
-      "Verified one-page browser PDF export, duplicate prevention, private HTTPS owner login, restart persistence, deterministic eligibility and encrypted fixture recovery. The private prototype checkpoint passed 181 tests with one optional skip; a later consolidated private main passed CI. Production deployment and real applicant migration remain pending.",
+      "Verified one-page browser PDF export, duplicate prevention, private HTTPS owner login, restart persistence, deterministic eligibility and encrypted fixture recovery. The consolidated private main CI on 27 December completed 184 tests: 183 passed and one optional parser-only environment test was skipped. The dependency audit reported no known core vulnerabilities. This is a fixture-based prototype checkpoint, not a hosted or real-data rollout.",
     url: null,
     sources: [],
     tags: "Python · SQLite · Docker Compose · PDF validation",
@@ -309,6 +314,7 @@ export const projects: Project[] = [
     status: "private prototype, rollout pending",
     liveUrl: null,
     evidenceCommit: null,
+    updatedOn: "2026-12-27",
   },
   {
     slug: "inbox-monitor",
@@ -320,9 +326,9 @@ export const projects: Project[] = [
       "Reading several inboxes manually creates repeated work. An inbox monitor needs to collect relevant messages while avoiding broad access, unnecessary copies and misleading refresh indicators.",
     choice:
       "Separate scheduled Google Apps Script jobs read each configured account. Scoped write-only HTTPS endpoints accept selected messages into a Cloudflare D1 database. Cloudflare Access and an additional owner identity check protect the dashboard. The refresh control fetches the most recent synchronized dashboard state, not a direct Gmail fetch.",
-    risk: "A successful dashboard response does not prove a new mailbox read occurred. Sync timestamps distinguish fresh from stale data. Credentials, mailbox identifiers, original message content and private links are not part of the public case study.",
+    risk: "A successful dashboard response does not prove a new mailbox read occurred. Sync timestamps distinguish fresh from stale data. Later direct third-account access and the scoped metadata transport must be reverified before relying on them. Credentials, mailbox identifiers, original message content and private links are not part of the public case study.",
     verification:
-      "All three configured account jobs were verified running independently on a 15-minute schedule, including autonomous runs after setup. The dashboard's security and refresh states were tested with synthetic data, and direct unauthenticated access was rejected or redirected. No public inbox demo or mail data is published.",
+      "All three configured account jobs were verified running independently on a 15-minute schedule, including autonomous runs after setup. The dashboard's security and refresh states were tested with synthetic data, and direct unauthenticated access was rejected or redirected. A later reviewed export adapter passed fictional three-account cursor, replay and ambiguity-rejection tests. It does not establish live Career OS ingestion. No public inbox demo or mail data is published.",
     url: null,
     sources: [],
     tags: "Google Apps Script · Cloudflare Workers · D1 · Access",
@@ -333,9 +339,10 @@ export const projects: Project[] = [
     visualCaption:
       "Privacy-preserving architecture illustration. No actual mailbox contents or account identifiers.",
     visualKind: "architecture",
-    status: "private automation verified",
+    status: "private monitor, integration pending",
     liveUrl: null,
     evidenceCommit: null,
+    updatedOn: "2026-12-27",
   },
 ];
 
