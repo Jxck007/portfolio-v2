@@ -28,7 +28,7 @@ const schema = item && item.publishedOn && !articlePreview ? {
   author: { "@type": "Person", "@id": personId, name, url: canonicalPageUrl("/") },
 } : undefined;
 ---
-<Layout title={item ? `${item.title} | JXCK` : "Writing | JXCK"} description={item?.description ?? "Technical notes on infrastructure, automation and reliability."} jsonLd={schema} indexable={!articlePreview} socialImagePath={item?.coverPath} socialImageDescription={item?.coverPath ? item.title : undefined} socialType={item ? "article" : "website"} minimal>
+<Layout title={item ? `${item.title} | JXCK` : "Writing & research | JXCK"} description={item?.description ?? "Technical notes and research on infrastructure, automation, local AI measurements and reliability."} jsonLd={schema} indexable={!articlePreview} socialImagePath={item?.coverPath} socialImageDescription={item?.coverPath ? item.title : undefined} socialType={item ? "article" : "website"} minimal>
   <main id="main" class="writing">
     <nav aria-label="Writing"><a href={item ? "/articles/" : "/"}>{item ? "All writing" : "Portfolio"}</a></nav>
     {articlePreview && <p class="label">Private review build · not published</p>}
@@ -38,7 +38,7 @@ const schema = item && item.publishedOn && !articlePreview ? {
           <p class="label">{item.theme}</p>
           <h1>{item.title}</h1>
           <p class="summary">{item.description}</p>
-          <p>By <a href="/#about">{name}</a>{item.publishedOn && <> · <time datetime={item.publishedOn}>{item.publishedOn}</time></>}</p>
+          <p>By <a href="/#about">{name}</a>{item.publishedOn && <> · <time datetime={item.publishedOn}>{item.publishedOn}</time></>}{item.updatedOn && item.updatedOn !== item.publishedOn && <> · Updated <time datetime={item.updatedOn}>{item.updatedOn}</time></>}</p>
         </header>
         <figure aria-label="Workflow comparison">
           {item.diagram.map((lane, index) => <div class="lane"><p>{item.laneLabels[index]}</p><ol>{lane.map((step) => <li>{step}</li>)}</ol></div>)}
@@ -54,9 +54,9 @@ const schema = item && item.publishedOn && !articlePreview ? {
       </article>
     ) : (
       <section>
-        <h1>Writing</h1>
-        <p class="summary">Notes on infrastructure, automation, and reliability.</p>
-        <ul>{[...visibleArticles].sort((a, b) => (b.frontmatter.publishedOn ?? "").localeCompare(a.frontmatter.publishedOn ?? "")).map(({ frontmatter }) => <li><a href={articlePath(frontmatter.slug)}>{frontmatter.title}</a><p>{frontmatter.description}</p>{frontmatter.publishedOn && <time datetime={frontmatter.publishedOn}>{frontmatter.publishedOn}</time>}</li>)}</ul>
+        <h1>Writing &amp; research</h1>
+        <p class="summary">Technical notes, measured experiments, deployment and reliability.</p>
+        <ul>{[...visibleArticles].sort((a, b) => (b.frontmatter.updatedOn ?? b.frontmatter.publishedOn ?? "").localeCompare(a.frontmatter.updatedOn ?? a.frontmatter.publishedOn ?? "")).map(({ frontmatter }) => <li><a href={articlePath(frontmatter.slug)}>{frontmatter.title}</a><p>{frontmatter.description}</p>{frontmatter.publishedOn && <time datetime={frontmatter.publishedOn}>{frontmatter.publishedOn}</time>}{frontmatter.updatedOn && frontmatter.updatedOn !== frontmatter.publishedOn && <> · Updated <time datetime={frontmatter.updatedOn}>{frontmatter.updatedOn}</time></>}</li>)}</ul>
       </section>
     )}
   </main>

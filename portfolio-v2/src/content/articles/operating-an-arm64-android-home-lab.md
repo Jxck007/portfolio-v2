@@ -9,7 +9,7 @@ laneLabels: ["Startup path","Access path"]
 caption: "A supervised service and a reachable private network solve different operating problems."
 relatedCase: "igris-cinema"
 publishedOn: "2026-12-24"
-updatedOn: "2026-12-25"
+updatedOn: "2026-12-27"
 ---
 
 An old Android phone is an interesting infrastructure learning environment because its limitations are visible. Storage can run out, the device can heat up, and the operating system behaves differently from a dedicated Linux server.
@@ -27,6 +27,12 @@ Private network access is another boundary. Tailscale provides connectivity betw
 ## A version check is not an installation
 
 Another failure was a package-manager lock. A version discovery step could pass while the actual update deferred. The smart updater treats discovery, installation and the observed running version as separate states; twelve isolated tests passed. They do not establish that every package can be upgraded unattended or rolled back. The dashboard records service history in SQLite and missing Android counters as null rather than inventing measurements.
+
+## Read a health dashboard as evidence, not a promise
+
+The [sanitized public interface captures](https://github.com/Jxck007/igris-cinema/blob/577a1b1c5686df03dbadbfb4cc71abf37fd53403/docs/SCREENSHOT-EVIDENCE.md) show why a dashboard can change without contradicting itself. One view reported 11/11 supervised services and 6d 3h host uptime; another displayed an unavailable service and a reported 87.39% historical metric with the one-hour selector visible. CPU history was absent in the first view. These are separate observations, not synchronized samples, so I would neither average them nor use the host uptime as a service-level target. The available public recovery trials remain the measured baseline; no fresh device-wide retest is asserted for the 27 December editorial update.
+
+A health probe should report the protocol response actually observed, a missing metric should remain missing, and a successful status check should not be confused with a verified user action. The [documented recovery tests](https://github.com/Jxck007/igris-cinema/blob/577a1b1c5686df03dbadbfb4cc71abf37fd53403/docs/RECOVERY-AND-TESTING.md) remain the source for the restart timings.
 
 ## Small-host checks worth keeping
 

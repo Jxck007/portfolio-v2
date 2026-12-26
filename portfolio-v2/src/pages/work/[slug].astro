@@ -38,6 +38,7 @@ const jsonLd = {
       description: project.summary,
       url,
       publisher: { "@id": personId },
+      ...(project.updatedOn ? { dateModified: project.updatedOn } : {}),
       ...(project.url ? { isBasedOn: project.url } : {}),
     },
     {
@@ -59,6 +60,7 @@ const jsonLd = {
       <h1>{project.title}</h1>
       <p class="lede">{project.summary}</p>
       <p class="case-tags">{project.tags} / {project.status}</p>
+      {project.updatedOn && <p class="evidence-date">Evidence reviewed <time datetime={project.updatedOn}>{project.updatedOn}</time></p>}
       <figure class="case-visual">
         <picture class:list={{ "case-architecture": project.slug === "igris-cinema" }}>
           {project.slug === "igris-cinema" && (
@@ -202,6 +204,7 @@ const jsonLd = {
   </main>
 </Layout>
 <style>
+.evidence-date { color:var(--muted); font-size:.85rem; margin-block:.55rem 1.2rem; }
 .case-visual { margin-inline:0; min-width:0; }
 .case-visual img { display:block; max-width:100%; height:auto; }
 .case-architecture img { max-height: none; }

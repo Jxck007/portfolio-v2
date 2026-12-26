@@ -10,6 +10,7 @@ export function GET() {
     { path: "/work/" },
     ...publishedProjects.map((project) => ({
       path: caseStudyPath(project.slug),
+      lastmod: project.updatedOn,
     })),
     ...(publishedArticles.length ? [{ path: "/articles/" }] : []),
     ...publishedArticles.map(({ frontmatter }) => ({

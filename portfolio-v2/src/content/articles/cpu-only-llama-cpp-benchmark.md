@@ -9,6 +9,7 @@ laneLabels: ["Model benchmark","Agent workflow"]
 caption: "Generation throughput is one measurement, not the time or accuracy of an entire agent task."
 relatedCase: "cpu-inference-lab"
 publishedOn: "2026-12-24"
+updatedOn: "2026-12-27"
 ---
 
 A small local model can produce tokens quickly enough to be useful without a discrete GPU. That does not mean the whole assistant feels fast. In this lab I wanted to separate the cost of running a model from the cost of giving it a large prompt and asking it to use tools.
@@ -53,6 +54,12 @@ These suggested command flags are not a reconstruction of the original run. The 
 4. Measure complete task latency and output accuracy when tools or vision are part of the task. Do not report a text-only test as a desktop-control benchmark.
 5. Set memory guards based on the machine's available capacity and repeat tests under realistic conditions.
 
-The immediate goal is usable inference and measurable reliability on modest hardware. Training, full automatic orchestration and dependable desktop action are separate milestones. No fine-tuning has been performed.
+## Comparing candidate checkpoints without overstating progress
+
+The later experiment separates original and candidate models, CPU and Vulkan backends, context retrieval, peak memory and functional accuracy. A working comparison report indicated that a coding candidate improved one strict task result while the GUI candidate did not improve aggregate accuracy and used more memory. The decision was to retain the originals rather than chase a throughput number. The raw benchmark logs and exact model hashes have not been independently reviewed for publication, so these comparisons are not presented as reproduced metrics. They are also not the measurement configuration in the baseline table above.
+
+A promotion gate should require repeatable task correctness, memory headroom for the rest of the desktop, and verified interactions such as clicking, typing and scrolling. One model can win a token-generation comparison and still lose a functional task. I am keeping the baseline table intact while context-length and orchestrated tool reliability are evaluated separately.
+
+The immediate goal is usable inference and measurable reliability on modest hardware. The dated baseline uses pre-trained quantized models; it is not a fine-tuning result. No new model deployment or verified end-to-end desktop-control accuracy is claimed.
 
 This experiment runs on the laptop. The [IGRIS Cinema phone lab](/work/igris-cinema/) is a separate infrastructure project for running media services, not a local AI runtime.
