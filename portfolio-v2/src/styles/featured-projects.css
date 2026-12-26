@@ -127,6 +127,7 @@
   box-shadow: 0 0 0 1px #35241b1c;
 }
 @media (max-width: 670px) {
+  .case-file__summary { padding-inline-end: 32px; }
   .case-files {
     grid-template-columns: minmax(0, 1fr);
   }
