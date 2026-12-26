@@ -20,13 +20,22 @@ test("the career profile shows verified experience, education and credential lin
   await expect(education).toContainText("Rajalakshmi Institute of Technology");
   await expect(education).toContainText("Expected graduation 2028");
   const certs = page.getByRole("region", { name: "Certifications." });
-  await expect(certs.getByRole("link")).toHaveCount(2);
+  await expect(certs.getByRole("link")).toHaveCount(3);
   await expect(
     certs.getByRole("link", { name: "Student Automation Developer Associate" }),
   ).toHaveAttribute("href", /^https:\/\/credentials\.uipath\.com\//);
   await expect(
-    certs.getByRole("link", { name: "Python 101 for Data Science" }),
-  ).toHaveAttribute("href", /^https:\/\/courses\.cognitiveclass\.ai\//);
+    certs.getByRole("link", { name: "Claude Code in Action" }),
+  ).toHaveAttribute(
+    "href",
+    "https://academy.claude.com/verify/b9d39eb5ee0d5b6b3eb2a209dccf0bd1",
+  );
+  await expect(
+    certs.getByRole("link", { name: "Build an MCP Server" }),
+  ).toHaveAttribute(
+    "href",
+    "https://academy.claude.com/verify/d4cbab16d4b9be7dc7f453a3a14b4a44",
+  );
 });
 
 test("the expanded tool tracks remain readable on mobile with motion reduced", async ({

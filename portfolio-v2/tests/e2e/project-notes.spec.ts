@@ -15,7 +15,7 @@ const entries = [
   {
     project: "career-os",
     article: "idempotent-application-recovery",
-    text: "integration proof in progress",
+    text: "private prototype, rollout pending",
   },
   {
     project: "inbox-monitor",
@@ -32,12 +32,39 @@ test("engineering notes and case studies are mutually discoverable", async ({
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/#work");
   const home = await page.locator("#work").textContent();
+  for (const title of ["CPU Inference Lab", "Career OS", "IGRIS Cinema"])
+    expect(home).toContain(title);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const archive = page.getByRole("navigation", { name: "Explore the archive" });
+  await expect(archive.getByRole("link")).toHaveCount(2);
+  await expect(
+    archive.getByRole("link", { name: /All case studies/ }),
+  ).toHaveAttribute("href", "/work/");
+  await expect(
+    archive.getByRole("link", { name: /Writing & research/ }),
+  ).toHaveAttribute("href", "/articles/");
+  await archive.getByRole("link", { name: /All case studies/ }).click();
+  await expect(page).toHaveURL(/\/work\/$/);
   for (const title of [
     "CPU Inference Lab",
     "Career OS",
     "Private Inbox Monitor",
-  ])
-    expect(home).toContain(title);
+    "BillEase",
+    "Forge Resume",
+    "Bloom With Me",
+  ]) {
+    await expect(
+      page.getByRole("link", { name: new RegExp(title) }),
+    ).toBeVisible();
+  }
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://jxcks.dev/work/",
+  );
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

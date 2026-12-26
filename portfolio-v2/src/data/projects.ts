@@ -157,7 +157,11 @@ export const projects: Project[] = [
     verification:
       "Controlled SIGTERM tests produced a median SSH recovery of 1.83 seconds across three trials. Seven other service restarts took 1.36–21.74 seconds, including a 1.52-second Control Center recovery. Nine private web entry points loaded; reachability is not proof of authenticated transactions. Twelve isolated smart updater tests passed; these were not a full-device update or restore test.",
     url: "https://github.com/Jxck007/igris-cinema",
-    sources: ["README.md", "docs/architecture.svg"],
+    sources: [
+      "README.md",
+      "docs/architecture.svg",
+      "docs/SCREENSHOT-EVIDENCE.md",
+    ],
     tags: "ARM64 · Android · Termux · runit · Tailscale · Python · SQLite",
     image: "/project-visuals/igris-cinema.svg",
     imageAlt:
@@ -167,7 +171,7 @@ export const projects: Project[] = [
     visualKind: "architecture",
     status: "private, measured reliability lab",
     liveUrl: null,
-    evidenceCommit: "24f353051ab2a33800d6810f7264574d9c7ac41d",
+    evidenceCommit: "577a1b1c5686df03dbadbfb4cc71abf37fd53403",
   },
   {
     slug: "bloom-with-me",
@@ -262,7 +266,7 @@ export const projects: Project[] = [
       "Can small specialist models run on ordinary laptop hardware without a discrete GPU, and what do generation speed and memory measurements actually establish?",
     choice:
       "Used CPU-only llama.cpp with quantized GGUF models and separate coding, reasoning and GUI-oriented specialists. The lab separates prompt processing, generation and memory measurements, and experiments with guarded context sizing instead of allocating an untested maximum context.",
-    risk: "Generation throughput is not complete task latency. Large prompts and repeated tool calls can stall a workflow even when generation is responsive. The GUI-oriented benchmark was text-only; it does not establish visual control accuracy. No fine-tuning was performed.",
+    risk: "Generation throughput is not complete task latency. Large prompts and repeated tool calls can stall a workflow even when generation is responsive. The GUI-oriented benchmark was text-only; it does not establish visual control accuracy. These baseline measurements used pre-trained quantized models, not fine-tuning; later candidate experiments are outside this verified benchmark.",
     verification:
       "On an AMD Ryzen 3 7320U laptop with roughly 8 GB RAM, recorded generation rates were 18.14 tokens/s for Qwen Coder 1.5B, 12.92 for LFM3 1.7B and 16.74 for GUI-Owl 2B in local runs. Measured peak process RSS was roughly 1.66–1.78 GiB. These are observed lab runs, not a universal benchmark. End-to-end agent reliability remains under test.",
     url: null,
@@ -284,14 +288,14 @@ export const projects: Project[] = [
     title: "Career OS",
     kind: "10 / Workflow infrastructure",
     summary:
-      "A private, in-progress career workflow with versioned evidence, documents, simulated actions and recovery.",
+      "A private career workflow prototype for verified job discovery, eligibility, tailored documents and receipt tracking.",
     problem:
       "An application workflow needs to distinguish the employer's role from repeated listings, store the exact document version, and recover interrupted actions without sending the same application twice.",
     choice:
-      "The integration proof separates domain ownership from a worker through a typed API. SQLite stores opportunities, evidence, profile versions and simulated submission intent. Eligibility rules precede ranking; document generation, receipt reconciliation and encrypted backup are tested independently.",
-    risk: "A passing component test does not establish an end-to-end deployment. Model-backed evaluation still has to pass factual validation. Live submissions, personal records and private repository access are deliberately excluded from this public case study.",
+      "A typed owner/worker architecture uses SQLite for opportunities, evidence, versioned documents and reviewed receipt reconciliation. Deterministic eligibility precedes ranking; a private owner console covers discovery, packet preparation, exact review and recovery.",
+    risk: "Automated submission, live mailbox ingestion, actual owner-data migration and private hosting are not established. Model-backed evaluation remains gated by factual validation and authorized provider access. No personal records or private repository access are published.",
     verification:
-      "Verified a one-page upstream browser PDF export with embedded fonts and stable digest, duplicate-prevention and restart recovery in an isolated Docker owner/worker proof, and encrypted clean restoration. A free model request reached the transport but its advisory failed factual validation. The full integration milestone and public deployment remain incomplete.",
+      "Verified one-page browser PDF export, duplicate prevention, private HTTPS owner login, restart persistence, deterministic eligibility and encrypted fixture recovery. The private prototype checkpoint passed 181 tests with one optional skip; a later consolidated private main passed CI. Production deployment and real applicant migration remain pending.",
     url: null,
     sources: [],
     tags: "Python · SQLite · Docker Compose · PDF validation",
@@ -300,9 +304,9 @@ export const projects: Project[] = [
     imageAlt:
       "A conceptual pipeline linking employer evidence, deterministic eligibility, versioned documents, simulated intent and reconciliation, with a separate backup and restore boundary.",
     visualCaption:
-      "Integration-proof architecture; private project in development, not a deployed hiring service.",
+      "Conceptual architecture of the isolated workflow; no live applicant data or deployed hiring service.",
     visualKind: "architecture",
-    status: "integration proof in progress",
+    status: "private prototype, rollout pending",
     liveUrl: null,
     evidenceCommit: null,
   },
@@ -336,7 +340,7 @@ export const projects: Project[] = [
 ];
 
 /** Keep the homepage lineup intentional without removing published case-study URLs. */
-const featuredSlugs = ["igris-cinema", "bill-ease", "forge-resume"];
+const featuredSlugs = ["igris-cinema", "cpu-inference-lab", "career-os"];
 export const featuredProjects = featuredSlugs.flatMap((slug) =>
   projects.filter((project) => project.slug === slug),
 );
@@ -344,6 +348,8 @@ export const featuredProjects = featuredSlugs.flatMap((slug) =>
 export const publishedProjects = projects.filter(
   (project) =>
     featuredSlugs.includes(project.slug) ||
+    project.slug === "bill-ease" ||
+    project.slug === "forge-resume" ||
     project.slug === "jlpt-seat-watcher" ||
     project.slug === "bloom-with-me" ||
     project.slug === "cpu-inference-lab" ||

@@ -1,0 +1,53 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { featuredProjects, publishedProjects } from "../../data/projects";
+import { caseStudyPath } from "../../data/seo";
+
+const ordered = [
+  ...featuredProjects,
+  ...publishedProjects.filter((project) => !featuredProjects.some((featured) => featured.slug === project.slug)),
+];
+---
+<Layout title="Case studies | JXCK" description="Engineering projects and evidence spanning infrastructure, automation, local AI, and applications." minimal>
+  <main id="main" class="archive">
+    <nav aria-label="Archive navigation"><a href="/#work">Portfolio</a><a href="/articles/">Writing &amp; research</a></nav>
+    <header>
+      <p class="eyebrow">Selected and archived projects</p>
+      <h1>Case studies<span class="accent-text">.</span></h1>
+      <p class="intro">How the systems were built, what was measured, and what still needs proving.</p>
+    </header>
+    <ul class="archive__list">
+      {ordered.map((project) => (
+        <li>
+          <a href={caseStudyPath(project.slug)}>
+            <span class="archive__copy">
+              <strong>{project.title}</strong>
+              <span>{project.summary}</span>
+              <small>{project.status}</small>
+            </span>
+            <svg class="archive__arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12 12 4M5 4h7v7" /></svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Layout>
+<style>
+.archive { width: min(100% - 2rem, 48rem); margin: 0 auto; padding: clamp(2rem, 7vw, 5rem) 0; }
+.archive nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2.5rem; }
+.archive nav a { text-decoration: underline; text-underline-offset: .18em; }
+.eyebrow { color: var(--muted); font-weight: 650; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+.archive h1 { font-size: clamp(2rem, 6vw, 4.4rem); line-height: 1.06; letter-spacing: -.055em; margin: .6rem 0 1rem; }
+.intro { line-height: 1.55; font-size: clamp(1.1rem, 2.5vw, 1.35rem); }
+.archive__list { list-style: none; margin: 2rem 0 0; padding: 0; }
+.archive__list li { border-block-start: 1px solid var(--line); }
+.archive__list li:last-child { border-block-end: 1px solid var(--line); }
+.archive__list a { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; padding: 1.15rem 0; min-height: 44px; text-decoration: none; }
+.archive__copy { min-width: 0; display: grid; gap: .38rem; }
+.archive__copy strong { font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.2; letter-spacing: -.035em; }
+.archive__copy span { line-height: 1.5; }
+.archive__copy small { color: var(--muted); }
+.archive__arrow { color: var(--accent-contrast); flex: 0 0 auto; }
+.archive__list a:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .15em; }
+.archive a:is(:hover, :focus-visible) strong, .archive nav a:is(:hover, :focus-visible) { color: var(--accent-contrast); }
+</style>
