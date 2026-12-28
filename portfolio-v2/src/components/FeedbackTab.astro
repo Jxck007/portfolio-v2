@@ -2,11 +2,12 @@
 // Standalone feedback workflow. Leave the existing contact form untouched.
 const sitekey = import.meta.env.PUBLIC_FEEDBACK_TURNSTILE_SITEKEY ?? '';
 const live = import.meta.env.PUBLIC_FEEDBACK_ENABLED === '1' && Boolean(sitekey);
+const smoke = !live && import.meta.env.PUBLIC_FEEDBACK_SMOKE === '1' && Boolean(sitekey);
 const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || process.env.VERCEL_ENV === 'preview' ||
   (process.env.CF_PAGES === '1' && Boolean(process.env.CF_PAGES_BRANCH) && process.env.CF_PAGES_BRANCH !== 'main');
 ---
-{(live || preview) && (
-  <div data-feedback-tab data-sitekey={preview ? '' : sitekey} data-demo={preview ? 'true' : 'false'}>
+{(live || preview || smoke) && (
+  <div data-feedback-tab data-sitekey={preview ? '' : sitekey} data-smoke={smoke && !preview ? 'true' : 'false'} data-demo={preview ? 'true' : 'false'}>
     <button type="button" class="feedback-tab__flap feedback-tab__trigger" data-feedback-open hidden aria-controls="feedback-tab-panel" aria-haspopup="dialog" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l1.4-3.1A7.5 7.5 0 1 1 20 11.5Z" />
@@ -72,6 +73,7 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
   if (root && opener && closer && panel && form && note && compose && done && again && send && message && typeof panel.showModal === 'function') {
     const demo = root.dataset.demo === 'true';
     const sitekey = root.dataset.sitekey ?? '';
+    const smoke = root.dataset.smoke === 'true';
     const challenge = root.querySelector<HTMLElement>('[data-feedback-challenge]');
     type Challenge = {
       render(target: HTMLElement, options: Record<string, unknown>): string;
@@ -104,7 +106,7 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
       document.head.append(script);
     };
     let busy = false;
-    opener.hidden = false;
+    opener.hidden = smoke && new URLSearchParams(location.search).get('feedback-test') !== '1';
     opener.addEventListener('click', () => {
       if (panel.open) return;
       panel.showModal();
@@ -163,7 +165,7 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
       }
       submissionId ||= crypto.randomUUID();
       const payload = { category: String(data.get('category')), message: content, email,
-        page: location.pathname, id: submissionId, token, honeypot: String(data.get('_gotcha') ?? '') };
+        page: location.pathname, id: submissionId, token, smoke, honeypot: String(data.get('_gotcha') ?? '') };
       busy = true;
       send.disabled = true;
       send.textContent = 'Sending…';

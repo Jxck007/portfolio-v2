@@ -34,6 +34,10 @@ test("feedback routes only after verification, without external sends", async ()
     action = "wrong";
     assert.equal((await call(makeRequest())).status, 400);
     assert.equal(sent.length, 0);
+    const testing = { ...env, FEEDBACK_SEND_ENABLED: "0", FEEDBACK_SMOKE_ENABLED: "1" };
+    assert.equal((await call(makeRequest(), testing)).status, 403);
+    assert.equal((await call(makeRequest({ smoke: true, email: "visitor@example.com" }), testing)).status, 403);
+    assert.equal(sent.length, 0);
     action = "portfolio_feedback";
     assert.deepEqual(await (await call(makeRequest())).json(), { ok: true, acknowledgement: "not_requested" });
     assert.equal(sent.length, 1);

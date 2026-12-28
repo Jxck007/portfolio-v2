@@ -46,7 +46,9 @@ async function send(key, idempotencyKey, mail) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (env.FEEDBACK_SEND_ENABLED !== "1" || !env.FEEDBACK_RESEND_KEY || !env.FEEDBACK_TURNSTILE_SECRET) return json({ ok: false }, 503);
+  const live = env.FEEDBACK_SEND_ENABLED === "1";
+  const smoke = env.FEEDBACK_SMOKE_ENABLED === "1";
+  if ((!live && !smoke) || !env.FEEDBACK_RESEND_KEY || !env.FEEDBACK_TURNSTILE_SECRET) return json({ ok: false }, 503);
   if (new URL(request.url).origin !== origin || request.headers.get("Origin") !== origin ||
       request.headers.get("Content-Type")?.split(";")[0].trim() !== "application/json") return json({ ok: false }, 403);
 
@@ -62,6 +64,8 @@ export async function onRequestPost({ request, env }) {
       typeof email !== "string" || email.length > 254 || (email && !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email))) {
     return json({ ok: false }, 400);
   }
+  // The short-lived prelaunch test can send only to the owner's two inboxes.
+  if (!live && (d.smoke !== true || (email && email !== "jdnk007@gmail.com"))) return json({ ok: false }, 403);
   // Token is single-use and checked before either email can be sent.
   try {
     const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {

@@ -33,10 +33,14 @@ requires a same-origin request and a fresh Turnstile token for `jxcks.dev`.
    `PUBLIC_FEEDBACK_TURNSTILE_SITEKEY` as a production build variable. Set
    `FEEDBACK_TURNSTILE_SECRET` and `FEEDBACK_RESEND_KEY` as encrypted production
    Pages bindings. Do not commit them or set them in preview.
-3. Before launch, test the sending path with controlled addresses. Verify
-   feedback arrives in Aster and the thank-you is delivered from
-   `hello@jxcks.dev`. Verify that leaving email blank sends no thank-you.
-   Install a narrowly scoped rate limit on POST `/api/portfolio-feedback` before launch.
+3. Apply a narrowly scoped rate limit to POST `/api/portfolio-feedback`.
+   For a short controlled production smoke test, set the runtime
+   `FEEDBACK_SMOKE_ENABLED=1` and build `PUBLIC_FEEDBACK_SMOKE=1` flags with
+   both normal launch flags off. Redeploy and visit `/?feedback-test=1`.
+   Normal visitors do not see the tab in this mode; the API only accepts
+   anonymous feedback or the owner's test email. Verify one feedback reaches
+   Aster and a thank-you from `hello@jxcks.dev` reaches the test inbox. Verify
+   anonymous feedback sends no thank-you. Remove both smoke flags afterward.
 4. Publish with runtime `FEEDBACK_SEND_ENABLED=1` and build
    `PUBLIC_FEEDBACK_ENABLED=1` only after the checks. Redeploy and test desktop
    and mobile. Disable the runtime gate immediately if delivery needs to stop;
