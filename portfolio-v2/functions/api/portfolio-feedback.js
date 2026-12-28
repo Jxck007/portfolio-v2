@@ -2,6 +2,8 @@ const categories = new Set(["Bug", "Idea", "Other"]);
 const origin = "https://jxcks.dev";
 const sender = "hello@jxcks.dev";
 const thanks = "Hi, thanks for taking the time to leave feedback on my portfolio. I appreciate it. If there’s anything you’d like to add, just reply here.\n\nJegadeesh";
+// Fixed HTML only: never echo visitor-submitted text into an acknowledgement.
+const thanksHtml = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Thanks for your feedback</title></head><body style=\"margin:0;background:#f3efe7;color:#241f1b;font-family:Arial,Helvetica,sans-serif\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background:#f3efe7\"><tr><td align=\"center\" style=\"padding:24px 12px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:560px;border:1px solid #dfd6c8;background:#fffcf5;border-radius:12px\"><tr><td style=\"background:#24201d;color:#fff7e9;padding:20px 24px;border-radius:11px 11px 0 0\"><span style=\"font-family:Arial,Helvetica,sans-serif;font-size:23px;font-weight:800;letter-spacing:-1px\">JXCK<span style=\"color:#eea381\">.</span></span></td></tr><tr><td style=\"padding:26px 24px 24px\"><p style=\"margin:0 0 11px;color:#934021;font:700 12px/18px Arial,Helvetica,sans-serif;letter-spacing:1.6px\">SITE FEEDBACK</p><h1 style=\"margin:0 0 19px;font-size:30px;line-height:1.15;letter-spacing:-1px;color:#241f1b\">Thanks for your feedback.</h1><p style=\"margin:0 0 12px;line-height:1.65;font-size:16px\">Hi, thanks for taking the time to leave feedback on my portfolio. I appreciate it.</p><p style=\"margin:0 0 19px;line-height:1.65;font-size:16px\">If there’s anything you’d like to add, just reply here.</p><p style=\"margin:0;font-size:16px;font-weight:700\">Jegadeesh</p></td></tr><tr><td style=\"padding:14px 24px;border-top:1px solid #dfd6c8;font-size:13px;line-height:1.4\"><a href=\"https://jxcks.dev/\" style=\"color:#934021;text-decoration:underline\">jxcks.dev</a></td></tr></table></td></tr></table></body></html>";
 const maxBody = 12000;
 const json = (data, status = 200) => Response.json(data, {
   status,
@@ -92,7 +94,7 @@ export async function onRequestPost({ request, env }) {
   if (email) {
     try {
       const sent = await send(env.FEEDBACK_RESEND_KEY, `portfolio-feedback/${d.id}/ack`, {
-        to: [email], reply_to: sender, subject: "Thanks for your feedback", text: thanks,
+        to: [email], reply_to: sender, subject: "Thanks for your feedback", text: thanks, html: thanksHtml,
       });
       if (sent) acknowledgement = "accepted";
     } catch {

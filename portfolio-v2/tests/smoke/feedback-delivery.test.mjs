@@ -47,6 +47,10 @@ test("feedback routes only after verification, without external sends", async ()
     assert.deepEqual(sent[2].to, ["visitor@example.com"]);
     assert.match(sent[2].from, /<hello@jxcks\.dev>$/);
     assert.doesNotMatch(sent[2].text, /mock report/);
+    assert.match(sent[2].html, /SITE FEEDBACK/);
+    assert.match(sent[2].html, /https:\/\/jxcks\.dev\//);
+    assert.doesNotMatch(sent[2].html, /mock report/);
+    assert.equal(sent[0].html, undefined);
     failAck = true;
     assert.deepEqual(await (await call(makeRequest({ email: "visitor@example.com" }))).json(), { ok: true, acknowledgement: "failed" });
   } finally {
