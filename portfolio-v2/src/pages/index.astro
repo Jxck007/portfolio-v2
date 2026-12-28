@@ -6,6 +6,7 @@ import TechnologyMatrix from "../components/TechnologyMatrix.astro";
 import HeroArtwork from "../components/HeroArtwork";
 import PortfolioBackdrop from "../components/PortfolioBackdrop";
 import ContactSection from "../components/ContactSection.astro";
+import FeedbackTab from "../components/FeedbackTab.astro";
 import CareerProfile from "../components/CareerProfile.astro";
 import {
   description,
@@ -138,6 +139,7 @@ const identity = {
     </section>
 
     <div data-reveal><ContactSection linkedIn={linkedIn} resume={resume} /></div>
+    <FeedbackTab />
   </main>
 
   <script>
