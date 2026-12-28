@@ -8,24 +8,21 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
 ---
 {(live || preview || smoke) && (
   <div data-feedback-tab data-sitekey={preview ? '' : sitekey} data-smoke={smoke && !preview ? 'true' : 'false'} data-demo={preview ? 'true' : 'false'}>
-    <button type="button" class="feedback-tab__flap feedback-tab__trigger" data-feedback-open hidden aria-controls="feedback-tab-panel" aria-haspopup="dialog" aria-expanded="false">
-      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l1.4-3.1A7.5 7.5 0 1 1 20 11.5Z" />
-        <path d="M9 11.5h6m-6 3h4" />
+    <button type="button" class="feedback-tab__icon feedback-tab__trigger" aria-label="Site feedback" title="Site feedback" data-feedback-open hidden aria-controls="feedback-tab-panel" aria-haspopup="dialog" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 21V4m0 1c2-2 5-2 7 0s5 2 7 0v10c-2 2-5 2-7 0s-5-2-7 0" />
       </svg>
-      <span>Feedback</span>
     </button>
     <dialog id="feedback-tab-panel" class="feedback-tab__panel" aria-labelledby="feedback-tab-title">
-      <button type="button" class="feedback-tab__flap feedback-tab__close" data-feedback-close aria-label="Close feedback" autofocus>
+      <button type="button" class="feedback-tab__icon feedback-tab__close" data-feedback-close aria-label="Close feedback" autofocus>
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
           <path d="m6 6 12 12M18 6 6 18" />
         </svg>
-        <span>Feedback</span>
       </button>
       <div class="feedback-tab__surface">
         <h2 id="feedback-tab-title">Send feedback</h2>
         <div data-feedback-compose>
-          <p>Found a bug or have an idea? I’d like to hear it.</p>
+          <p>Report a bug, suggest an idea, or share feedback about this portfolio.</p>
           {preview && <p class="feedback-tab__demo">Preview only. Nothing is sent.</p>}
           <form data-feedback-form>
             <fieldset>
@@ -90,6 +87,7 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
         loading = false;
         widget = turnstile()?.render(challenge, {
           sitekey, action: 'portfolio_feedback', appearance: 'interaction-only', theme: 'auto',
+          size: matchMedia('(max-width: 375px)').matches ? 'compact' : 'normal',
         });
       };
       if (turnstile()) return render();
@@ -205,44 +203,40 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
 </script>
 <style>
   [data-feedback-tab] {
-    --feedback-flap: 44px;
-    --feedback-radius: 17px;
+    --feedback-inset: max(14px, env(safe-area-inset-right));
+    --feedback-bottom: max(16px, env(safe-area-inset-bottom));
+    --feedback-radius: 16px;
   }
-  .feedback-tab__flap {
+  .feedback-tab__icon {
     box-sizing: border-box;
-    width: var(--feedback-flap); min-height: 116px; padding: 12px 0;
-    border: 1px solid var(--line); border-inline-end: 0;
-    border-radius: 12px 0 0 12px; background: var(--paper); color: var(--accent-contrast);
-    cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; line-height: 1.2;
+    width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--line); border-radius: 50%;
+    color: var(--accent-contrast); background: var(--paper);
+    cursor: pointer;
   }
-  .feedback-tab__flap:not([hidden]) { display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 10px; }
-  .feedback-tab__flap span { writing-mode: vertical-rl; transform: rotate(180deg); }
-  .feedback-tab__flap:focus-visible { outline: 2px solid var(--accent-contrast); outline-offset: -5px; }
+  .feedback-tab__icon:not([hidden]) { display: grid; place-items: center; }
+  .feedback-tab__icon:focus-visible { outline: 2px solid var(--accent-contrast); outline-offset: 3px; }
   .feedback-tab__trigger {
-    position: fixed; z-index: 55; inset-inline-end: 0; inset-block-start: 50%; translate: 0 -50%;
-    box-shadow: 0 5px 20px #0002;
+    position: fixed; z-index: 55; right: var(--feedback-inset); bottom: var(--feedback-bottom);
+    box-shadow: 0 3px 12px #0002;
   }
   [data-feedback-tab]:has(dialog[open]) .feedback-tab__trigger { visibility: hidden; }
   .feedback-tab__panel {
-    box-sizing: border-box; width: min(424px, calc(100vw - 12px)); max-width: none;
-    max-height: calc(100dvh - 24px); inset: 0 0 0 auto; margin: auto 0;
-    overflow: visible; padding: 0; border: 0; background: transparent; color: var(--ink);
+    box-sizing: border-box; width: min(372px, calc(100vw - 2 * var(--feedback-inset)));
+    max-width: none; max-height: calc(100dvh - var(--feedback-bottom) - 16px);
+    inset: auto var(--feedback-inset) var(--feedback-bottom) auto; margin: 0; padding: 0;
+    overflow: hidden; border: 1px solid var(--line); border-radius: var(--feedback-radius);
+    background: var(--paper); color: var(--ink); box-shadow: 0 12px 48px #0004;
   }
-  .feedback-tab__panel[open] {
-    display: grid; grid-template-columns: var(--feedback-flap) minmax(0, 1fr);
-    align-items: center; animation: feedback-tab-reveal 320ms cubic-bezier(.22,1,.36,1) both;
-  }
+  .feedback-tab__panel[open] { animation: feedback-tab-reveal 200ms ease-out both; }
   .feedback-tab__panel::backdrop { background: #13101433; }
-  .feedback-tab__close { z-index: 1; position: relative; inset-inline-end: -1px; }
+  .feedback-tab__close { z-index: 1; position: absolute; inset-block-start: 7px; inset-inline-end: 8px; border-color: transparent; }
   .feedback-tab__surface {
-    box-sizing: border-box; max-height: calc(100dvh - 24px); min-height: 156px;
-    padding: 20px; overflow: auto; overscroll-behavior: contain;
-    border: 1px solid var(--line); border-inline-end: 0;
-    border-radius: var(--feedback-radius) 0 0 var(--feedback-radius); background: var(--paper);
-    box-shadow: 0 12px 48px #0004;
+    box-sizing: border-box; max-height: calc(100dvh - var(--feedback-bottom) - 18px);
+    padding: 18px; overflow: auto; overscroll-behavior: contain;
   }
   .feedback-tab__bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .feedback-tab__panel h2 { margin: 3px 0 0; font-size: 26px; letter-spacing: -.045em; line-height: 1.1; }
+  .feedback-tab__panel h2 { margin: 3px 40px 0 0; font-size: 24px; letter-spacing: -.045em; line-height: 1.1; }
   [data-feedback-compose] > p { margin: 10px 0 14px; color: var(--muted); font-size: 14px; }
   .feedback-tab__panel .feedback-tab__demo { color: var(--accent-contrast); }
   .feedback-tab__panel form { display: grid; gap: 8px; }
@@ -270,7 +264,7 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
   .feedback-tab__done:not([hidden]) { display: grid; justify-items: start; gap: 10px; padding-block: 18px 4px; }
   .feedback-tab__done p { margin: 0; }
   .feedback-tab__check { color: var(--accent-contrast); font-size: 25px; line-height: 1; }
-  @keyframes feedback-tab-reveal { from { transform: translateX(calc(100% - var(--feedback-flap))); } }
+  @keyframes feedback-tab-reveal { from { opacity: 0; transform: translateY(8px); } }
   @media (max-width: 420px) { .feedback-tab__surface { padding: 14px; } }
   @media (prefers-reduced-motion: reduce) { .feedback-tab__panel[open] { animation: none; } }
 </style>
