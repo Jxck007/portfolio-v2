@@ -9,7 +9,7 @@ export const education = "Rajalakshmi Institute of Technology";
 export const graduationYear = 2028;
 export const professionalFocus = "DevOps, cloud infrastructure, and automation";
 export const description =
-  "Jegadeesh Nandakumar (JXCK), Computer Science engineering student at Rajalakshmi Institute of Technology focused on DevOps, cloud infrastructure, and automation, progressing toward DevSecOps.";
+  "Jegadeesh Nandakumar (JXCK) builds DevOps, cloud infrastructure, and automation projects in Chennai. Explore his IGRIS homelab and engineering write-ups.";
 
 export function caseStudyPath(slug: string) {
   return `/work/${slug}/`;
