@@ -38,6 +38,7 @@ const jsonLd = {
       description: project.summary,
       url,
       publisher: { "@id": personId },
+      ...(project.slug === "igris-cinema" ? { author: { "@id": personId } } : {}),
       ...(project.updatedOn ? { dateModified: project.updatedOn } : {}),
       ...(project.url ? { isBasedOn: project.url } : {}),
     },
@@ -59,6 +60,7 @@ const jsonLd = {
       <p class="eyebrow">{project.kind}</p>
       <h1>{project.title}</h1>
       <p class="lede">{project.summary}</p>
+      {project.slug === "igris-cinema" && <p class="evidence-date">Built and documented by <a href={`${import.meta.env.BASE_URL}#about`}>{name} (JXCK)</a>.</p>}
       <p class="case-tags">{project.tags} / {project.status}</p>
       {project.updatedOn && <p class="evidence-date">Evidence reviewed <time datetime={project.updatedOn}>{project.updatedOn}</time></p>}
       <figure class="case-visual">

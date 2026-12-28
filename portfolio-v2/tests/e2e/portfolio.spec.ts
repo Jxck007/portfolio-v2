@@ -8,10 +8,8 @@ test("the homepage keeps one visible typographic hero and a single primary actio
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const hero = page.locator(".hero");
-  await expect(hero).not.toContainText("Jegadeesh Nandakumar");
-  await expect(hero).toContainText(
-    "DevOps · Cloud Infrastructure · Automation",
-  );
+  await expect(hero).toContainText("Jegadeesh Nandakumar (JXCK)");
+  await expect(hero).toContainText("DevOps · Cloud Infrastructure · Chennai");
   await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName(
     "Building systems that ship.",
   );
@@ -27,6 +25,13 @@ test("project evidence remains discoverable without JavaScript", async ({
   try {
     const page = await context.newPage();
     await page.goto("/");
+    await expect(
+      page.locator("#about a", { hasText: "IGRIS homelab case study" }),
+    ).toHaveAttribute("href", "/work/igris-cinema/");
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+      "href",
+      "/apple-touch-icon.png",
+    );
     for (const project of featuredProjects) {
       await expect(
         page.locator("#work").getByRole("heading", { name: project.title }),

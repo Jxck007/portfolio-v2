@@ -5,6 +5,12 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+https://jxcks.dev/*
+  Strict-Transport-Security: max-age=86400
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /documents/resume.pdf
   Cache-Control: public, max-age=0, must-revalidate
 
