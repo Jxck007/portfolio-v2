@@ -8,7 +8,7 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
 ---
 {(endpoint || preview) && (
   <div data-feedback-tab data-endpoint={endpoint} data-demo={preview ? 'true' : 'false'}>
-    <button type="button" class="feedback-tab__trigger" data-feedback-open hidden aria-controls="feedback-tab-panel" aria-haspopup="dialog" aria-expanded="false">
+    <button type="button" class="feedback-tab__flap feedback-tab__trigger" data-feedback-open hidden aria-controls="feedback-tab-panel" aria-haspopup="dialog" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l1.4-3.1A7.5 7.5 0 1 1 20 11.5Z" />
         <path d="M9 11.5h6m-6 3h4" />
@@ -16,32 +16,44 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
       <span>Feedback</span>
     </button>
     <dialog id="feedback-tab-panel" class="feedback-tab__panel" aria-labelledby="feedback-tab-title">
-      <div class="feedback-tab__top">
-        <div><p class="feedback-tab__eyebrow">JXCK / SITE FEEDBACK</p><h2 id="feedback-tab-title">Send feedback</h2></div>
-        <button type="button" class="feedback-tab__close" data-feedback-close aria-label="Close feedback">×</button>
-      </div>
-      <p>Found a bug or have an idea? I’d like to hear it.</p>
-      {preview && <p class="feedback-tab__demo">Preview only. Nothing is sent.</p>}
-      <form data-feedback-form>
-        <fieldset>
-          <legend>Type</legend>
-          <div class="feedback-tab__types">
-            {['Bug', 'Idea', 'Other'].map((kind) => (
-              <label><input type="radio" name="category" value={kind} checked={kind === 'Bug'} /><span>{kind}</span></label>
-            ))}
-          </div>
-        </fieldset>
-        <label for="site-feedback-message">Message</label>
-        <textarea name="message" id="site-feedback-message" rows="4" minlength="3" maxlength="2000" required placeholder="What would you change?"></textarea>
-        <label for="site-feedback-email">Email <span>(optional)</span></label>
-        <input type="email" name="email" id="site-feedback-email" autocomplete="email" maxlength="254" placeholder="Only if you’d like a reply" />
-        <div hidden><label for="site-feedback-company">Leave this empty</label><input id="site-feedback-company" name="_gotcha" tabindex="-1" autocomplete="off" /></div>
-        <div class="feedback-tab__bottom">
-          <small>Page path included. <a href="/privacy/">Privacy</a></small>
-          <button class="feedback-tab__send" type="submit">Send feedback</button>
+      <button type="button" class="feedback-tab__flap feedback-tab__close" data-feedback-close aria-label="Close feedback" autofocus>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+        <span>Feedback</span>
+      </button>
+      <div class="feedback-tab__surface">
+        <h2 id="feedback-tab-title">Send feedback</h2>
+        <div data-feedback-compose>
+          <p>Found a bug or have an idea? I’d like to hear it.</p>
+          {preview && <p class="feedback-tab__demo">Preview only. Nothing is sent.</p>}
+          <form data-feedback-form>
+            <fieldset>
+              <legend>Type</legend>
+              <div class="feedback-tab__types">
+                {['Bug', 'Idea', 'Other'].map((kind) => (
+                  <label><input type="radio" name="category" value={kind} checked={kind === 'Bug'} /><span>{kind}</span></label>
+                ))}
+              </div>
+            </fieldset>
+            <label for="site-feedback-message">Message</label>
+            <textarea name="message" id="site-feedback-message" rows="4" minlength="3" maxlength="2000" required placeholder="What happened, and what did you expect?"></textarea>
+            <label for="site-feedback-email">Email <span>(optional)</span></label>
+            <input type="email" name="email" id="site-feedback-email" autocomplete="email" maxlength="254" placeholder="Only if you’d like a thank-you email" />
+            <div hidden><label for="site-feedback-company">Leave this empty</label><input id="site-feedback-company" name="_gotcha" tabindex="-1" autocomplete="off" /></div>
+            <div class="feedback-tab__bottom">
+              <small>Page path included. <a href="/privacy/">Privacy</a></small>
+              <button class="feedback-tab__send" type="submit">Send feedback</button>
+            </div>
+          </form>
         </div>
-      </form>
-      <p class="feedback-tab__status" data-feedback-status role="status" aria-live="polite" aria-atomic="true"></p>
+        <div class="feedback-tab__done" data-feedback-done hidden>
+          <span class="feedback-tab__check" aria-hidden="true">✓</span>
+          <p>{preview ? 'Preview only. No feedback or email was sent.' : 'Thanks for taking the time to send feedback.'}</p>
+          <button class="feedback-tab__send" type="button" data-feedback-again>Send more feedback</button>
+        </div>
+        <p class="feedback-tab__status" data-feedback-status role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
     </dialog>
   </div>
 )}
@@ -52,9 +64,12 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
   const panel = root?.querySelector<HTMLDialogElement>('dialog');
   const form = root?.querySelector<HTMLFormElement>('[data-feedback-form]');
   const note = root?.querySelector<HTMLElement>('[data-feedback-status]');
+  const compose = root?.querySelector<HTMLElement>('[data-feedback-compose]');
+  const done = root?.querySelector<HTMLElement>('[data-feedback-done]');
+  const again = root?.querySelector<HTMLButtonElement>('[data-feedback-again]');
   const send = form?.querySelector<HTMLButtonElement>('button[type=submit]');
   const message = form?.querySelector<HTMLTextAreaElement>('textarea');
-  if (root && opener && closer && panel && form && note && send && message && typeof panel.showModal === 'function') {
+  if (root && opener && closer && panel && form && note && compose && done && again && send && message && typeof panel.showModal === 'function') {
     const demo = root.dataset.demo === 'true';
     const endpoint = root.dataset.endpoint ?? '';
     let busy = false;
@@ -63,12 +78,36 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
       if (panel.open) return;
       panel.showModal();
       opener.setAttribute('aria-expanded', 'true');
-      if (!matchMedia('(pointer: coarse)').matches) message.focus({ preventScroll: true });
+      if (!done.hidden) again.focus({ preventScroll: true });
     });
     closer.addEventListener('click', () => panel.close());
+    panel.addEventListener('click', (event) => {
+      if (event.target !== panel) return;
+      const box = panel.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right ||
+          event.clientY < box.top || event.clientY > box.bottom) panel.close();
+    });
     panel.addEventListener('close', () => {
       opener.setAttribute('aria-expanded', 'false');
       opener.focus({ preventScroll: true });
+    });
+    const prompts: Record<string, string> = {
+      Bug: 'What happened, and what did you expect?',
+      Idea: 'What would make this better?',
+      Other: 'What would you like me to know?',
+    };
+    const syncPrompt = () => {
+      const category = String(new FormData(form).get('category') ?? 'Bug');
+      message.placeholder = prompts[category] ?? prompts.Bug;
+    };
+    form.addEventListener('change', syncPrompt);
+    again.addEventListener('click', () => {
+      done.hidden = true;
+      compose.hidden = false;
+      note.textContent = '';
+      syncPrompt();
+      if (matchMedia('(pointer: coarse)').matches) closer.focus();
+      else message.focus();
     });
     message.addEventListener('input', () => message.setCustomValidity(''));
     form.addEventListener('submit', async (event) => {
@@ -104,7 +143,10 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
           if (result.ok !== true) throw new Error('Feedback was not confirmed.');
         }
         form.reset();
-        note.textContent = demo ? 'Preview: thanks for the feedback. No email was sent.' : 'Thanks for taking the time to send feedback.';
+        compose.hidden = true;
+        done.hidden = false;
+        note.textContent = demo ? 'Preview completed.' : 'Feedback sent.';
+        if (panel.open) again.focus({ preventScroll: true });
       } catch {
         note.textContent = controller.signal.aborted
           ? 'Couldn’t confirm delivery. Your message is still here.'
@@ -119,50 +161,73 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
   }
 </script>
 <style>
+  [data-feedback-tab] {
+    --feedback-flap: 44px;
+    --feedback-radius: 17px;
+  }
+  .feedback-tab__flap {
+    box-sizing: border-box;
+    width: var(--feedback-flap); min-height: 116px; padding: 12px 0;
+    border: 1px solid var(--line); border-inline-end: 0;
+    border-radius: 12px 0 0 12px; background: var(--paper); color: var(--accent-contrast);
+    cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; line-height: 1.2;
+  }
+  .feedback-tab__flap:not([hidden]) { display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 10px; }
+  .feedback-tab__flap span { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .feedback-tab__flap:focus-visible { outline: 2px solid var(--accent-contrast); outline-offset: -5px; }
   .feedback-tab__trigger {
-    position: fixed; z-index: 55; inset-inline-end: 0; inset-block-start: 52%;
-    min-width: 44px; min-height: 124px; padding: 12px 8px; border: 1px solid var(--line);
-    border-inline-end: 0; border-radius: 12px 0 0 12px; background: var(--paper); color: var(--accent-contrast);
-    box-shadow: 0 5px 20px #0002; cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; line-height: 1.2;
+    position: fixed; z-index: 55; inset-inline-end: 0; inset-block-start: 50%; translate: 0 -50%;
+    box-shadow: 0 5px 20px #0002;
   }
-  .feedback-tab__trigger:not([hidden]) { display: grid; justify-items: center; align-content: center; gap: 9px; }
-  .feedback-tab__trigger span { writing-mode: vertical-rl; transform: rotate(180deg); }
+  [data-feedback-tab]:has(dialog[open]) .feedback-tab__trigger { visibility: hidden; }
   .feedback-tab__panel {
-    box-sizing: border-box; width: min(380px, calc(100vw - 24px)); max-height: min(620px, calc(100dvh - 24px));
-    inset: 0 12px 0 auto; margin: auto 0; padding: 20px; overflow: auto; overscroll-behavior: contain;
-    border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink);
-    box-shadow: 0 12px 48px #0005;
+    box-sizing: border-box; width: min(424px, calc(100vw - 12px)); max-width: none;
+    max-height: calc(100dvh - 24px); inset: 0 0 0 auto; margin: auto 0;
+    overflow: visible; padding: 0; border: 0; background: transparent; color: var(--ink);
   }
-  .feedback-tab__panel[open] { animation: feedback-tab-reveal 260ms cubic-bezier(.22,1,.36,1) both; }
-  .feedback-tab__panel::backdrop { background: #13101455; }
-  .feedback-tab__top,.feedback-tab__bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .feedback-tab__panel[open] {
+    display: grid; grid-template-columns: var(--feedback-flap) minmax(0, 1fr);
+    align-items: center; animation: feedback-tab-reveal 320ms cubic-bezier(.22,1,.36,1) both;
+  }
+  .feedback-tab__panel::backdrop { background: #13101433; }
+  .feedback-tab__close { z-index: 1; position: relative; inset-inline-end: -1px; }
+  .feedback-tab__surface {
+    box-sizing: border-box; max-height: calc(100dvh - 24px); min-height: 156px;
+    padding: 20px; overflow: auto; overscroll-behavior: contain;
+    border: 1px solid var(--line); border-inline-end: 0;
+    border-radius: var(--feedback-radius) 0 0 var(--feedback-radius); background: var(--paper);
+    box-shadow: 0 12px 48px #0004;
+  }
+  .feedback-tab__bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .feedback-tab__panel h2 { margin: 3px 0 0; font-size: 26px; letter-spacing: -.045em; line-height: 1.1; }
-  .feedback-tab__eyebrow { color: var(--accent-contrast); font: 650 11px/1.2 ui-monospace, monospace; letter-spacing: .09em; margin: 0; }
-  .feedback-tab__panel > p:not(.feedback-tab__status) { margin: 10px 0 14px; color: var(--muted); font-size: 14px; }
+  [data-feedback-compose] > p { margin: 10px 0 14px; color: var(--muted); font-size: 14px; }
   .feedback-tab__panel .feedback-tab__demo { color: var(--accent-contrast); }
   .feedback-tab__panel form { display: grid; gap: 8px; }
   .feedback-tab__panel label,.feedback-tab__panel legend { font-size: 13px; font-weight: 650; }
   .feedback-tab__panel label > span { font-weight: 500; }
   .feedback-tab__panel fieldset { min-width: 0; padding: 0; border: 0; margin: 0 0 4px; }
-  .feedback-tab__types { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 6px; }
+  .feedback-tab__types { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; margin-top: 6px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); }
   .feedback-tab__types label { position: relative; }
   .feedback-tab__types input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-  .feedback-tab__types span { display: grid; place-items: center; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; }
-  .feedback-tab__types input:checked + span { border-color: var(--accent-contrast); color: var(--accent-contrast); font-weight: 700; }
+  .feedback-tab__types span { display: grid; place-items: center; min-height: 44px; border: 1px solid transparent; border-radius: 8px; }
+  .feedback-tab__types input:checked + span { border-color: var(--accent-contrast); color: var(--accent-contrast); font-weight: 700; background: var(--paper); }
   .feedback-tab__types input:focus-visible + span { outline: 2px solid var(--accent-contrast); outline-offset: 2px; }
   .feedback-tab__panel textarea,.feedback-tab__panel input[type=email] {
     box-sizing: border-box; width: 100%; min-height: 44px; padding: 9px 10px; font: inherit;
     border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink);
   }
   .feedback-tab__panel textarea { resize: vertical; max-height: 35vh; }
-  .feedback-tab__close,.feedback-tab__send { cursor: pointer; min-height: 44px; border-radius: 8px; font: inherit; }
-  .feedback-tab__close { flex: none; min-width: 44px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 22px; }
+  .feedback-tab__send { cursor: pointer; min-height: 44px; border-radius: 8px; font: inherit; }
   .feedback-tab__send { padding: 8px 12px; border: 0; background: var(--ink); color: var(--paper); font-size: 13px; }
   .feedback-tab__send:disabled { opacity: .65; }
   .feedback-tab__bottom { margin-top: 3px; }
   .feedback-tab__bottom small,.feedback-tab__status { color: var(--muted); font-size: 12px; }
   .feedback-tab__status:not(:empty) { margin: 12px 0 0; }
   .feedback-tab__status:empty { position: absolute; }
-  @keyframes feedback-tab-reveal { from { opacity: 0; transform: translateX(22px); } }
+  .feedback-tab__done:not([hidden]) { display: grid; justify-items: start; gap: 10px; padding-block: 18px 4px; }
+  .feedback-tab__done p { margin: 0; }
+  .feedback-tab__check { color: var(--accent-contrast); font-size: 25px; line-height: 1; }
+  @keyframes feedback-tab-reveal { from { transform: translateX(calc(100% - var(--feedback-flap))); } }
+  @media (max-width: 420px) { .feedback-tab__surface { padding: 14px; } }
   @media (prefers-reduced-motion: reduce) { .feedback-tab__panel[open] { animation: none; } }
 </style>
