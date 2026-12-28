@@ -1,75 +1,137 @@
 import { expect, test } from "@playwright/test";
 
 const marker = "style[data-editorial-slice]";
+const sliceLink = "a[data-editorial-slice-link]";
 const sliceName = "jxck-editorial-slices";
 
-test("standard document links use the editorial slice", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+test.beforeEach(async ({ page }) => {
   await page.addInitScript((name) => {
+    sessionStorage.setItem("jxck-intro-v25", "seen");
     window.addEventListener("pagereveal", (event) => {
+      const root = document.documentElement;
       const transition = (event as Event & { viewTransition?: ViewTransition })
         .viewTransition;
+      root.dataset.editorialSliceResult = transition ? "waiting" : "none";
       void transition?.ready.then(
         () => {
-          const incoming = getComputedStyle(
-            document.documentElement,
-            "::view-transition-new(root)",
-          );
-          if (incoming.animationName === name) {
-            document.documentElement.dataset.editorialSliceObserved = "true";
-          }
+          const incoming = getComputedStyle(root, "::view-transition-new(root)");
+          root.dataset.editorialSliceResult =
+            incoming.animationName === name ? "slice" : "other";
         },
-        () => {},
+        () => {
+          root.dataset.editorialSliceResult = "skipped";
+        },
       );
     });
   }, sliceName);
+});
 
-  await page.goto("/work/");
-  await expect(page.locator(marker)).toHaveCount(1);
-  await page.locator('main a[href="/work/bill-ease/"]').click();
-  await expect(page).toHaveURL(/\/work\/bill-ease\/$/);
+test("only the two homepage archive cards trigger the slice", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#work");
+  await expect(page.locator(sliceLink)).toHaveCount(2);
+  await page.getByRole("link", { name: /^All case studies/ }).click();
+  await expect(page).toHaveURL(/\/work\/$/);
   await expect(page.locator("html")).toHaveAttribute(
-    "data-editorial-slice-observed",
-    "true",
+    "data-editorial-slice-result",
+    "slice",
   );
 
-  await page.goto("/articles/");
-  await expect(page.locator(marker)).toHaveCount(1);
-  await page
-    .locator('main a[href="/articles/verify-cloudflare-pages-release/"]')
-    .click();
-  await expect(page).toHaveURL(
-    /\/articles\/verify-cloudflare-pages-release\/$/,
-  );
+  await page.goto("/#work");
+  await page.getByRole("link", { name: /^Writing & research/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/articles\/$/);
   await expect(page.locator("html")).toHaveAttribute(
-    "data-editorial-slice-observed",
-    "true",
+    "data-editorial-slice-result",
+    "slice",
   );
 });
 
-test("reduced motion and unscoped routes still navigate normally", async ({
+test("duplicate links and browser history do not trigger the slice", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => {
-    window.addEventListener("pagereveal", (event) => {
-      document.documentElement.dataset.nativePageTransition = String(
-        Boolean(
-          (event as Event & { viewTransition?: ViewTransition }).viewTransition,
-        ),
-      );
-    });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Footer navigation" })
+    .getByRole("link", { name: "Writing", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/articles\/$/);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-editorial-slice-result",
+    /^(none|skipped)$/,
+  );
+
+  await page.goto("/#work");
+  await page.evaluate(() => {
+    const link = document.createElement("a");
+    link.href = "/work/";
+    link.textContent = "Unmarked duplicate";
+    document.body.prepend(link);
   });
+  await page.getByRole("link", { name: "Unmarked duplicate" }).click();
+  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-editorial-slice-result",
+    /^(none|skipped)$/,
+  );
+
+  await page.goto("/#work");
+  await page.getByRole("link", { name: /^All case studies/ }).click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-editorial-slice-result",
+    "slice",
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(/\/#work$/);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-editorial-slice-result",
+    /^(none|skipped)$/,
+  );
+  await page.goForward();
+  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-editorial-slice-result",
+    /^(none|skipped)$/,
+  );
+});
+
+test("detail routes, direct loads, and reduced motion stay unanimated", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/work/");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-editorial-slice-result",
+    /^(none|skipped)$/,
+  );
   await page.locator('main a[href="/work/bill-ease/"]').click();
   await expect(page).toHaveURL(/\/work\/bill-ease\/$/);
+  await expect(page.locator(marker)).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute(
-    "data-native-page-transition",
-    "false",
+    "data-editorial-slice-result",
+    /^(none|skipped)$/,
   );
-  await page.goto("/privacy/");
+
+  await page.goto("/articles/");
+  await page
+    .locator('main a[href="/articles/verify-cloudflare-pages-release/"]')
+    .click();
+  await expect(page).toHaveURL(/\/articles\/verify-cloudflare-pages-release\/$/);
   await expect(page.locator(marker)).toHaveCount(0);
-  const missing = await page.goto("/missing-for-slice-test/");
-  expect(missing?.status()).toBe(404);
-  await expect(page.locator(marker)).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-editorial-slice-result",
+    /^(none|skipped)$/,
+  );
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#work");
+  await page.getByRole("link", { name: /^Writing & research/ }).click();
+  await expect(page).toHaveURL(/\/articles\/$/);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-editorial-slice-result",
+    "none",
+  );
 });

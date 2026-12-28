@@ -18,7 +18,7 @@ const {
   socialImageDescription = "JXCK editorial wordmark and the line Thinking in systems. Building forward.",
   socialType = "website",
 } = Astro.props;
-const editorialNavigation = portfolioHome || /^\/(?:work|articles)(?:\/|$)/.test(Astro.url.pathname);
+const editorialNavigation = portfolioHome || /^\/(?:work|articles)\/?$/.test(Astro.url.pathname);
 const canonical = indexable ? canonicalPageUrl(Astro.url.pathname) : undefined;
 const socialImage = new URL(socialImagePath, Astro.site).href;
 const socialImageAlt = socialImageDescription;

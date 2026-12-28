@@ -1,6 +1,6 @@
-<!-- Both pages opt in via Layout. Normal document navigation stays in charge,
-     including keyboard links, browser history, scroll and unsupported browsers. -->
-<style is:inline data-editorial-slice>
+<!-- Native snapshots are enabled only when the browser can identify and gate
+     the exact homepage CTA. Unsupported browsers keep normal link navigation. -->
+<style is:inline data-editorial-slice media="not all">
   @media (prefers-reduced-motion: no-preference) {
     @view-transition {
       navigation: auto;
@@ -66,3 +66,39 @@
     }
   }
 </style>
+
+<script is:inline>
+  (() => {
+    if (
+      !("onpageswap" in window) ||
+      !("navigation" in window) ||
+      typeof NavigateEvent === "undefined" ||
+      !("sourceElement" in NavigateEvent.prototype)
+    ) return;
+
+    const style = document.querySelector("style[data-editorial-slice]");
+    if (!style) return;
+
+    let sliceDestination = null;
+    window.navigation.addEventListener("navigate", (event) => {
+      const link = event.sourceElement?.closest("a[data-editorial-slice-link]");
+      sliceDestination =
+        event.navigationType === "push" &&
+        link instanceof HTMLAnchorElement &&
+        link.href === event.destination.url
+          ? event.destination.url
+          : null;
+    });
+
+    window.addEventListener("pageswap", (event) => {
+      const allow =
+        sliceDestination !== null &&
+        event.activation?.navigationType === "push" &&
+        event.activation.entry?.url === sliceDestination;
+      sliceDestination = null;
+      if (!allow) event.viewTransition?.skipTransition();
+    });
+
+    style.removeAttribute("media");
+  })();
+</script>
