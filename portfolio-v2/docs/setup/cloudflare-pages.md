@@ -21,29 +21,30 @@ The site is static. The contact form uses the existing Formspree form. To use a 
 
 ### Optional feedback tab
 
-The home page has a small, Day 20–inspired feedback tab separate from the
-original contact form. Local dev and non-production Cloudflare builds show a
-mock flow; they do not post feedback or send email, even if a production
-endpoint is present. In production the tab is hidden until a distinct
-`PUBLIC_FEEDBACK_FORMSPREE_ENDPOINT` is configured.
+The feedback tab is separate from the contact form. Local and non-production
+Cloudflare builds show a no-send demo. The Pages Function does not accept
+submissions unless its runtime gate and both secrets are present. It also
+requires a same-origin request and a fresh Turnstile token for `jxcks.dev`.
 
-Before enabling:
+1. Verify `jxcks.dev` for sending in Resend. Keep incoming mail on Aster; do not
+   enable Resend receiving or replace the apex MX. Use a domain-scoped,
+   sending-only key.
+2. Use a managed Turnstile site key for `jxcks.dev`. Set
+   `PUBLIC_FEEDBACK_TURNSTILE_SITEKEY` as a production build variable. Set
+   `FEEDBACK_TURNSTILE_SECRET` and `FEEDBACK_RESEND_KEY` as encrypted production
+   Pages bindings. Do not commit them or set them in preview.
+3. Apply a narrowly scoped rate limit to POST `/api/portfolio-feedback`.
+   For a short controlled production smoke test, set the runtime
+   `FEEDBACK_SMOKE_ENABLED=1` and build `PUBLIC_FEEDBACK_SMOKE=1` flags with
+   both normal launch flags off. Redeploy and visit `/?feedback-test=1`.
+   Normal visitors do not see the tab in this mode; the API only accepts
+   anonymous feedback or the owner's test email. Verify one feedback reaches
+   Aster and a thank-you from `hello@jxcks.dev` reaches the test inbox. Verify
+   anonymous feedback sends no thank-you. Remove both smoke flags afterward.
+4. Publish with runtime `FEEDBACK_SEND_ENABLED=1` and build
+   `PUBLIC_FEEDBACK_ENABLED=1` only after the checks. Redeploy and test desktop
+   and mobile. Disable the runtime gate immediately if delivery needs to stop;
+   remove the public build flag and redeploy to hide the tab.
 
-1. Create a separate Formspree feedback form. Verify its notification recipient
-   `hello@jxcks.dev` in Aster Mail, restrict submission origins to the live
-   portfolio, and enable provider-side spam protection. Set the dedicated
-   Formspree endpoint in the production build settings only.
-2. If the plan supports Formspree Auto Response, configure it for submissions
-   with the optional `email` field, using a fixed subject and text. Authenticate
-   the sending domain and verify the actual **From** address on an approved
-   controlled delivery test; using a From display name or Reply-To alone is not
-   equivalent. Do not replace the Aster MX or enable a mailbox-wide responder.
-3. Verify that a controlled submission is delivered once to the Aster inbox
-   and one acknowledgement arrives from `hello@jxcks.dev`. Also verify that
-   anonymous feedback generates no acknowledgement, the ordinary contact form
-   still works, and the privacy notice reflects the separate route. Do not
-   enable email promises before checking these outcomes.
-
-Only the category, message, optional email, and page path are posted. The
-widget does not collect query strings, viewport dimensions, or browser details.
-Removing the production endpoint hides the tab at the next deploy.
+`node --test tests/smoke/feedback-delivery.test.mjs` runs delivery tests with
+mocked provider calls. The ordinary Formspree contact form is unaffected.
