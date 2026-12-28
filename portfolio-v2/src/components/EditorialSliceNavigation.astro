@@ -1,0 +1,70 @@
+<!-- Native snapshots are enabled only when the browser can identify and gate
+     the exact homepage CTA. Unsupported browsers keep normal link navigation. -->
+<style is:inline data-editorial-slice media="not all">
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-group(root) {
+      animation-duration: 320ms;
+    }
+
+    ::view-transition-old(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    ::view-transition-new(root) {
+      animation: jxck-editorial-slices 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      mix-blend-mode: normal;
+    }
+
+    /* A single diagonal edge crosses the viewport. No lanes or stagger. */
+    @keyframes jxck-editorial-slices {
+      from {
+        clip-path: polygon(0 0, -22% 0, 0 100%, 0 100%);
+      }
+
+      to {
+        clip-path: polygon(0 0, 100% 0, 122% 100%, 0 100%);
+      }
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    if (
+      !("onpageswap" in window) ||
+      !("navigation" in window) ||
+      typeof NavigateEvent === "undefined" ||
+      !("sourceElement" in NavigateEvent.prototype)
+    ) return;
+
+    const style = document.querySelector("style[data-editorial-slice]");
+    if (!style) return;
+
+    let sliceDestination = null;
+    window.navigation.addEventListener("navigate", (event) => {
+      const link = event.sourceElement?.closest("a[data-editorial-slice-link]");
+      sliceDestination =
+        event.navigationType === "push" &&
+        link instanceof HTMLAnchorElement &&
+        link.href === event.destination.url
+          ? event.destination.url
+          : null;
+    });
+
+    window.addEventListener("pageswap", (event) => {
+      const allow =
+        sliceDestination !== null &&
+        event.activation?.navigationType === "push" &&
+        event.activation.entry?.url === sliceDestination;
+      sliceDestination = null;
+      if (!allow) event.viewTransition?.skipTransition();
+    });
+
+    style.removeAttribute("media");
+  })();
+</script>

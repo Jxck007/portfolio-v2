@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/geist';
 import FooterSignature from '../components/FooterSignature.astro';
+import EditorialSliceNavigation from '../components/EditorialSliceNavigation.astro';
 import NavWordmark from '../components/NavWordmark.jsx';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { canonicalPageUrl, description as defaultDescription, name } from '../data/seo';
@@ -17,6 +18,7 @@ const {
   socialImageDescription = "JXCK editorial wordmark and the line Thinking in systems. Building forward.",
   socialType = "website",
 } = Astro.props;
+const editorialNavigation = portfolioHome || /^\/(?:work|articles)\/?$/.test(Astro.url.pathname);
 const canonical = indexable ? canonicalPageUrl(Astro.url.pathname) : undefined;
 const socialImage = new URL(socialImagePath, Astro.site).href;
 const socialImageAlt = socialImageDescription;
@@ -35,6 +37,7 @@ const preview = process.env.SEO_PREVIEW === '1' ||
     <meta name="site-kind" content="software"/>
     <meta name="google-site-verification" content="V8yVhB3KIDybyZ-UIZlyVGB3tqHBDVWI5u59hjPPoHE"/>
     <meta name="robots" content={preview || !indexable ? 'noindex,nofollow' : 'index,follow'}/>
+    {editorialNavigation && <EditorialSliceNavigation />}
     <meta name="color-scheme" content="light dark"/>
     <meta name="theme-color" content="#F2EEE7"/>
     <title>{title}</title>
