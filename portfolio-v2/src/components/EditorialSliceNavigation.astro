@@ -1,5 +1,5 @@
 <!-- Native snapshots are enabled only when the browser can identify and gate
-     the exact homepage CTA. Unsupported browsers keep normal link navigation. -->
+     the exact archive navigation link. Unsupported browsers keep normal link navigation. -->
 <style is:inline data-editorial-slice media="not all">
   @media (prefers-reduced-motion: no-preference) {
     @view-transition {
@@ -7,7 +7,7 @@
     }
 
     ::view-transition-group(root) {
-      animation-duration: 320ms;
+      animation-duration: 640ms;
     }
 
     ::view-transition-old(root) {
@@ -16,7 +16,7 @@
     }
 
     ::view-transition-new(root) {
-      animation: jxck-editorial-slices 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation: jxck-editorial-slices 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
       mix-blend-mode: normal;
     }
 
