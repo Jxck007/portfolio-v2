@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 const marker = "style[data-editorial-slice]";
 const sliceLink = "a[data-editorial-slice-link]";
 const sliceName = "jxck-editorial-slices";
+// Some checks intentionally traverse multiple full documents.
+test.describe.configure({ timeout: 75_000 });
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((name) => {
