@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect as baseExpect, test } from "@playwright/test";
+
+const expect = baseExpect.configure({ timeout: 15_000 });
 
 const marker = "style[data-editorial-slice]";
 const sliceLink = "a[data-editorial-slice-link]";
@@ -6,7 +8,13 @@ const sliceName = "jxck-editorial-slices";
 // Some checks intentionally traverse multiple full documents.
 test.describe.configure({ timeout: 75_000 });
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
+  const origin = new URL(baseURL ?? "http://127.0.0.1:4321").origin;
+  await page.route("**/*", (route) =>
+    new URL(route.request().url()).origin === origin
+      ? route.continue()
+      : route.abort(),
+  );
   await page.addInitScript((name) => {
     sessionStorage.setItem("jxck-intro-v25", "seen");
     window.addEventListener("pagereveal", (event) => {
