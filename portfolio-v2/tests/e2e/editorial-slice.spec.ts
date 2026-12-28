@@ -14,7 +14,10 @@ test.beforeEach(async ({ page }) => {
       root.dataset.editorialSliceResult = transition ? "waiting" : "none";
       void transition?.ready.then(
         () => {
-          const incoming = getComputedStyle(root, "::view-transition-new(root)");
+          const incoming = getComputedStyle(
+            root,
+            "::view-transition-new(root)",
+          );
           root.dataset.editorialSliceResult =
             incoming.animationName === name ? "slice" : "other";
         },
@@ -119,7 +122,9 @@ test("detail routes, direct loads, and reduced motion stay unanimated", async ({
   await page
     .locator('main a[href="/articles/verify-cloudflare-pages-release/"]')
     .click();
-  await expect(page).toHaveURL(/\/articles\/verify-cloudflare-pages-release\/$/);
+  await expect(page).toHaveURL(
+    /\/articles\/verify-cloudflare-pages-release\/$/,
+  );
   await expect(page.locator(marker)).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute(
     "data-editorial-slice-result",
