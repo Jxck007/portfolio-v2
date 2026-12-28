@@ -7,7 +7,7 @@
     }
 
     ::view-transition-group(root) {
-      animation-duration: 400ms;
+      animation-duration: 320ms;
     }
 
     ::view-transition-old(root) {
@@ -16,52 +16,18 @@
     }
 
     ::view-transition-new(root) {
-      animation: jxck-editorial-slices 400ms ease-out both;
+      animation: jxck-editorial-slices 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
       mix-blend-mode: normal;
     }
 
-    /* Seven angled curtain lanes, staggered left to right. The polygon is
-       connected along the top edge so every frame can interpolate cleanly. */
+    /* A single diagonal edge crosses the viewport. No lanes or stagger. */
     @keyframes jxck-editorial-slices {
-      0% {
-        clip-path: polygon(
-          -16% 0%, -16% 0%, 2% 0%, 2% 0%,
-          20% 0%, 20% 0%, 38% 0%, 38% 0%,
-          56% 0%, 56% 0%, 74% 0%, 74% 0%,
-          92% 0%, 92% 0%, 110% 0%, 110% 0%
-        );
+      from {
+        clip-path: polygon(0 0, -22% 0, 0 100%, 0 100%);
       }
-      23% {
-        clip-path: polygon(
-          -16% 0%, -5.6% 65%, 12.4% 65%, 9.04% 44%,
-          27.04% 44%, 24% 25%, 42% 25%, 40.08% 13%,
-          58.08% 13%, 56.64% 4%, 74.64% 4%, 74% 0%,
-          92% 0%, 92% 0%, 110% 0%, 110% 0%
-        );
-      }
-      55% {
-        clip-path: polygon(
-          -16% 0%, 0% 100%, 18% 100%, 18% 100%,
-          36% 100%, 35.04% 94%, 53.04% 94%, 50.8% 80%,
-          68.8% 80%, 66.08% 63%, 84.08% 63%, 80.88% 43%,
-          98.88% 43%, 95.84% 24%, 113.84% 24%, 110% 0%
-        );
-      }
-      79% {
-        clip-path: polygon(
-          -16% 0%, 0% 100%, 18% 100%, 18% 100%,
-          36% 100%, 36% 100%, 54% 100%, 54% 100%,
-          72% 100%, 72% 100%, 90% 100%, 88.56% 91%,
-          106.56% 91%, 103.68% 73%, 121.68% 73%, 110% 0%
-        );
-      }
-      100% {
-        clip-path: polygon(
-          -16% 0%, 0% 100%, 18% 100%, 18% 100%,
-          36% 100%, 36% 100%, 54% 100%, 54% 100%,
-          72% 100%, 72% 100%, 90% 100%, 90% 100%,
-          108% 100%, 108% 100%, 126% 100%, 110% 0%
-        );
+
+      to {
+        clip-path: polygon(0 0, 100% 0, 122% 100%, 0 100%);
       }
     }
   }
