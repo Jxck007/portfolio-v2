@@ -8,10 +8,9 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
 ---
 {(live || preview || smoke) && (
   <div data-feedback-tab data-sitekey={preview ? '' : sitekey} data-smoke={smoke && !preview ? 'true' : 'false'} data-demo={preview ? 'true' : 'false'}>
-    <button type="button" class="feedback-tab__icon feedback-tab__trigger" aria-label="Feedback" title="Feedback" data-feedback-open hidden aria-controls="feedback-tab-panel" aria-haspopup="dialog" aria-expanded="false">
-      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l1.4-3.1A7.5 7.5 0 1 1 20 11.5Z" />
-        <path d="M9 11.5h6m-6 3h4" />
+    <button type="button" class="feedback-tab__icon feedback-tab__trigger" aria-label="Site feedback" title="Site feedback" data-feedback-open hidden aria-controls="feedback-tab-panel" aria-haspopup="dialog" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 21V4m0 1c2-2 5-2 7 0s5 2 7 0v10c-2 2-5 2-7 0s-5-2-7 0" />
       </svg>
     </button>
     <dialog id="feedback-tab-panel" class="feedback-tab__panel" aria-labelledby="feedback-tab-title">
@@ -23,7 +22,7 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
       <div class="feedback-tab__surface">
         <h2 id="feedback-tab-title">Send feedback</h2>
         <div data-feedback-compose>
-          <p>Found a bug or have an idea? I’d like to hear it.</p>
+          <p>Report a bug, suggest an idea, or share feedback about this portfolio.</p>
           {preview && <p class="feedback-tab__demo">Preview only. Nothing is sent.</p>}
           <form data-feedback-form>
             <fieldset>
