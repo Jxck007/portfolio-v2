@@ -10,7 +10,7 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
   <div data-feedback-tab data-sitekey={preview ? '' : sitekey} data-smoke={smoke && !preview ? 'true' : 'false'} data-demo={preview ? 'true' : 'false'}>
     <button type="button" class="feedback-tab__icon feedback-tab__trigger" aria-label="Site feedback" title="Site feedback" data-feedback-open hidden aria-controls="feedback-tab-panel" aria-haspopup="dialog" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 21V4m0 1c2-2 5-2 7 0s5 2 7 0v10c-2 2-5 2-7 0s-5-2-7 0" />
+        <path d="m14 6-6 6 6 6" />
       </svg>
     </button>
     <dialog id="feedback-tab-panel" class="feedback-tab__panel" aria-labelledby="feedback-tab-title">
@@ -217,9 +217,20 @@ const preview = import.meta.env.DEV || process.env.SEO_PREVIEW === '1' || proces
   .feedback-tab__icon:not([hidden]) { display: grid; place-items: center; }
   .feedback-tab__icon:focus-visible { outline: 2px solid var(--accent-contrast); outline-offset: 3px; }
   .feedback-tab__trigger {
-    position: fixed; z-index: 55; right: var(--feedback-inset); bottom: var(--feedback-bottom);
-    box-shadow: 0 3px 12px #0002;
+    position: fixed; z-index: 55;
+    right: env(safe-area-inset-right, 0px); top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px;
+    border: 0; border-radius: 0; background: transparent;
   }
+  .feedback-tab__trigger::before {
+    content: "";
+    position: absolute; inset: 0 0 0 18px;
+    border: 1px solid var(--line); border-right: 0;
+    border-radius: 10px 0 0 10px; background: var(--paper);
+    box-shadow: -2px 2px 8px #0002;
+  }
+  .feedback-tab__trigger svg { position: relative; justify-self: end; margin-right: 4px; }
+  .feedback-tab__trigger:focus-visible { outline: 2px solid var(--accent-contrast); outline-offset: -2px; }
   [data-feedback-tab]:has(dialog[open]) .feedback-tab__trigger { visibility: hidden; }
   .feedback-tab__panel {
     box-sizing: border-box; width: min(372px, calc(100vw - 2 * var(--feedback-inset)));
