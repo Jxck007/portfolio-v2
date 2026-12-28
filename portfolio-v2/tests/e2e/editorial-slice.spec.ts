@@ -5,6 +5,7 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 const marker = "style[data-editorial-slice]";
 const sliceLink = "a[data-editorial-slice-link]";
 const sliceName = "jxck-editorial-slices";
+const sliceDuration = "0.64s";
 // Some checks intentionally traverse multiple full documents.
 test.describe.configure({ timeout: 75_000 });
 
@@ -30,6 +31,7 @@ test.beforeEach(async ({ page, baseURL }) => {
           );
           root.dataset.editorialSliceResult =
             incoming.animationName === name ? "slice" : "other";
+          root.dataset.editorialSliceDuration = incoming.animationDuration;
         },
         () => {
           root.dataset.editorialSliceResult = "skipped";
@@ -39,27 +41,44 @@ test.beforeEach(async ({ page, baseURL }) => {
   }, sliceName);
 });
 
-test("only the two homepage archive cards trigger the slice", async ({
+test("the two homepage archive paths animate in both directions", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#work");
   await expect(page.locator(sliceLink)).toHaveCount(2);
-  await page.getByRole("link", { name: /^All case studies/ }).click();
-  await expect(page).toHaveURL(/\/work\/$/);
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-editorial-slice-result",
-    "slice",
-  );
 
-  await page.goto("/#work");
-  await page.getByRole("link", { name: /^Writing & research/ }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/articles\/$/);
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-editorial-slice-result",
-    "slice",
-  );
+  for (const [name, route] of [
+    [/^All case studies/, /\/work\/$/],
+    [/^Writing & research/, /\/articles\/$/],
+  ] as const) {
+    const link = page.getByRole("link", { name });
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(route);
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-editorial-slice-result",
+      "slice",
+    );
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-editorial-slice-duration",
+      sliceDuration,
+    );
+
+    const back = page.getByRole("link", { name: "Portfolio", exact: true });
+    const home = await back.getAttribute("href");
+    if (!home) throw new Error("Missing Portfolio return URL");
+    await back.click();
+    await expect(page).toHaveURL(new URL(home, page.url()).href);
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-editorial-slice-result",
+      "slice",
+    );
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-editorial-slice-duration",
+      sliceDuration,
+    );
+  }
 });
 
 test("duplicate links and browser history do not trigger the slice", async ({

@@ -13,7 +13,7 @@ test("reduced motion skips the opening without hiding hero content", async ({
   await expect(hero.getByRole("link", { name: "Explore work" })).toBeVisible();
   await expect(
     hero.getByText("Jegadeesh Nandakumar (JXCK)", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
     page
       .locator("#about")

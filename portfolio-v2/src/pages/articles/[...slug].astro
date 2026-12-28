@@ -30,7 +30,7 @@ const schema = item && item.publishedOn && !articlePreview ? {
 ---
 <Layout title={item ? `${item.title} | JXCK` : "Writing & research | JXCK"} description={item?.description ?? "Technical notes and research on infrastructure, automation, local AI measurements and reliability."} jsonLd={schema} indexable={!articlePreview} socialImagePath={item?.coverPath} socialImageDescription={item?.coverPath ? item.title : undefined} socialType={item ? "article" : "website"} minimal>
   <main id="main" class="writing">
-    <nav aria-label="Writing"><a href={item ? "/articles/" : "/"}>{item ? "All writing" : "Portfolio"}</a></nav>
+    <nav aria-label="Writing"><a href={item ? "/articles/" : "/"} data-editorial-slice-link={item ? undefined : ""}>{item ? "All writing" : "Portfolio"}</a></nav>
     {articlePreview && <p class="label">Private review build · not published</p>}
     {item && Content ? (
       <article>
