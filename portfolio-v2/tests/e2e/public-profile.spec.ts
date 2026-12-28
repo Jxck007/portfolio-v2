@@ -43,11 +43,14 @@ test("public Markdown shares verified identity without creating a second indexed
 
 test("About displays one professional introduction", async ({ page }) => {
   await page.goto("/#about");
-  const copy = page.locator("#about p");
+  const copy = page.locator("#about .about__lead");
   await expect(copy).toHaveCount(1);
   await expect(copy).toHaveText(
     "I’m Jegadeesh Nandakumar (JXCK), a computer science student at RIT Chennai. I’m drawn to what happens after code is written: how it gets shipped, secured, and kept online. I’m learning DevOps and cloud infrastructure so I can build systems that are easy to deploy and recover when things go wrong.",
   );
+  await expect(
+    page.locator("#about").getByRole("link", { name: "IGRIS homelab case study" }),
+  ).toHaveAttribute("href", "/work/igris-cinema/");
   await expect(page.locator("#experience")).toContainText("Embryo One");
 });
 
