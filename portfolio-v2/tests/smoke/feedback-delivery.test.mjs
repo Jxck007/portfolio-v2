@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { onRequestPost } from "../../functions/api/portfolio-feedback.js";
 
 const origin = "https://jxcks.dev";
@@ -45,7 +46,15 @@ test("feedback routes only after verification, without external sends", async ()
     assert.equal(sent[0].reply_to, undefined);
     assert.deepEqual(await (await call(makeRequest({ email: "visitor@example.com" }))).json(), { ok: true, acknowledgement: "accepted" });
     assert.deepEqual(sent[2].to, ["visitor@example.com"]);
-    assert.match(sent[2].from, /<hello@jxcks\.dev>$/);
+    assert.equal(sent[2].from, "Jegadeesh <hello@jxcks.dev>");
+    assert.equal(sent[2].reply_to, "hello@jxcks.dev");
+    assert.equal(sent[2].subject, "Thanks for your feedback");
+    // Pin the exact owner-approved HTML and plaintext body; subject is a separate mail field.
+    const digest = (body) => createHash("sha256").update(body, "utf8").digest("hex");
+    assert.equal(digest(sent[2].html), "e3a70daa543576e43adf3513534b6f3c5c939e1a770fefd4ec2af204d4acb32b");
+    assert.equal(digest(sent[2].text), "f3d0cdc7235dbe290f05a3642c9538284934860fe4badfccc10fa1f39fb422cf");
+    assert.equal(sent[1].reply_to, "visitor@example.com");
+    assert.deepEqual(sent[1].to, ["hello@jxcks.dev"]);
     assert.doesNotMatch(sent[2].text, /mock report/);
     assert.match(sent[2].html, /SITE FEEDBACK/);
     assert.match(sent[2].html, /https:\/\/jxcks\.dev\//);
