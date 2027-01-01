@@ -1,6 +1,6 @@
 # JXCK Portfolio
 
-Jegadeesh Nandakumar’s portfolio for DevOps, cloud infrastructure, and automation. The site includes engineering case studies, including IGRIS Cinema, BillEase, Forge Resume, CPU inference experiments, private workflow automation, and technical writing, along with a résumé and contact form.
+Jegadeesh Nandakumar’s portfolio for DevOps, cloud infrastructure, and automation. The site includes engineering case studies, including IGRIS Cinema, the DevSecOps & Reliability Lab, Portfolio Cloud Delivery, Release Desk, earlier application and learning experiments, and technical writing, along with a résumé and contact form.
 
 **[Live portfolio](https://jxcks.dev/)** · **[Download résumé](https://jxcks.dev/documents/resume.pdf)**
 

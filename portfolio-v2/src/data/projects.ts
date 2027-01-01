@@ -24,6 +24,103 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: "devsecops-reliability-lab",
+    title: "DevSecOps & Reliability Lab",
+    kind: "12 / Container operations & security",
+    summary:
+      "A 13-service Docker Compose testbed with CI security gates, observability, incident recovery and measured API latency.",
+    problem:
+      "A queued workload needs predictable admission latency, observable failures, safe retries and reproducible deployment. A healthy API alone does not prove that the browser can reach it.",
+    choice:
+      "Nginx fronts FastAPI, PostgreSQL and Redis/RQ workers on separate Compose networks. Prometheus, Grafana, Alertmanager and a synthetic probe provide operational visibility. GitHub Actions gates changes with Gitleaks, pip-audit, Bandit, Trivy, configuration checks and integration tests. Guarded deploy and rollback scripts verify frontend-to-API readiness.",
+    risk: "This is an AI-assisted local engineering lab using synthetic data and simulated rendering, not a production video service. HTTP submit latency is distinct from end-to-end job duration. High availability, live payments, GPU rendering and database restore were not verified.",
+    verification:
+      "A reproduced frontend misconfiguration triggered an alert in 3 min 14 s, followed by verified rollback. For the final independent performance follow-up, two fresh four-minute k6 runs with 50 virtual users and 20 workers recorded POST p95 of 405.544 ms and 358.276 ms against a same-runner baseline of 1073.457 ms (62.2% and 66.6% lower), with zero HTTP failures and comparable accepted work. Earlier misses are retained. Connection prewarming, smaller background pools, preloaded worker modules, fewer SQL round trips and two API processes retained a shared 30-connection API budget. Six CI jobs passed; 14 of 15 security findings were fixed and one partly fixed.",
+    url: "https://github.com/Jxck007/ai-studio-devsecops-assignment",
+    sources: [
+      "README.md",
+      "docker-compose.yml",
+      ".github/workflows/ci.yml",
+      "docs/postmortem.md",
+      "docs/post-submission-performance-review.md",
+      "docs/security/findings-register.md",
+      "AI_DISCLOSURE.md",
+    ],
+    tags: "Docker Compose · Nginx · GitHub Actions · Prometheus · Grafana · k6",
+    image: "/project-visuals/devsecops-reliability-lab.png",
+    imageSize: { width: 2708, height: 1340 },
+    imageAlt:
+      "Source architecture showing Nginx, FastAPI, Redis/RQ, PostgreSQL, synthetic probes and Prometheus/Grafana/Alertmanager on separate networks.",
+    visualCaption:
+      "Architecture diagram from the published lab repository. The renderer is simulated.",
+    visualKind: "architecture",
+    status: "tested reliability lab",
+    liveUrl: null,
+    evidenceCommit: "3b8cd60fec83ba12a4a4db2541fb8f3dface1f20",
+    updatedOn: "2027-01-01",
+  },
+  {
+    slug: "portfolio-cloud-delivery",
+    title: "Portfolio Cloud Delivery",
+    kind: "13 / Cloud delivery & CI/CD",
+    summary:
+      "A published static site with Git-connected Cloudflare Pages delivery, automated quality checks, HTTPS, cache policies and release verification.",
+    problem:
+      "Green CI does not mean a production release is live. Static builds need reproducible dependencies, safe routing, correct public metadata and appropriate caching.",
+    choice:
+      "Astro builds from a pinned Bun lockfile. GitHub Actions runs quality and security checks; Cloudflare Pages builds the main branch separately and serves the custom domain. Hashed assets receive long-lived immutable caching; HTML, résumé, security headers and redirects use distinct policies. Release verification matches the tested commit, production deployment and public HTTP response.",
+    risk: "A successful build does not establish indexing, worldwide availability or cache behavior for every visitor. Static delivery is not a container-orchestration deployment. Private mail configuration and credentials are excluded.",
+    verification:
+      "The 27 December release passed 100 Playwright tests and its security job; the merged main quality run passed. The live release returned HTTP 200 for eight case studies, produced a 17-URL sitemap and served the approved résumé bytes. Later cache inspection recorded MISS then HIT on a hashed asset, while HTML was dynamic. These are point-in-time checks, not a traffic or uptime claim.",
+    url: "https://github.com/Jxck007/portfolio-v2",
+    sources: [
+      "portfolio-v2/docs/setup/cloudflare-pages.md",
+      ".github/workflows/quality.yml",
+      "portfolio-v2/public/_headers",
+      "portfolio-v2/src/content/articles/verify-cloudflare-pages-release.md",
+    ],
+    tags: "Cloudflare Pages · GitHub Actions · Astro · HTTPS · Caching",
+    image: "/project-visuals/portfolio-cloud-delivery.png",
+    imageSize: { width: 1500, height: 800 },
+    imageAlt:
+      "Published portfolio homepage preview with the Building systems that ship headline.",
+    visualCaption:
+      "Public repository homepage capture; deployment evidence is linked below.",
+    visualKind: "screenshot",
+    status: "live, delivery verified",
+    liveUrl: "https://jxcks.dev/",
+    evidenceCommit: "618f5e26a017e6bd12a7441d9eac03714975ae26",
+    updatedOn: "2027-01-01",
+  },
+  {
+    slug: "release-desk",
+    title: "Release Desk",
+    kind: "14 / Local-first application delivery",
+    summary:
+      "A responsive release tracker for independent music and short films with calendar planning, status insights and schedule alerts.",
+    problem:
+      "A small studio needs to see upcoming releases and overdue tasks without a dense spreadsheet or paid analytics service.",
+    choice:
+      "React, TypeScript and Vite provide a local-first UI with editable release records, coss UI forms and date picker, Bklit charts, search and filters. GitHub Pages serves a static build. Data and appearance preferences live in the browser.",
+    risk: "Fictional example data and manually entered campaign metrics are not live analytics. Browser storage is not encrypted or backed up, and alerts are in-app only. AI-assisted development is documented; no hosted multi-user backend is claimed.",
+    verification:
+      "The form and date-picker refinement uses real reusable components. Calendar stacking was corrected so month controls do not overlap the editor header while scrolling. A later release added a reduced-motion-aware theme transition; all 18 browser tests passed in the documented release and deployment was verified.",
+    url: "https://github.com/Jxck007/release-desk",
+    sources: ["README.md", "DESIGN.md", "package.json", "playwright.config.ts"],
+    tags: "React · TypeScript · Vite · coss UI · GitHub Pages · Playwright",
+    image: "/project-visuals/release-desk.png",
+    imageSize: { width: 1440, height: 900 },
+    imageAlt:
+      "Release Desk dashboard showing fictional releases, upcoming dates, search, filters and a release status ring chart.",
+    visualCaption:
+      "Actual screenshot captured from the pinned public source with fictional sample data.",
+    visualKind: "screenshot",
+    status: "public demo, tested prototype",
+    liveUrl: "https://jxck007.github.io/release-desk/",
+    evidenceCommit: "1f210d7a2159bb379ef252c176d6081ebcea4a7e",
+    updatedOn: "2027-01-01",
+  },
+  {
     slug: "jlpt-seat-watcher",
     title: "JLPT Seat Watcher",
     kind: "01 / Scheduled automation",
@@ -283,7 +380,7 @@ export const projects: Project[] = [
     visualCaption:
       "Recorded generation measurements from the personal lab; no GPU training or GUI accuracy claim.",
     visualKind: "architecture",
-    status: "working inference experiments",
+    status: "archived learning experiment",
     liveUrl: null,
     evidenceCommit: null,
     updatedOn: "2026-12-27",
@@ -347,7 +444,11 @@ export const projects: Project[] = [
 ];
 
 /** Keep the homepage lineup intentional without removing published case-study URLs. */
-const featuredSlugs = ["igris-cinema", "cpu-inference-lab", "career-os"];
+const featuredSlugs = [
+  "igris-cinema",
+  "devsecops-reliability-lab",
+  "portfolio-cloud-delivery",
+];
 export const featuredProjects = featuredSlugs.flatMap((slug) =>
   projects.filter((project) => project.slug === slug),
 );
@@ -355,6 +456,7 @@ export const featuredProjects = featuredSlugs.flatMap((slug) =>
 export const publishedProjects = projects.filter(
   (project) =>
     featuredSlugs.includes(project.slug) ||
+    project.slug === "release-desk" ||
     project.slug === "bill-ease" ||
     project.slug === "forge-resume" ||
     project.slug === "jlpt-seat-watcher" ||

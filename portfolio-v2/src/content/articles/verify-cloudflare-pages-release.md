@@ -3,6 +3,7 @@ title: "How I verify a Cloudflare Pages release after GitHub CI passes"
 slug: "verify-cloudflare-pages-release"
 description: "A three-step release checklist for a Git-connected Astro site: GitHub CI, the Cloudflare Pages production commit, and the live HTTP response."
 theme: "DEPLOYMENT"
+relatedCase: "portfolio-cloud-delivery"
 tags: ["devops","cloudflare","github-actions","astro"]
 diagram: [["GitHub checks","Commit SHA","Pages production","Public URL"],["Branch build","Preview URL","Separate environment"]]
 caption: "Match the production deployment to the tested revision, then inspect the response readers receive."

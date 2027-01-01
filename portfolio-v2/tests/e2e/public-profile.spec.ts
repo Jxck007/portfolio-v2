@@ -37,7 +37,7 @@ test("public Markdown shares verified identity without creating a second indexed
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).not.toContain("/about.md");
   expect(sitemap).toContain("<loc>https://jxcks.dev/work/</loc>");
-  expect(sitemap.match(/<loc>/g)).toHaveLength(17);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(20);
   expect((await request.get("/missing-profile.md")).status()).toBe(404);
 });
 
