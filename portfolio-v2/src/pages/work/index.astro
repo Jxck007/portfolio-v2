@@ -3,10 +3,8 @@ import Layout from "../../layouts/Layout.astro";
 import { featuredProjects, publishedProjects } from "../../data/projects";
 import { caseStudyPath } from "../../data/seo";
 
-const ordered = [
-  ...featuredProjects,
-  ...publishedProjects.filter((project) => !featuredProjects.some((featured) => featured.slug === project.slug)),
-];
+const current = [...featuredProjects, ...publishedProjects.filter((project) => project.slug === "release-desk")];
+const archive = publishedProjects.filter((project) => !current.some((featured) => featured.slug === project.slug));
 ---
 <Layout title="Case studies | JXCK" description="Engineering projects and evidence spanning infrastructure, automation, local AI, and applications." minimal>
   <main id="main" class="archive">
@@ -16,8 +14,11 @@ const ordered = [
       <h1>Case studies<span class="accent-text">.</span></h1>
       <p class="intro">How the systems were built, what was measured, and what still needs proving.</p>
     </header>
+    {[{ title: "Recent & selected work", projects: current }, { title: "Earlier projects & experiments", projects: archive }].map((group) => (
+    <section class="archive__group">
+    <h2>{group.title}</h2>
     <ul class="archive__list">
-      {ordered.map((project) => (
+      {group.projects.map((project) => (
         <li>
           <a href={caseStudyPath(project.slug)}>
             <span class="archive__copy">
@@ -30,6 +31,8 @@ const ordered = [
         </li>
       ))}
     </ul>
+    </section>
+    ))}
   </main>
 </Layout>
 <style>
@@ -39,6 +42,8 @@ const ordered = [
 .eyebrow { color: var(--muted); font-weight: 650; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
 .archive h1 { font-size: clamp(2rem, 6vw, 4.4rem); line-height: 1.06; letter-spacing: -.055em; margin: .6rem 0 1rem; }
 .intro { line-height: 1.55; font-size: clamp(1.1rem, 2.5vw, 1.35rem); }
+.archive__group { margin-top: 2.5rem; }
+.archive__group h2 { font-size: 1.1rem; font-weight: 650; letter-spacing: -.02em; }
 .archive__list { list-style: none; margin: 2rem 0 0; padding: 0; }
 .archive__list li { border-block-start: 1px solid var(--line); }
 .archive__list li:last-child { border-block-end: 1px solid var(--line); }

@@ -27,7 +27,7 @@ export function GET() {
     `B.E. Computer Science and Engineering student at ${education}, Chennai. Expected graduation: ${graduationYear}.`,
     `Focused on ${professionalFocus}, and working toward DevSecOps.`,
     internshipSummary,
-    "Outside work, I use a self-hosted Linux home lab on an Android phone to practice running services, and a separate CPU-only laptop inference lab to measure local language-model execution. Career OS is a tested private workflow prototype with owner-reviewed documents and receipts; no hosted rollout, actual-data import or public deployment is claimed.",
+    "My selected engineering work focuses on container reliability, a self-hosted Linux home lab on ARM64 Android, and reproducible Cloudflare Pages delivery. CPU inference remains a learning experiment; Career OS is an archived private prototype, not a deployed product.",
     `## Official links\n\n- [Canonical HTML portfolio](${homeUrl})\n- [GitHub](${github})\n- [LinkedIn](${linkedIn})`,
     ...(articles.length
       ? [

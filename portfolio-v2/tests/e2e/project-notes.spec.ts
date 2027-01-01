@@ -31,7 +31,11 @@ test("engineering notes and case studies are mutually discoverable", async ({
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/#work");
   const home = await page.locator("#work").textContent();
-  for (const title of ["CPU Inference Lab", "Career OS", "IGRIS Cinema"])
+  for (const title of [
+    "DevSecOps & Reliability Lab",
+    "Portfolio Cloud Delivery",
+    "IGRIS Cinema",
+  ])
     expect(home).toContain(title);
   expect(
     await page.evaluate(
@@ -49,6 +53,9 @@ test("engineering notes and case studies are mutually discoverable", async ({
   await archive.getByRole("link", { name: /All case studies/ }).click();
   await expect(page).toHaveURL(/\/work\/$/);
   for (const title of [
+    "DevSecOps & Reliability Lab",
+    "Portfolio Cloud Delivery",
+    "Release Desk",
     "CPU Inference Lab",
     "Career OS",
     "Private Inbox Monitor",
@@ -200,4 +207,43 @@ test("December checkpoints describe verified evidence and known limits", async (
   expect(sitemap).toContain(
     "<loc>https://jxcks.dev/articles/pr-preview-database-cleanup/</loc><lastmod>2026-12-24</lastmod>",
   );
+});
+
+test("recent projects publish evidence and preserve archived routes", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/work/");
+  await expect(
+    page.getByRole("heading", { name: "Recent & selected work" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Earlier projects & experiments" }),
+  ).toBeVisible();
+  for (const slug of [
+    "devsecops-reliability-lab",
+    "portfolio-cloud-delivery",
+    "release-desk",
+  ]) {
+    const path = `/work/${slug}/`;
+    await expect(page.locator(`a[href="${path}"]`)).toBeVisible();
+    const response = await request.get(path);
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).toContain(`https://jxcks.dev${path}`);
+  }
+  await page.goto("/work/devsecops-reliability-lab/");
+  await expect(page.getByRole("table", { name: /HTTP POST/ })).toContainText(
+    "358.276",
+  );
+  await expect(page.locator("main")).toContainText(
+    "not a measurement of completed video generation",
+  );
+  for (const url of [
+    "/project-visuals/devsecops-reliability-lab.png",
+    "/project-visuals/devsecops-incident-grafana.png",
+    "/project-visuals/portfolio-cloud-delivery.png",
+    "/project-visuals/release-desk.png",
+  ]) {
+    expect((await request.get(url)).ok()).toBe(true);
+  }
 });

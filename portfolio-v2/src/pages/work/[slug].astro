@@ -184,6 +184,28 @@ const jsonLd = {
         <p class="section-note">The public repository records the design and recovery experiment; live deployment code, accounts, private addresses and operational logs are intentionally not published.</p>
       </section>
     )}
+    {project.slug === "devsecops-reliability-lab" && (
+      <section class="recovery-evidence" aria-labelledby="latency-heading">
+        <p class="eyebrow">MEASURED / 30 DECEMBER 2026</p>
+        <h2 id="latency-heading">Repeatable submission latency.</h2>
+        <p class="recovery-method">Two fresh candidate runs compared with the submitted baseline on the same GitHub-hosted runner (4 vCPU, 15 GiB RAM). Each run used 50 virtual users for four minutes, 20 workers and the same simulated renderer.</p>
+        <table class="recovery-table">
+          <caption>HTTP POST /api/generate; lower p95 is better</caption>
+          <thead><tr><th scope="col">Run</th><th scope="col">p95 (ms)</th><th scope="col">HTTP failures</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Submitted code (direct baseline)</th><td>1073.457</td><td>0%</td></tr>
+            <tr><th scope="row">Final candidate</th><td>405.544</td><td>0%</td></tr>
+            <tr><th scope="row">Fresh candidate repeat</th><td>358.276</td><td>0%</td></tr>
+          </tbody>
+        </table>
+        <p class="section-note">Both final runs crossed the under-500 ms target. Earlier unsuccessful experiments remain documented. This is API acknowledgement latency, not a measurement of completed video generation.</p>
+        <h3>Incident detection and recovery</h3>
+        <figure class="operations-capture">
+          <img src={`${import.meta.env.BASE_URL}project-visuals/devsecops-incident-grafana.png`} width="1600" height="1250" loading="lazy" alt="Actual Grafana dashboard during the controlled incident: 20 workers alive, the synthetic user journey failing and one firing alert." />
+          <figcaption>The probe detected the wrong frontend API address despite healthy workers. The alert fired in 3 minutes 14 seconds; guarded rollback restored the user journey. Screenshot from the controlled lab, not a live production service.</figcaption>
+        </figure>
+      </section>
+    )}
     {project.url && <section>
       <h2>Inspect the source.</h2>
       <p><a href={project.url}>Public repository ↗</a></p>
