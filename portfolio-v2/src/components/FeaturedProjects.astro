@@ -15,6 +15,10 @@ const briefs: Record<string, string> = {
   "portfolio-cloud-delivery": "Git-connected Cloudflare Pages deployment with quality gates, caching and release verification.",
   "igris-cinema": "A private ARM64 Android home lab with measured service recovery, process supervision and health monitoring.",
 };
+const detailBriefs: Record<string, string> = {
+  "devsecops-reliability-lab": "Docker Compose separates application, data and monitoring services. CI security gates, synthetic checks, rollback drills and paired k6 tests demonstrate how the lab behaves under failure and load.",
+  "portfolio-cloud-delivery": "GitHub Actions tests the pinned Astro build. Cloudflare Pages publishes main separately, with HTTPS, immutable hashed assets and public-response verification.",
+};
 const folderProjects: FolderProject[] = projects.map((project) => ({
   title: project.title,
   detailsId: `case-file-${project.slug}`,
@@ -43,7 +47,7 @@ const folderProjects: FolderProject[] = projects.map((project) => ({
               </div>
               <div class="case-file__copy">
               <h4>{project.title}</h4>
-              <p class="case-file__technology">{project.choice}</p>
+              <p class="case-file__technology">{detailBriefs[project.slug] ?? project.choice}</p>
               <p class="case-file__stack">{project.tags}</p>
               <a class="case-file__link" href={caseStudyPath(project.slug)} aria-label={`Read case study: ${project.title}`}>
                 Read case study
