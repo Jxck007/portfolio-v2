@@ -9,7 +9,14 @@ run() {
   shift
   "$@" > "artifacts/security/$label.log" 2>&1 || rc=$?
   printf '%s: exit %d (%s)\n' "$label" "$rc" "artifacts/security/$label.log"
-  (( rc == 0 )) || status=1
+  if (( rc != 0 )); then
+    # Dependency reports contain public lockfile package names and advisories.
+    # Keep redacted secret-scan logs out of the CI console.
+    if [[ "$label" == dependency-* ]]; then
+      cat "artifacts/security/$label.log"
+    fi
+    status=1
+  fi
 }
 # Worktree-only scan deliberately excludes third-party downloads, generated artifacts and credentials.
 run gitleaks gitleaks dir --redact --no-banner --config .gitleaks.toml .
